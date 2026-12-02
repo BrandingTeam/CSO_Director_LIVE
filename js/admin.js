@@ -107,7 +107,7 @@
     const L = live(), T = target();
     // 섹션
     $('#secs').innerHTML = S.sections.map((sec, i) =>
-      '<button class="sec' + (i === L.section ? ' live' : '') + (cue && i === cue.section && i !== L.section ? ' cued' : '') + '" data-s="' + i + '"><span class="no">' + i + '</span><span class="nm">' + esc(sec.label) + '<span class="ct">' + sec.steps.length + '개 장면' + (offCount(i) ? ' · ' + offCount(i) + '개 꺼짐' : '') + '</span></span></button>').join('');
+      '<button class="sec' + (i === L.section ? ' live' : '') + (cue && i === cue.section && i !== L.section ? ' cued' : '') + '" data-s="' + i + '"><span class="no">' + i + '</span><span class="nm">' + esc(sec.label) + '<span class="ct">' + sec.steps.length + '개 장면' + (offCount(i) ? ' · ' + offCount(i) + '개 꺼짐' : '') + '</span></span></button>').join('') + '<button class="sec nmedit" data-names="1" type="button">✎ 장면 이름 바꾸기</button>';
     // 스텝 (큐 중이면 큐의 섹션, 아니면 라이브 섹션)
     const viewSec = T.section;
     $('#steps').innerHTML = S.sections[viewSec].steps.map((st, i) => {
@@ -415,6 +415,7 @@
 
   /* ---------- 이벤트 ---------- */
   $('#secs').addEventListener('click', (e) => {
+    if (e.target.closest('[data-names]')) { openNames(); return; }
     const b = e.target.closest('[data-s]'); if (!b) return;
     const p = firstOn(+b.dataset.s); if (!p) { toast('이 섹션의 장면이 모두 꺼져 있어요'); return; }
     pick(p);
@@ -525,6 +526,28 @@
   }
   if ($('#bxHidden')) $('#bxHidden').onclick = () => { if (!Object.keys(hiddenT()).length) return; if (confirm('삭제한 기본 문구를 모두 되돌릴까요?')) send({ hiddenTexts: {} }, '기본 문구 복구'); };
   if ($('#bxHideAll')) $('#bxHideAll').onclick = () => { if (!confirm('content.js 기본 문구(장면 텍스트 박스 + 공통 칩)를 모두 삭제할까요?\n직접 저장한 프리셋은 그대로 남아요. 나중에 되돌릴 수 있어요.')) return; const h = {}; allBaseKeys().forEach((k) => { h[k] = true; }); send({ hiddenTexts: h }, '기본 문구 모두 삭제'); };
+  /* ---------- 장면 이름 편집 ---------- */
+  const nmModal = document.createElement('div'); nmModal.className = 'modal'; nmModal.id = 'nmModal'; nmModal.hidden = true;
+  nmModal.innerHTML = '<div class="mbox nmbox"><div class="mh"><b>장면 이름 바꾸기</b><button type="button" class="mx" data-nmx="1">닫기</button></div><p class="nmhelp">비워두면 처음 이름으로 돌아가요. 저장하면 모든 관리자·리모컨에 바로 반영돼요.</p><div class="nmlist" id="nmList"></div><div class="nmact"><button type="button" class="fxb" id="nmReset">모두 처음 이름으로</button><button type="button" class="txgo" id="nmSave"><b>저장</b></button></div></div>';
+  ($('#app') || document.body).appendChild(nmModal);
+  function openNames() {
+    if (locked) return;
+    const O = BWLabels.orig, L = state.labels || {};
+    $('#nmList').innerHTML = S.sections.map((sec, si) => '<div class="nmsec"><label class="nmrow hd"><span class="no">' + si + '</span><input data-k="s' + si + '" value="' + esc(L['s' + si] || '') + '" placeholder="' + esc(O[si].label) + '"></label>' +
+      sec.steps.map((st, ti) => '<label class="nmrow"><span class="no">' + si + '-' + (ti + 1) + '</span><input data-k="t' + si + '-' + ti + '" value="' + esc(L['t' + si + '-' + ti] || '') + '" placeholder="' + esc(O[si].steps[ti]) + '"></label>').join('') + '</div>').join('');
+    // 처음엔 지금 이름을 채워서 보여줌 (바로 고칠 수 있게)
+    $('#nmList').querySelectorAll('input').forEach((i) => { if (!i.value) i.value = i.placeholder; });
+    nmModal.hidden = false;
+  }
+  nmModal.addEventListener('click', (e) => {
+    if (e.target === nmModal || e.target.closest('[data-nmx]')) { nmModal.hidden = true; return; }
+    if (e.target.closest('#nmReset')) { $('#nmList').querySelectorAll('input').forEach((i) => { i.value = i.placeholder; }); toast('처음 이름으로 채웠어요 — 저장을 누르세요'); return; }
+    if (e.target.closest('#nmSave')) {
+      const labels = {};
+      $('#nmList').querySelectorAll('input').forEach((i) => { const v = i.value.trim(); if (v && v !== i.placeholder) labels[i.dataset.k] = v; });
+      send({ labels }, '장면 이름 저장'); nmModal.hidden = true;
+    }
+  });
   function offCount(si) { return S.sections[si].steps.filter((_, ti) => isOff({ section: si, step: ti })).length; }
   function toggleOff(p) {
     if (locked) return;
@@ -588,6 +611,7 @@
     };
     s.onState((st) => {
       const prev = state; state = st;
+      if (window.BWLabels) BWLabels.apply(st);
       if (cue && prev && (prev.section !== st.section || prev.step !== st.step)) cue = null;   // 라이브가 바뀌면 큐 초기화
       render(); pushPreview();
     });

@@ -127,8 +127,6 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 @keyframes trBlurOut { to { filter: blur(40px) brightness(1.3); } }
 .scene.tr-iris { animation-name: trIris; }
 @keyframes trIris { from { clip-path: circle(0px at 3480px 540px); } to { clip-path: circle(3600px at 3480px 540px); } }
-.scene.tr-blinds { animation-name: trBlinds; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--p) * 2.9), transparent calc(var(--p) * 2.9) 290px); mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--p) * 2.9), transparent calc(var(--p) * 2.9) 290px); }
-@keyframes trBlinds { from { --p: 0%; } to { --p: 101%; } }
 .scene.tr-glitch { animation-name: trGlitch; animation-timing-function: steps(1, end); }
 /* 글리치: 필터 없이 자르기(clip-path)+이동(transform)만 — 가볍게, 색 번짐은 위 오버레이 막대로 */
 @keyframes trGlitch {
@@ -179,18 +177,6 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 .bfx-vig { background: radial-gradient(130% 160% at 50% 50%, transparent 45%, rgba(0, 0, 0, .9) 100%), linear-gradient(90deg, rgba(0,0,0,.7), transparent 12%, transparent 88%, rgba(0,0,0,.7)); opacity: var(--amt); }
 
 /* ---------- 특수 전환: 연기 · 노이즈 ---------- */
-.scene.tr-smoke { animation-name: trSmoke; animation-timing-function: linear; }
-@keyframes trSmoke { 0%, 38% { opacity: 0; } 62%, 100% { opacity: 1; } }
-.trflash-smoke i { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: radial-gradient(circle, rgba(var(--g), var(--g), calc(var(--g) + 4), .95) 0%, rgba(var(--g), var(--g), calc(var(--g) + 4), .7) 28%, rgba(var(--g), var(--g), calc(var(--g) + 4), .3) 50%, transparent 70%); mix-blend-mode: multiply; opacity: 0; animation: trPuff var(--d) ease-in-out both; animation-delay: var(--dl); }
-@keyframes trPuff { 0% { opacity: 0; transform: scale(.35) translateY(220px); } 38% { opacity: 1; transform: scale(1.1) translateY(0); } 55% { opacity: .9; } 88%, 100% { opacity: 0; transform: scale(1.6) translateY(-280px); } }
-.scene.tr-static { animation-name: trStaticIn; animation-timing-function: steps(1, end); }
-@keyframes trStaticIn { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
-.trflash-static { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 300px 300px, #222; animation: trStaticF var(--d) steps(1, end) both, trStaticMove .12s steps(4) infinite; }
-.trflash-static::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.45) 0 3px, transparent 3px 7px); }
-@keyframes trStaticF { 0% { opacity: 0; } 8% { opacity: .9; } 22% { opacity: .5; } 30% { opacity: 1; } 70% { opacity: .95; } 82% { opacity: .4; } 90%, 100% { opacity: 0; } }
-@keyframes trStaticMove { 0% { background-position: 0 0, 0 0; } 25% { background-position: -120px 60px, 0 0; } 50% { background-position: 90px -140px, 0 0; } 75% { background-position: -60px -40px, 0 0; } }
-.trflash-smoke::before { content: ''; position: absolute; inset: 0; background: radial-gradient(130% 150% at 50% 110%, rgb(135, 133, 130), rgb(170, 168, 165) 50%, rgb(200, 198, 195)); mix-blend-mode: multiply; animation: trSmokeBase var(--d) ease-in-out both; }
-@keyframes trSmokeBase { 0%, 10% { opacity: 0; } 40%, 52% { opacity: .45; } 100% { opacity: 0; } }
 
 /* 프리즘 잔상: 옛 장면은 옆으로 번지며 잔상, 새 장면은 부드럽게, 무지갯빛 띠가 스크린으로 은은하게 */
 .scene.tr-glow { animation-name: trPrismIn; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
@@ -234,3 +220,37 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 @keyframes trScanLine { 0% { transform: translateY(0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(1080px); opacity: 0; } }
 .trflash-siren .eL { -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 95%); mask-image: linear-gradient(90deg, #000 35%, transparent 95%); }
 .trflash-siren .eR { -webkit-mask-image: linear-gradient(270deg, #000 35%, transparent 95%); mask-image: linear-gradient(270deg, #000 35%, transparent 95%); }
+
+
+/* 구름: 구름 속을 날아 지나가듯 — 구름 층이 오른쪽에서 왼쪽으로 덮었다 걷힘 */
+.scene.tr-smoke { animation-name: trCloudIn; animation-timing-function: linear; }
+@keyframes trCloudIn { 0%, 40% { opacity: 0; } 60%, 100% { opacity: 1; } }
+.trflash-smoke { overflow: hidden; }
+.trflash-smoke i { position: absolute; top: var(--t); left: 0; width: 22000px; height: var(--h); background: url(../assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0 / var(--bw) 100% repeat-x; opacity: 0; animation: trCloud var(--d) cubic-bezier(.45, .1, .55, .9) both; animation-delay: var(--dl); }
+.trflash-smoke i.b { background-image: url(../assets/d514211ddcd181008c76c2a2ff35334b.webp); }
+.trflash-smoke i { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2200px, #000 calc(100% - 2200px), transparent), linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 2200px, #000 calc(100% - 2200px), transparent), linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); mask-composite: intersect; }
+@keyframes trCloud { 0% { opacity: 0; transform: translateX(6960px); } 30% { opacity: var(--o); } 70% { opacity: var(--o); } 100% { opacity: 0; transform: translateX(var(--to)); } }
+.trflash-smoke::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 140% at 50% 50%, rgba(196, 204, 210, .9), rgba(150, 160, 168, .78) 60%, rgba(100, 110, 118, .6)); animation: trCloudBase var(--d) ease-in-out both; }
+@keyframes trCloudBase { 0%, 25% { opacity: 0; } 44%, 56% { opacity: .95; } 75%, 100% { opacity: 0; } }
+
+/* 사선 와이프: 비스듬한 빛 경계가 쓸고 지나감 */
+.scene.tr-blinds { animation-name: trDiag; -webkit-mask-image: linear-gradient(115deg, #000 calc(var(--p) - 7%), transparent var(--p)); mask-image: linear-gradient(115deg, #000 calc(var(--p) - 7%), transparent var(--p)); }
+@keyframes trDiag { from { --p: 0%; } to { --p: 108%; } }
+.trflash-blinds { overflow: hidden; }
+.trflash-blinds i { position: absolute; top: -200px; left: 0; width: 520px; height: 1480px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .0) 20%, rgba(255, 245, 225, .55) 50%, rgba(255, 255, 255, 0) 80%, transparent); mix-blend-mode: screen; transform: translateX(-900px) skewX(-25deg); animation: trDiagBar var(--d) cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes trDiagBar { from { transform: translateX(-900px) skewX(-25deg); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(7400px) skewX(-25deg); opacity: 0; } }
+
+/* 옛날 필름: 세피아 · 깜빡임 · 스크래치 · 먼지 · 필름 입자 */
+.scene.tr-static { animation-name: trFilmIn; animation-timing-function: steps(1, end); }
+@keyframes trFilmIn { 0%, 40% { opacity: 0; } 42% { opacity: .5; } 45% { opacity: .2; } 48% { opacity: .8; } 52% { opacity: .5; } 55%, 100% { opacity: 1; } }
+.trflash-static { overflow: hidden; }
+.trflash-static .sep { position: absolute; inset: 0; background: #7a4a1c; mix-blend-mode: color; animation: trFilmEnv var(--d) ease-in-out both; }
+.trflash-static .fl { position: absolute; inset: 0; background: radial-gradient(75% 110% at 50% 50%, rgba(255, 235, 200, .08), rgba(20, 10, 0, .55) 80%, rgba(10, 5, 0, .9)); animation: trFilmEnv var(--d) ease-in-out both, trFlick .24s steps(1, end) infinite; }
+.trflash-static .gr { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 260px 260px; mix-blend-mode: overlay; animation: trFilmEnv var(--d) ease-in-out both, trGrain .16s steps(3) infinite; }
+.trflash-static .sc { position: absolute; top: 0; height: 1080px; width: var(--w); left: var(--x); background: linear-gradient(180deg, transparent, rgba(255, 244, 220, .75) 15%, rgba(255, 244, 220, .5) 60%, transparent); opacity: 0; animation: trScratch var(--d) steps(1, end) both; animation-delay: var(--dl); }
+.trflash-static .dt { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; background: rgba(30, 18, 8, .85); opacity: 0; animation: trDust var(--d) steps(1, end) both; animation-delay: var(--dl); }
+@keyframes trFilmEnv { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes trFlick { 0% { opacity: 1; } 33% { opacity: .75; } 66% { opacity: .92; } }
+@keyframes trGrain { 0% { background-position: 0 0; } 33% { background-position: -90px 50px; } 66% { background-position: 70px -110px; } }
+@keyframes trScratch { 0% { opacity: 0; } 10% { opacity: 1; transform: translateX(0); } 22% { opacity: 0; } 34% { opacity: .9; transform: translateX(60px); } 46% { opacity: 0; } 58% { opacity: 1; transform: translateX(-40px); } 70%, 100% { opacity: 0; } }
+@keyframes trDust { 0%, 100% { opacity: 0; } 12% { opacity: 1; } 16% { opacity: 0; } 40% { opacity: 1; } 43% { opacity: 0; } 66% { opacity: .9; } 70% { opacity: 0; } }

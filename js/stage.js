@@ -20,7 +20,7 @@
   (S.transitions || []).forEach((t) => { DUR[t.id] = t.d; });
   // 새 장면이 CSS 애니메이션으로 들어오는 전환 (옛 장면은 아래에 그대로 있다가 끝나면 제거)
   const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, streak: 1, scan: 1 };
-  const OVERLAY = { white: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, streak: 1, scan: 1 };
+  const OVERLAY = { white: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, streak: 1, scan: 1, blinds: 1 };
   const OLD_OUT = { close: 1, push: 1, blur: 1, zoom: 1, glow: 1, siren: 1 };
   // 성능 모드: 입자 수(density) · 배경 흐름 갱신 횟수(bgRate)
   const QUALITY = { high: { density: 1, bgRate: 30 }, balanced: { density: 0.7, bgRate: 24 }, light: { density: 0.45, bgRate: 15 } };
@@ -162,7 +162,9 @@
     const f = document.createElement('div'); f.className = 'trflash trflash-' + mode; f.style.setProperty('--d', d + 'ms');
     const rnd = (i, k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
     if (mode === 'glitch') { const cols = ['rgba(90,200,255,.9)', 'rgba(160,235,255,.8)', 'rgba(255,255,255,.7)', 'rgba(60,140,255,.85)']; for (let i = 0; i < 14; i++) { const x = document.createElement('i'); x.style.cssText = '--y:' + (rnd(i, 1) * 1040).toFixed(0) + 'px;--h:' + (6 + rnd(i, 2) * 70).toFixed(0) + 'px;--x:' + ((rnd(i, 3) - .5) * 600).toFixed(0) + 'px;--c:' + cols[i % 4] + ';--dl:' + (rnd(i, 4) * 0.25 * d).toFixed(0) + 'ms'; f.appendChild(x); } }
-    if (mode === 'smoke') for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + ((i % 20) * 370 - 100 + rnd(i, 1) * 300).toFixed(0) + 'px;top:' + (i < 20 ? 250 + rnd(i, 2) * 300 : 650 + rnd(i, 2) * 400).toFixed(0) + 'px;--s:' + (900 + rnd(i, 3) * 800).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.18 * d).toFixed(0) + 'ms;--g:' + (110 + rnd(i, 5) * 100).toFixed(0); f.appendChild(p); }
+    if (mode === 'smoke') [[-200, 1480, 5200, .95, 'a', 0, -15000], [-400, 1100, 3800, .9, 'b', 0.05, -12000], [300, 1100, 3400, .85, 'a', 0.1, -13500], [-300, 900, 2800, .7, 'b', 0.16, -9000]].forEach((c) => { const x = document.createElement('i'); x.className = c[4]; x.style.cssText = '--t:' + c[0] + 'px;--h:' + c[1] + 'px;--bw:' + c[2] + 'px;--o:' + c[3] + ';--dl:' + (c[5] * d).toFixed(0) + 'ms;--to:' + c[6] + 'px'; f.appendChild(x); });
+    if (mode === 'blinds') f.appendChild(document.createElement('i'));
+    if (mode === 'static') { ['sep', 'gr', 'fl'].forEach((k) => { const x = document.createElement('div'); x.className = k; f.appendChild(x); }); for (let i = 0; i < 9; i++) { const x = document.createElement('i'); x.className = 'sc'; x.style.cssText = '--x:' + (rnd(i, 1) * 6960).toFixed(0) + 'px;--w:' + (2 + rnd(i, 2) * 4).toFixed(1) + 'px;--dl:' + (-rnd(i, 3) * 0.3 * d).toFixed(0) + 'ms'; f.appendChild(x); } for (let i = 0; i < 26; i++) { const x = document.createElement('i'); x.className = 'dt'; x.style.cssText = '--x:' + (rnd(i, 4) * 6960).toFixed(0) + 'px;--y:' + (rnd(i, 5) * 1080).toFixed(0) + 'px;--s:' + (4 + rnd(i, 6) * 16).toFixed(0) + 'px;--dl:' + (-rnd(i, 7) * 0.5 * d).toFixed(0) + 'ms'; f.appendChild(x); } }
     if (mode === 'siren') ['dk', 'eL', 'eR', 'bm'].forEach((c) => { const x = document.createElement('i'); x.className = c; f.appendChild(x); });
     if (mode === 'glow') for (let i = 0; i < 5; i++) { const x = document.createElement('i'); x.style.cssText = 'left:' + (i * 1500 - 800 + rnd(i, 1) * 500).toFixed(0) + 'px;--dl:' + (i * 0.06 * d).toFixed(0) + 'ms;--h:' + (rnd(i, 2) * 60 - 30).toFixed(0) + 'deg'; f.appendChild(x); }
     if (mode === 'streak') for (let i = 0; i < 22; i++) { const x = document.createElement('i'); x.style.cssText = 'top:' + (60 + rnd(i, 1) * 960).toFixed(0) + 'px;--w:' + (1200 + rnd(i, 2) * 2600).toFixed(0) + 'px;--t:' + (2 + rnd(i, 3) * 10).toFixed(1) + 'px;--dl:' + (rnd(i, 4) * 0.45 * d).toFixed(0) + 'ms;--sp:' + (0.35 + rnd(i, 5) * 0.35).toFixed(2); f.appendChild(x); }

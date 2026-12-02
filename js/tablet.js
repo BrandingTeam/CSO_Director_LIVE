@@ -155,7 +155,7 @@
 
   Sync.connect('admin').then((s) => {
     sync = s; window.__sync = s;
-    s.onState((st) => { state = st; sending = null; render(); });
+    s.onState((st) => { state = st; BWLabels.apply(st); sending = null; render(); });
     s.onConn(renderConn);
     s.onPresence((l) => { presence = l; renderConn(); });
     setInterval(renderConn, 2000);

@@ -271,3 +271,22 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 .opt.dis { opacity: .35; pointer-events: none; }
 .tbox .ts .au { color: #ffcf6b; font-weight: 700; }
 .tbox { padding-top: 22px; }
+.tri-blinds { background: linear-gradient(115deg, var(--teal) 48%, #fff 52%, #555 56%); }
+.tri-smoke { background: radial-gradient(circle at 30% 60%, #e8eef0 0 22%, transparent 42%), radial-gradient(circle at 65% 40%, #cfd8dc 0 25%, transparent 45%), #556; }
+.tri-static { background: linear-gradient(90deg, transparent 30%, rgba(255,240,210,.8) 31% 33%, transparent 34%), #7a5a3a; }
+
+/* 장면 이름 편집 */
+.sec.nmedit { min-height: 48px; justify-content: center; border-style: dashed; color: var(--dim); font-size: 14px; font-weight: 700; }
+.nmbox { width: min(720px, 100%); display: flex; flex-direction: column; }
+.nmhelp { font-size: 13px; color: var(--dim); margin: -4px 0 12px; }
+.nmlist { display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: 60vh; padding-right: 4px; }
+.nmsec { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.nmrow { display: flex; align-items: center; gap: 10px; padding-left: 26px; }
+.nmrow.hd { padding-left: 0; }
+.nmrow .no { width: 36px; flex: none; font-family: var(--title); font-size: 18px; color: var(--dim); text-align: right; }
+.nmrow.hd .no { font-size: 24px; color: var(--teal); width: 24px; }
+.nmrow input { flex: 1; min-width: 0; background: #0b0c0d; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font: 500 15px var(--sans); }
+.nmrow.hd input { font-weight: 700; font-size: 17px; }
+.nmrow input:focus { outline: none; border-color: var(--teal); }
+.nmact { display: flex; gap: 10px; margin-top: 14px; }
+.nmact .txgo { margin-left: auto; min-width: 200px; }

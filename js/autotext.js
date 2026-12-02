@@ -41,3 +41,17 @@ window.BWAuto = (function () {
   }
   return { textsOf, txOf, effective, autosOf, normFs };
 })();
+
+/* 장면 이름: state.labels = { s섹션: '섹션 이름', t섹션-스텝: '장면 이름' } 를 SHOWCASE 에 덮어씀 */
+window.BWLabels = (function () {
+  const S = window.SHOWCASE;
+  const orig = S.sections.map((sec) => ({ label: sec.label, steps: sec.steps.map((st) => st.label) }));
+  function apply(state) {
+    const L = (state && state.labels) || {};
+    S.sections.forEach((sec, si) => {
+      sec.label = (L['s' + si] || '').trim() || orig[si].label;
+      sec.steps.forEach((st, ti) => { st.label = (L['t' + si + '-' + ti] || '').trim() || orig[si].steps[ti]; });
+    });
+  }
+  return { apply, orig };
+})();
