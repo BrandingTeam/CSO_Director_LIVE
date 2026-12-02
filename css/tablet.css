@@ -73,3 +73,27 @@ footer { flex: none; height: 168px; display: grid; grid-template-columns: 1fr 1.
 body.portrait #rotate { display: flex; position: fixed; inset: 0; z-index: 50; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
 body.portrait #rotate b { font-size: 28px; } body.portrait #rotate small { font-size: 15px; color: var(--dim); }
 body.portrait #app { visibility: hidden; }
+
+/* 텍스트 큐 (장면 카드 안) */
+.card { cursor: pointer; }
+.card.hast .nm { top: 10px; transform: none; }
+.card.hast .nm b { font-size: 22px; }
+.card.hast .nm small { margin-top: 1px; font-size: 12.5px; }
+.card.hast .no { top: 12px; transform: none; font-size: 44px; }
+.card.hast .tag { top: 10px; transform: none; font-size: 22px; }
+.txs { position: absolute; left: 76px; right: 10px; bottom: 9px; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.txs .ar { font-style: normal; color: rgba(255,255,255,.45); font-size: 18px; flex: none; }
+.tp { flex: 0 1 auto; min-width: 0; max-width: 220px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 8px; background: rgba(0,0,0,.62); border: 1px solid rgba(255,255,255,.28); font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp em { font-style: normal; font-family: var(--title); font-size: 15px; letter-spacing: .06em; color: #ffcf6b; flex: none; }
+.tp small { font-size: 11px; color: var(--dim); font-weight: 500; flex: none; }
+.tp.on { background: #ffcf6b; color: #1a1200; border-color: #ffe2a0; box-shadow: 0 0 16px rgba(255, 207, 107, .6); }
+.tp.on em, .tp.on small { color: #5a3d00; }
+.tp.nx { border: 2px dashed #ffcf6b; }
+.tp.done { opacity: .45; }
+.tp.snd { background: #fff; color: #000; }
+.tp:active { transform: scale(.96); }
+#curName .ct { font-size: 20px; font-weight: 700; color: #ffcf6b; margin-left: 6px; }
+.nav small em { font-style: normal; font-size: 15px; font-weight: 700; opacity: .8; padding: 2px 8px; border-radius: 6px; border: 1px solid currentColor; margin: 0 4px; }
+.nav small em:empty { display: none; }
+.nav.next.tx { background: #ffcf6b; color: #1a1200; box-shadow: 0 0 30px rgba(255, 207, 107, .35); }
+.nav.next.tx small { color: rgba(26, 18, 0, .7); }

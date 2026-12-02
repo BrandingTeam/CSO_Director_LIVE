@@ -19,9 +19,9 @@
   const DUR = { fade: 1400, black: 1800, cut: 0 };
   (S.transitions || []).forEach((t) => { DUR[t.id] = t.d; });
   // 새 장면이 CSS 애니메이션으로 들어오는 전환 (옛 장면은 아래에 그대로 있다가 끝나면 제거)
-  const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, quake: 1, static: 1, burn: 1 };
-  const OVERLAY = { white: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, burn: 1 };
-  const OLD_OUT = { close: 1, push: 1, blur: 1, zoom: 1 };
+  const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, streak: 1, scan: 1 };
+  const OVERLAY = { white: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, streak: 1, scan: 1 };
+  const OLD_OUT = { close: 1, push: 1, blur: 1, zoom: 1, glow: 1, siren: 1 };
   // 성능 모드: 입자 수(density) · 배경 흐름 갱신 횟수(bgRate)
   const QUALITY = { high: { density: 1, bgRate: 30 }, balanced: { density: 0.7, bgRate: 24 }, light: { density: 0.45, bgRate: 15 } };
   let quality = new URLSearchParams(location.search).get('q') || 'balanced';
@@ -87,7 +87,6 @@
       if (ANIM_IN[mode]) el.classList.add('tr', 'tr-' + mode); else { scenesEl.insertBefore(el, old.el); }   // 접기: 새 장면이 아래, 옛 장면이 접히며 사라짐
       if (OLD_OUT[mode]) { old.el.style.setProperty('--d', d + 'ms'); old.el.style.transition = 'none'; old.el.classList.add('tro-' + mode); }
       if (OVERLAY[mode]) flashFx(mode, d);
-      if (mode === 'quake') { scenesEl.style.setProperty('--d', d + 'ms'); scenesEl.classList.remove('quake'); void scenesEl.offsetWidth; scenesEl.classList.add('quake'); setTimeout(() => scenesEl.classList.remove('quake'), d + 50); }
     } else if (mode === 'black') {
       old.el.style.setProperty('--d', (d / 2) + 'ms'); old.el.classList.add('out');
       el.style.setProperty('--d', (d / 2) + 'ms');
@@ -156,8 +155,10 @@
     const f = document.createElement('div'); f.className = 'trflash trflash-' + mode; f.style.setProperty('--d', d + 'ms');
     const rnd = (i, k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
     if (mode === 'smoke') for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + ((i % 20) * 370 - 100 + rnd(i, 1) * 300).toFixed(0) + 'px;top:' + (i < 20 ? 250 + rnd(i, 2) * 300 : 650 + rnd(i, 2) * 400).toFixed(0) + 'px;--s:' + (900 + rnd(i, 3) * 800).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.18 * d).toFixed(0) + 'ms;--g:' + (70 + rnd(i, 5) * 60).toFixed(0); f.appendChild(p); }
-    if (mode === 'siren') { const a = document.createElement('i'); a.className = 'sa'; const b = document.createElement('i'); b.className = 'sb'; f.appendChild(a); f.appendChild(b); }
-    if (mode === 'burn') for (let i = 0; i < 30; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + (i * 240 - 200 + rnd(i, 1) * 120).toFixed(0) + 'px;--h:' + (500 + rnd(i, 2) * 900).toFixed(0) + 'px;--w:' + (300 + rnd(i, 3) * 260).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.15 * d).toFixed(0) + 'ms'; f.appendChild(p); }
+    if (mode === 'siren') ['dk', 'eL', 'eR', 'bm'].forEach((c) => { const x = document.createElement('i'); x.className = c; f.appendChild(x); });
+    if (mode === 'glow') for (let i = 0; i < 5; i++) { const x = document.createElement('i'); x.style.cssText = 'left:' + (i * 1500 - 800 + rnd(i, 1) * 500).toFixed(0) + 'px;--dl:' + (i * 0.06 * d).toFixed(0) + 'ms;--h:' + (rnd(i, 2) * 60 - 30).toFixed(0) + 'deg'; f.appendChild(x); }
+    if (mode === 'streak') for (let i = 0; i < 22; i++) { const x = document.createElement('i'); x.style.cssText = 'top:' + (60 + rnd(i, 1) * 960).toFixed(0) + 'px;--w:' + (1200 + rnd(i, 2) * 2600).toFixed(0) + 'px;--t:' + (2 + rnd(i, 3) * 10).toFixed(1) + 'px;--dl:' + (rnd(i, 4) * 0.45 * d).toFixed(0) + 'ms;--sp:' + (0.35 + rnd(i, 5) * 0.35).toFixed(2); f.appendChild(x); }
+    if (mode === 'scan') { const x = document.createElement('i'); f.appendChild(x); }
     scenesEl.after(f); setTimeout(() => f.remove(), d + 100);
   }
 

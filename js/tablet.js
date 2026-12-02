@@ -25,53 +25,105 @@
 
   const FLAT = [];
   S.sections.forEach((sec, si) => sec.steps.forEach((st, ti) => FLAT.push({ section: si, step: ti })));
-  let sync = null, state = null, presence = [], sending = null, lastTap = 0, msgT = 0;
+  let sync = null, state = null, presence = [], sending = null, lastTap = 0, msgT = 0, lastCue = null;
   const stepOf = (p) => S.sections[p.section].steps[p.step];
   const isOff = (p) => !!(state && state.disabled && state.disabled[p.section + '-' + p.step]);
-  const list = () => FLAT.filter((p) => !isOff(p));
   const same = (a, b) => a && b && a.section === b.section && a.step === b.step;
   const live = () => ({ section: state.section | 0, step: state.step | 0 });
-  function liveIdx() { const L = live(), l = list(); let i = l.findIndex((p) => same(p, L)); if (i < 0) { const fi = FLAT.findIndex((p) => same(p, L)); i = l.findIndex((p) => FLAT.findIndex((q) => same(q, p)) > fi) - 1; if (i < -1) i = l.length - 1; } return i; }
-  const name = (p) => { const st = stepOf(p); return st.label; };
-  const sub = (p) => { const sec = S.sections[p.section]; const st = stepOf(p); return st.scene ? sec.label : '검은 화면'; };
+  const name = (p) => stepOf(p).label;
+  const sub = (p) => (stepOf(p).scene ? S.sections[p.section].label : '검은 화면');
+
+  /* 장면에 붙은 텍스트 (관리자와 같은 규칙: 기본 문구 + 수정본 + 저장 프리셋, 삭제한 기본 문구 제외) */
+  const SIZE_PX = { S: 120, M: 200, L: 300 };
+  const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
+  function textsOf(p) {
+    const ov = state.overrides || {}, hid = state.hiddenTexts || {};
+    const base = (stepOf(p).texts || []).map((t, i) => { const key = 'b' + p.section + '-' + p.step + '-' + i; return ov[key] ? Object.assign({}, t, ov[key], { key }) : Object.assign({ key }, t); }).filter((t) => !hid[t.key]);
+    const saved = (Array.isArray(state.presets) ? state.presets : Object.values(state.presets || {})).filter((x) => x && x.sec === p.section && x.step === p.step).map((x) => Object.assign({ key: 's' + x.id }, x));
+    return base.concat(saved);
+  }
+  const textObj = (t) => ({ n: ((state.text || {}).n || 0) + 1, msg: t.t, style: t.style || 'cinematic', pos: t.pos || 'C', color: t.color || 'white', fs: normFs(t), ls: t.ls == null ? 2 : +t.ls, op: t.op == null ? 100 : +t.op, gk: t.gk == null ? 100 : +t.gk, blend: t.blend || 'normal', sw: +t.sw || 0, sc: t.sc || 'black', so: t.so == null ? 100 : +t.so, hold: +t.hold || 0, at: Date.now() });
+  const showing = () => { const t = state.text || {}; return !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000); };
+
+  /* 진행 순서(큐): 장면 → 그 장면의 텍스트 1 → 텍스트 2 … → 다음 장면 */
+  function cues() {
+    const out = [];
+    FLAT.forEach((p) => {
+      if (isOff(p)) return;
+      out.push({ kind: 'scene', p });
+      textsOf(p).forEach((t, i) => out.push({ kind: 'text', p, t, i }));
+    });
+    return out;
+  }
+  function curIdx(cs) {
+    const L = live();
+    const t = state.text || {};
+    if (showing()) { const i = cs.findIndex((c) => c.kind === 'text' && same(c.p, L) && c.t.t === t.msg && (c.t.style || 'cinematic') === (t.style || 'cinematic')); if (i >= 0) return i; }
+    // 유지시간이 끝나 사라진 텍스트: 마지막으로 보낸 위치에 머묾
+    if (lastCue && same(lastCue.p, L)) { const i = cs.findIndex((c) => c.kind === lastCue.kind && same(c.p, L) && (c.kind === 'scene' || c.t.key === lastCue.key)); if (i >= 0) return i; }
+    let i = cs.findIndex((c) => c.kind === 'scene' && same(c.p, L));
+    if (i < 0) { const fi = FLAT.findIndex((p) => same(p, L)); i = cs.findIndex((c) => c.kind === 'scene' && FLAT.findIndex((q) => same(q, c.p)) > fi) - 1; if (i < -1) i = cs.length - 1; }
+    return i;
+  }
+  const cueLabel = (c) => (c.kind === 'scene' ? name(c.p) : '“' + c.t.t.replace(/\n/g, ' ') + '”');
 
   function say(t, bad) { const m = $('#msg'); m.textContent = t; m.className = bad ? 'bad' : ''; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { m.hidden = true; }, bad ? 4000 : 1300); }
 
-  function go(p) {
-    if (!state || !p) return;
+  function go(c) {
+    if (!state || !c) return;
     const now = Date.now(); if (now - lastTap < 450) return; lastTap = now;     // 연타 방지
-    if (same(p, live())) { say('이미 LED에 나가는 장면이에요'); return; }
-    const patch = { build: S.build, section: p.section, step: p.step };
-    const t = state.text || {}; if (t.msg) patch.text = Object.assign({}, t, { n: (t.n || 0) + 1, msg: '', at: Date.now() });
-    sending = p; render();
+    const L = live();
+    const patch = { build: S.build };
+    if (!same(c.p, L)) { patch.section = c.p.section; patch.step = c.p.step; }
+    if (c.kind === 'text') patch.text = textObj(c.t);
+    else { const t = state.text || {}; if (t.msg) patch.text = Object.assign({}, t, { n: (t.n || 0) + 1, msg: '', at: Date.now() }); else if (same(c.p, L)) { say('이미 LED에 나가는 장면이에요'); return; } }
+    lastCue = { kind: c.kind, p: c.p, key: c.t && c.t.key };
+    sending = c; render();
     const want = (state.rev || 0) + 1;
-    sync.update(patch).catch((e) => say('전송 실패 — 네트워크를 확인하세요', true));
+    sync.update(patch).catch(() => say('전송 실패 — 네트워크를 확인하세요', true));
     setTimeout(() => { if ((sync.state.rev || 0) < want) { sending = null; render(); say('LED에 반영되지 않았어요 — 연결을 확인하세요', true); } }, 3000);
   }
   function move(d) {
-    const l = list(); const i = liveIdx(); const n = i + d;
-    if (n < 0 || n >= l.length) { say(d > 0 ? '마지막 장면이에요' : '첫 장면이에요'); return; }
-    go(l[n]);
+    const cs = cues(); const n = curIdx(cs) + d;
+    if (n < 0 || n >= cs.length) { say(d > 0 ? '마지막이에요' : '처음이에요'); return; }
+    if (d < 0 && cs[n].kind === 'scene' && cs[curIdx(cs)].kind === 'text' && same(cs[n].p, live())) { go(cs[n]); return; }   // 텍스트에서 이전 = 텍스트 내리기
+    go(cs[n]);
   }
 
   function render() {
     if (!state) return;
-    const l = list(), L = live(), i = liveIdx();
-    const next = l[i + 1], prev = i > 0 ? l[i - 1] : null;
-    const cols = l.length > 12 ? 3 : 2;
-    const g = $('#grid'); g.style.setProperty('--cols', cols);
-    g.innerHTML = l.map((p, k) => {
-      const st = stepOf(p);
-      const isLive = same(p, L), isNext = same(p, next), isSend = sending && same(p, sending) && !isLive;
+    const cs = cues(), ci = curIdx(cs), cur = cs[ci], next = cs[ci + 1], prev = ci > 0 ? cs[ci - 1] : null;
+    const scenes = cs.filter((c) => c.kind === 'scene');
+    const L = live();
+    const g = $('#grid'); g.style.setProperty('--cols', scenes.length > 12 ? 3 : 2);
+    g.innerHTML = scenes.map((c, k) => {
+      const p = c.p, st = stepOf(p);
+      const isLive = same(p, L);
+      const isNext = next && next.kind === 'scene' && same(next.p, p);
+      const isSend = sending && sending.kind === 'scene' && same(sending.p, p) && !isLive;
+      const ts = cs.filter((x) => x.kind === 'text' && same(x.p, p));
       const bg = st.scene ? ' style="background-image:url(assets/thumbs/' + encodeURIComponent(st.scene) + '.webp)"' : '';
-      return '<button class="card' + (st.scene ? '' : ' black') + (isLive ? ' live' : '') + (isNext && !isLive ? ' next' : '') + (isSend ? ' sending' : '') + '" data-k="' + k + '"' + bg + '>' +
-        '<span class="no">' + (k + 1) + '</span><span class="nm"><b>' + esc(name(p)) + '</b><small>' + esc(sub(p)) + '</small></span>' +
-        '<span class="tag">' + (isSend ? 'SEND' : isLive ? 'LIVE' : 'NEXT') + '</span></button>';
+      const pills = ts.length ? '<span class="txs">' + ts.map((x) => {
+        const xi = cs.indexOf(x);
+        const on = isLive && ci === xi && x.kind === cur.kind && showing();
+        const done = isLive && xi < ci;
+        const nx = next && xi === ci + 1;
+        const snd = sending && sending.kind === 'text' && sending.t.key === x.t.key && !on;
+        return '<span class="tp' + (on ? ' on' : '') + (done ? ' done' : '') + (nx ? ' nx' : '') + (snd ? ' snd' : '') + '" data-c="' + xi + '"><em>T' + (x.i + 1) + '</em>' + esc(x.t.t.replace(/\n/g, ' ')) + (x.t.hold ? '<small>' + x.t.hold + '초</small>' : '') + '</span>';
+      }).join('<i class="ar">›</i>') + '</span>' : '';
+      return '<div class="card' + (st.scene ? '' : ' black') + (isLive ? ' live' : '') + (isNext ? ' next' : '') + (isSend ? ' sending' : '') + (ts.length ? ' hast' : '') + '" data-c="' + cs.indexOf(c) + '"' + bg + '>' +
+        '<span class="no">' + (k + 1) + '</span><span class="nm"><b>' + esc(name(p)) + '</b><small>' + esc(sub(p)) + (ts.length ? ' · 텍스트 ' + ts.length + '개' : '') + '</small></span>' +
+        '<span class="tag">' + (isSend ? 'SEND' : isLive ? 'LIVE' : 'NEXT') + '</span>' + pills + '</div>';
     }).join('');
-    $('#curName').textContent = name(L);
+    const tNow = showing() ? (state.text.msg || '').replace(/\n/g, ' ') : '';
+    $('#curName').innerHTML = esc(name(L)) + (tNow ? ' <span class="ct">T “' + esc(tNow) + '”</span>' : '');
     $('#curBlack').hidden = !state.blackout;
-    $('#lPrev').textContent = prev ? name(prev) : '— 처음';
-    $('#lNext').textContent = next ? name(next) : '— 마지막 장면';
+    const kind = (c) => (c.kind === 'text' ? '텍스트' : '장면');
+    $('#kPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '텍스트 내리기' : kind(prev)) : '';
+    $('#kNext').textContent = next ? kind(next) : '';
+    $('#lPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '“' + (state.text.msg || '').replace(/\n/g, ' ') + '” 내림' : cueLabel(prev)) : '— 처음';
+    $('#lNext').textContent = next ? cueLabel(next) : '— 마지막';
+    $('#bNext').classList.toggle('tx', !!(next && next.kind === 'text'));
     $('#bPrev').disabled = !prev; $('#bNext').disabled = !next;
     renderConn();
   }
@@ -79,11 +131,18 @@
     const c = $('#conn'), sp = c.querySelector('span');
     if (!sync || !sync.connected) { c.className = 'conn bad'; sp.textContent = '연결 끊김 — 재연결 중'; return; }
     if (sync.mode === 'local') { c.className = 'conn warn'; sp.textContent = '로컬 테스트'; }
-    else if (!presence.length) { c.className = 'conn bad'; sp.textContent = 'LED 연결 없음'; return; }
+    else if (!presence.length) { c.className = 'conn bad'; sp.textContent = 'LED 연결 없음'; }
     else { c.className = 'conn ok'; sp.textContent = 'LED ' + presence.length + '대 연결'; }
   }
 
-  $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) go(list()[+b.dataset.k]); });
+  $('#grid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const cs = cues(), c = cs[+b.dataset.c]; if (!c) return;
+    // 떠 있는 텍스트를 다시 누르면 내림
+    if (c.kind === 'text' && b.classList.contains('on')) { const sc = cs.find((x) => x.kind === 'scene' && same(x.p, c.p)); go(sc); return; }
+    go(c);
+  });
+  setInterval(() => { if (state && state.text && state.text.hold) render(); }, 1000);
   $('#bNext').onclick = () => move(1);
   $('#bPrev').onclick = () => move(-1);
   addEventListener('keydown', (e) => {   // 블루투스 프레젠터(→ ← PageDown PageUp)
@@ -93,7 +152,7 @@
 
   Sync.connect('admin').then((s) => {
     sync = s; window.__sync = s;
-    s.onState((st) => { state = st; if (sending && same(sending, live())) sending = null; render(); });
+    s.onState((st) => { state = st; sending = null; render(); });
     s.onConn(renderConn);
     s.onPresence((l) => { presence = l; renderConn(); });
     setInterval(renderConn, 2000);

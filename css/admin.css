@@ -263,3 +263,7 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 .bgx-h #bxCopyAll { margin-left: auto; }
 .bgx-who { font-size: 13px; color: var(--dim); padding: 8px 12px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--line); }
 .bgx-who b { color: var(--ink); margin-right: 8px; } .bgx-who em { font-style: normal; } .bgx-who em.own { color: var(--warn); font-weight: 700; }
+.tri-glow { background: linear-gradient(90deg, #555, #ff7aa8 30%, #ffd27a 45%, #8fffd0 60%, #7ab8ff 75%, var(--teal)); filter: blur(1px); }
+.tri-siren { background: linear-gradient(90deg, #ff2a1a 0 30%, #111 30% 70%, #ff8a00 70%); }
+.tri-streak { background: linear-gradient(180deg, #333 40%, #fff 48% 52%, #333 60%), #333; }
+.tri-scan { background: linear-gradient(180deg, var(--teal) 55%, #fff 58%, #555 62%); }
