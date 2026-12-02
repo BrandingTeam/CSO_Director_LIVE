@@ -73,9 +73,8 @@
     node.classList.add('out');
     setTimeout(() => node.remove(), 900);
   }
-  function txBuild(tx) {
-    const box = document.createElement('div');
-    box.className = 'tx pos-' + (tx.pos || 'C') + ' st-' + (tx.style || 'cinematic');
+  // 크기·자간·투명·글로우·색·위치 — 문구를 다시 그리지 않고 바로 바꿀 수 있는 값
+  function setLook(box, tx) {
     const c = COLORS[tx.color] || COLORS.white;
     box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
     box.style.setProperty('--fs', (+tx.fs || SIZES[tx.size] || SIZES.M) + 'px');
@@ -83,7 +82,13 @@
     box.style.setProperty('--op', String(tx.op == null ? 1 : Math.max(0, Math.min(1, tx.op / 100))));
     const gk = tx.gk == null ? 1 : Math.max(0, tx.gk / 100);
     box.style.setProperty('--gk', String(gk));
-    if (gk === 0) box.classList.add('gk0');
+    box.classList.toggle('gk0', gk === 0);
+    ['L', 'C', 'R'].forEach((p) => box.classList.toggle('pos-' + p, (tx.pos || 'C') === p));
+  }
+  function txBuild(tx) {
+    const box = document.createElement('div');
+    box.className = 'tx st-' + (tx.style || 'cinematic');
+    setLook(box, tx);
     const lines = String(tx.msg).split('\n');
     let i = 0;
     const mk = (cls) => {
@@ -131,7 +136,8 @@
     tick();
   }
   function applyText(tx) {
-    if (!tx || tx.n === txN) return;
+    if (!tx) return;
+    if (tx.n === txN) { if (txCur && tx.msg) setLook(txCur, tx); return; }   // 같은 문구: 모양만 실시간 반영
     txN = tx.n;
     clearTimeout(txHoldT);
     txOut(txCur); txCur = null;

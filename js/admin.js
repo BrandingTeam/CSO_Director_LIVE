@@ -65,6 +65,7 @@
     lastSent = Date.now();
     toast(label || '송출');
     const want = (state.rev || 0) + 1;
+    patch = Object.assign({ build: S.build }, patch);
     const p = sync.update(patch).catch((e) => { console.error(e); banner('<b>서버에 전송하지 못했어요</b> — ' + esc(e.code || e.message || e) + (String(e.code || e).indexOf('PERMISSION') >= 0 ? ' (Firebase 규칙 탭에서 ".write": true 로 바꾸고 게시하세요)' : ' (네트워크를 확인하세요)'), true); });
     // 2.5초 뒤에도 서버 상태가 따라오지 않으면 화면에 알림 (서버가 거부했거나 끊긴 경우)
     setTimeout(() => { if ((sync.state.rev || 0) < want) banner('<b>눌렀지만 서버에 반영되지 않았어요.</b> 연결/규칙을 확인하세요. (오른쪽 상단 "서버 쓰기" 표시 참고)', true); }, 2500);
@@ -168,11 +169,35 @@
     $('#txOp').value = TX.op; $('#txOpV').textContent = TX.op;
     $('#txGk').value = TX.gk; $('#txGkV').textContent = TX.gk;
   }
-  CHIPS.forEach(([sel, k]) => $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncUi(); }));
-  $('#txFs').addEventListener('input', (e) => { TX.fs = +e.target.value; $('#txFsV').textContent = TX.fs; });
-  $('#txLs').addEventListener('input', (e) => { TX.ls = +e.target.value; $('#txLsV').textContent = TX.ls; });
-  $('#txOp').addEventListener('input', (e) => { TX.op = +e.target.value; $('#txOpV').textContent = TX.op; });
-  $('#txGk').addEventListener('input', (e) => { TX.gk = +e.target.value; $('#txGkV').textContent = TX.gk; });
+  // 화면에 떠 있는 문구가 있으면 그 문구의 모양만 바로 바꾸고, 없으면 편집기 문구를 띄워서 보여준다
+  const showingNow = () => { const t = state && state.text; return !!(t && t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000)); };
+  let tweakT = 0, tweakLast = 0;
+  function liveTweak() {
+    if (!state || locked) return;
+    clearTimeout(tweakT);
+    const run = () => {
+      tweakLast = Date.now();
+      if (showingNow()) { sync.update({ build: S.build, text: Object.assign({}, state.text, { fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, color: TX.color, pos: TX.pos }) }); }
+      else if ($('#txMsg').value.trim()) txSend(true);
+    };
+    if (Date.now() - tweakLast > 120) run(); else tweakT = setTimeout(run, 120);
+  }
+  // 모션 버튼: 누르면 그 모션으로 화면에서 바로 재생
+  function playStyle() {
+    if (!state || locked) return;
+    const msg = $('#txMsg').value.trim() || (showingNow() ? state.text.msg : '');
+    if (!msg) { toast('문구를 입력하면 모션을 화면에서 볼 수 있어요'); return; }
+    send({ text: textObj(Object.assign({}, TX, { t: msg })) }, '모션 미리보기 ▶ ' + styleName(TX.style));
+  }
+  CHIPS.forEach(([sel, k]) => $(sel).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncUi();
+    if (k === 'style') playStyle(); else if (k === 'color' || k === 'pos') liveTweak();
+  }));
+  $('#txFs').addEventListener('input', (e) => { TX.fs = +e.target.value; $('#txFsV').textContent = TX.fs; liveTweak(); });
+  $('#txLs').addEventListener('input', (e) => { TX.ls = +e.target.value; $('#txLsV').textContent = TX.ls; liveTweak(); });
+  $('#txOp').addEventListener('input', (e) => { TX.op = +e.target.value; $('#txOpV').textContent = TX.op; liveTweak(); });
+  $('#txGk').addEventListener('input', (e) => { TX.gk = +e.target.value; $('#txGkV').textContent = TX.gk; liveTweak(); });
   txSyncUi();
   const styleName = (id) => (S.textStyles.find((s) => s.id === id) || {}).name || id;
   const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
@@ -259,13 +284,14 @@
       cue = { section: p.sec, step: p.step, text: p }; render(); toast('큐에 담았어요 — LIVE로 장면과 텍스트를 함께 송출');
     }
   }
-  function txSend() {
+  function txSend(quiet) {
     const msg = $('#txMsg').value.trim();
     if (!msg) { toast('문구를 입력하세요'); return; }
+    if (quiet === true) { sync.update({ build: S.build, text: textObj(Object.assign({ t: msg }, TX)) }); return; }
     send({ text: textObj(Object.assign({ t: msg }, TX)) }, '텍스트 송출 ▶ ' + msg.replace(/\n/g, ' '));
   }
   function txClear() { const cur = state.text || {}; send({ text: Object.assign({}, cur, { n: (cur.n || 0) + 1, msg: '', at: Date.now() }) }, '텍스트 지움'); }
-  $('#txGo').onclick = txSend;
+  $('#txGo').onclick = () => txSend();
   $('#txClear').onclick = txClear;
   // 프리셋 저장 → 장면 선택 팝업
   $('#txSave').onclick = () => {

@@ -10,6 +10,11 @@
   Sync.connect('led').then((sync) => {
     let lastRev = -1;
     sync.onState((s) => {
+      // 관리자가 새 버전(build)으로 조작하면 LED도 한 번 새로고침해서 새 이펙트를 받아온다
+      if (s.build && s.build !== SHOWCASE.build) {
+        const k = 'backwall:reloaded:' + s.build;
+        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); return; }
+      }
       BWStage.apply(s);
       if (s.rev !== lastRev) { lastRev = s.rev; sync.ack({ rev: s.rev, section: s.section, step: s.step, build: SHOWCASE.build }); }
     });
