@@ -75,7 +75,7 @@
     cur = { key, el };
     const done = () => {
       if (old) old.el.remove();
-      el.classList.remove('tr', 'tr-' + mode); el.style.transition = '';
+      el.classList.remove('tr', 'tr-' + mode); el.style.transition = ''; el.style.visibility = '';
       busy = false;
       if (queued) { const q = queued; queued = null; show(q.key, q.trans, q.bg); }
       else if (cur && cur.key) layerBg(cur.el, lastBg);
@@ -83,10 +83,17 @@
     if (mode === 'cut') { el.classList.add('in'); done(); return; }
     busy = true;
     if (ANIM_IN[mode] || OLD_OUT[mode]) {
-      el.style.transition = 'none'; el.classList.add('in');
-      if (ANIM_IN[mode]) el.classList.add('tr', 'tr-' + mode); else { scenesEl.insertBefore(el, old.el); }   // 접기: 새 장면이 아래, 옛 장면이 접히며 사라짐
-      if (OLD_OUT[mode]) { old.el.style.setProperty('--d', d + 'ms'); old.el.style.transition = 'none'; old.el.classList.add('tro-' + mode); }
-      if (OVERLAY[mode]) flashFx(mode, d);
+      // 새 장면을 붙이는 무거운 첫 프레임이 지난 뒤에 전환을 시작 (첫 부분이 끊겨 보이지 않게)
+      el.style.transition = 'none'; el.style.visibility = 'hidden'; el.classList.add('in');
+      if (!ANIM_IN[mode]) scenesEl.insertBefore(el, old.el);   // 접기: 새 장면이 아래, 옛 장면이 접히며 사라짐
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+        if (ANIM_IN[mode]) el.classList.add('tr', 'tr-' + mode);
+        el.style.visibility = '';
+        if (OLD_OUT[mode]) { old.el.style.setProperty('--d', d + 'ms'); old.el.style.transition = 'none'; old.el.classList.add('tro-' + mode); }
+        if (OVERLAY[mode]) flashFx(mode, d);
+        setTimeout(done, d + 60);
+      }, 60)));
+      return;
     } else if (mode === 'black') {
       old.el.style.setProperty('--d', (d / 2) + 'ms'); old.el.classList.add('out');
       el.style.setProperty('--d', (d / 2) + 'ms');
@@ -154,7 +161,8 @@
   function flashFx(mode, d) {
     const f = document.createElement('div'); f.className = 'trflash trflash-' + mode; f.style.setProperty('--d', d + 'ms');
     const rnd = (i, k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
-    if (mode === 'smoke') for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + ((i % 20) * 370 - 100 + rnd(i, 1) * 300).toFixed(0) + 'px;top:' + (i < 20 ? 250 + rnd(i, 2) * 300 : 650 + rnd(i, 2) * 400).toFixed(0) + 'px;--s:' + (900 + rnd(i, 3) * 800).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.18 * d).toFixed(0) + 'ms;--g:' + (70 + rnd(i, 5) * 60).toFixed(0); f.appendChild(p); }
+    if (mode === 'glitch') { const cols = ['rgba(90,200,255,.9)', 'rgba(160,235,255,.8)', 'rgba(255,255,255,.7)', 'rgba(60,140,255,.85)']; for (let i = 0; i < 14; i++) { const x = document.createElement('i'); x.style.cssText = '--y:' + (rnd(i, 1) * 1040).toFixed(0) + 'px;--h:' + (6 + rnd(i, 2) * 70).toFixed(0) + 'px;--x:' + ((rnd(i, 3) - .5) * 600).toFixed(0) + 'px;--c:' + cols[i % 4] + ';--dl:' + (rnd(i, 4) * 0.25 * d).toFixed(0) + 'ms'; f.appendChild(x); } }
+    if (mode === 'smoke') for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + ((i % 20) * 370 - 100 + rnd(i, 1) * 300).toFixed(0) + 'px;top:' + (i < 20 ? 250 + rnd(i, 2) * 300 : 650 + rnd(i, 2) * 400).toFixed(0) + 'px;--s:' + (900 + rnd(i, 3) * 800).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.18 * d).toFixed(0) + 'ms;--g:' + (110 + rnd(i, 5) * 100).toFixed(0); f.appendChild(p); }
     if (mode === 'siren') ['dk', 'eL', 'eR', 'bm'].forEach((c) => { const x = document.createElement('i'); x.className = c; f.appendChild(x); });
     if (mode === 'glow') for (let i = 0; i < 5; i++) { const x = document.createElement('i'); x.style.cssText = 'left:' + (i * 1500 - 800 + rnd(i, 1) * 500).toFixed(0) + 'px;--dl:' + (i * 0.06 * d).toFixed(0) + 'ms;--h:' + (rnd(i, 2) * 60 - 30).toFixed(0) + 'deg'; f.appendChild(x); }
     if (mode === 'streak') for (let i = 0; i < 22; i++) { const x = document.createElement('i'); x.style.cssText = 'top:' + (60 + rnd(i, 1) * 960).toFixed(0) + 'px;--w:' + (1200 + rnd(i, 2) * 2600).toFixed(0) + 'px;--t:' + (2 + rnd(i, 3) * 10).toFixed(1) + 'px;--dl:' + (rnd(i, 4) * 0.45 * d).toFixed(0) + 'ms;--sp:' + (0.35 + rnd(i, 5) * 0.35).toFixed(2); f.appendChild(x); }
@@ -179,10 +187,13 @@
   function setLook(box, tx) {
     const hexC = /^#[0-9a-f]{6}$/i.test(tx.color || '');
     const c = hexC ? [tx.color, rgba(tx.color, .75)] : (COLORS[tx.color] || COLORS.white);
-    box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
+    // 글자 투명도는 글자 색(채우기)·글로우에만 적용 → 테두리(선) 투명도와 따로 움직임
+    const fo = tx.op == null ? 1 : Math.max(0, Math.min(1, tx.op / 100));
+    const ga = (str) => str.replace(/rgba\(([^,]+),([^,]+),([^,]+),\s*([\d.]+)\)/, (m, r, g, b, al) => 'rgba(' + r + ',' + g + ',' + b + ',' + (+al * fo).toFixed(3) + ')');
+    box.style.setProperty('--c', /^#[0-9a-f]{6}$/i.test(c[0]) ? rgba(c[0], fo) : c[0]); box.style.setProperty('--g', ga(c[1]));
     box.style.setProperty('--fs', (+tx.fs || SIZES[tx.size] || SIZES.M) + 'px');
     box.style.setProperty('--ls', ((+tx.ls || 0) / 100) + 'em');
-    box.style.setProperty('--op', String(tx.op == null ? 1 : Math.max(0, Math.min(1, tx.op / 100))));
+    box.style.setProperty('--op', '1');
     const gk = tx.gk == null ? 1 : Math.max(0, tx.gk / 100);
     box.style.setProperty('--gk', String(gk));
     box.classList.toggle('gk0', gk === 0);
@@ -273,7 +284,15 @@
     }
     const tk = (state.section | 0) + '-' + (state.step | 0);
     show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));
-    applyText(state.text);
+    applyAuto(state);
+  }
+  // 자동 텍스트 포함: 지금 떠야 할 텍스트를 계산하고, 다음 자동 텍스트 시각에 다시 계산
+  let autoT = 0, lastState = null;
+  function applyAuto(state) {
+    lastState = state; clearTimeout(autoT);
+    const e = window.BWAuto ? BWAuto.effective(state) : { tx: state.text };
+    applyText(e.tx);
+    if (e.next) autoT = setTimeout(() => applyAuto(lastState), Math.max(30, e.next - Date.now() + 30));
   }
 
   window.BWStage = { apply, PREVIEW, resolveStep };

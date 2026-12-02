@@ -97,3 +97,7 @@ body.portrait #app { visibility: hidden; }
 .nav small em:empty { display: none; }
 .nav.next.tx { background: #ffcf6b; color: #1a1200; box-shadow: 0 0 30px rgba(255, 207, 107, .35); }
 .nav.next.tx small { color: rgba(26, 18, 0, .7); }
+
+.tp.au { border-color: rgba(166, 244, 247, .55); }
+.tp.au em { color: #a6f4f7; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+.tp.au.on { background: #a6f4f7; color: #031416; border-color: #d6fbfc; box-shadow: 0 0 16px rgba(166, 244, 247, .6); } .tp.au.on em { color: #0b4a4e; }

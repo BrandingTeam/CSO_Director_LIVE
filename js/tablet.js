@@ -36,14 +36,10 @@
   /* 장면에 붙은 텍스트 (관리자와 같은 규칙: 기본 문구 + 수정본 + 저장 프리셋, 삭제한 기본 문구 제외) */
   const SIZE_PX = { S: 120, M: 200, L: 300 };
   const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
-  function textsOf(p) {
-    const ov = state.overrides || {}, hid = state.hiddenTexts || {};
-    const base = (stepOf(p).texts || []).map((t, i) => { const key = 'b' + p.section + '-' + p.step + '-' + i; return ov[key] ? Object.assign({}, t, ov[key], { key }) : Object.assign({ key }, t); }).filter((t) => !hid[t.key]);
-    const saved = (Array.isArray(state.presets) ? state.presets : Object.values(state.presets || {})).filter((x) => x && x.sec === p.section && x.step === p.step).map((x) => Object.assign({ key: 's' + x.id }, x));
-    return base.concat(saved);
-  }
-  const textObj = (t) => ({ n: ((state.text || {}).n || 0) + 1, msg: t.t, style: t.style || 'cinematic', pos: t.pos || 'C', color: t.color || 'white', fs: normFs(t), ls: t.ls == null ? 2 : +t.ls, op: t.op == null ? 100 : +t.op, gk: t.gk == null ? 100 : +t.gk, blend: t.blend || 'normal', sw: +t.sw || 0, sc: t.sc || 'black', so: t.so == null ? 100 : +t.so, hold: +t.hold || 0, at: Date.now() });
-  const showing = () => { const t = state.text || {}; return !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000); };
+  const textsOf = (p) => BWAuto.textsOf(state, p.section, p.step);
+  const textObj = (t) => ({ n: ((state.text || {}).n || 0) + 1, msg: t.t, style: t.style || 'cinematic', pos: t.pos || 'C', color: t.color || 'white', fs: normFs(t), ls: t.ls == null ? 2 : +t.ls, op: t.op == null ? 100 : +t.op, gk: t.gk == null ? 100 : +t.gk, blend: t.blend || 'normal', sw: +t.sw || 0, sc: t.sc || 'black', so: t.so == null ? 100 : +t.so, hold: +t.hold || 0, at: Math.max(Date.now(), (+state.sceneAt || 0) + 1) });
+  const eff = () => BWAuto.effective(state);
+  const showing = () => { const t = eff().tx || {}; return !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000); };
 
   /* 진행 순서(큐): 장면 → 그 장면의 텍스트 1 → 텍스트 2 … → 다음 장면 */
   function cues() {
@@ -51,13 +47,13 @@
     FLAT.forEach((p) => {
       if (isOff(p)) return;
       out.push({ kind: 'scene', p });
-      textsOf(p).forEach((t, i) => out.push({ kind: 'text', p, t, i }));
+      textsOf(p).forEach((t, i) => { if (!t.auto) out.push({ kind: 'text', p, t, i }); });   // 자동 텍스트는 다음 버튼 순서에서 빠짐
     });
     return out;
   }
   function curIdx(cs) {
     const L = live();
-    const t = state.text || {};
+    const t = eff().tx || {};
     if (showing()) { const i = cs.findIndex((c) => c.kind === 'text' && same(c.p, L) && c.t.t === t.msg && (c.t.style || 'cinematic') === (t.style || 'cinematic')); if (i >= 0) return i; }
     // 유지시간이 끝나 사라진 텍스트: 마지막으로 보낸 위치에 머묾
     if (lastCue && same(lastCue.p, L)) { const i = cs.findIndex((c) => c.kind === lastCue.kind && same(c.p, L) && (c.kind === 'scene' || c.t.key === lastCue.key)); if (i >= 0) return i; }
@@ -74,9 +70,11 @@
     const now = Date.now(); if (now - lastTap < 450) return; lastTap = now;     // 연타 방지
     const L = live();
     const patch = { build: S.build };
-    if (!same(c.p, L)) { patch.section = c.p.section; patch.step = c.p.step; }
-    if (c.kind === 'text') patch.text = textObj(c.t);
-    else { const t = state.text || {}; if (t.msg) patch.text = Object.assign({}, t, { n: (t.n || 0) + 1, msg: '', at: Date.now() }); else if (same(c.p, L)) { say('이미 LED에 나가는 장면이에요'); return; } }
+    if (!same(c.p, L)) { patch.section = c.p.section; patch.step = c.p.step; patch.sceneAt = Date.now() - (c.kind === 'text' ? 1 : 0); }
+    if (c.kind === 'text') patch.text = Object.assign(textObj(c.t), patch.sceneAt ? { at: Date.now() } : {});
+    else if (!same(c.p, L)) { const t = state.text || {}; if (t.msg) patch.text = Object.assign({}, t, { n: (+t.n || 0) + 1, msg: '', at: 0 }); }
+    else if (showing()) { const t = state.text || {}; patch.text = Object.assign({}, t, { n: (+t.n || 0) + 1, msg: '', at: Math.max(Date.now(), (+state.sceneAt || 0) + 1) }); }
+    else { say('이미 LED에 나가는 장면이에요'); return; }
     lastCue = { kind: c.kind, p: c.p, key: c.t && c.t.key };
     sending = c; render();
     const want = (state.rev || 0) + 1;
@@ -101,27 +99,28 @@
       const isLive = same(p, L);
       const isNext = next && next.kind === 'scene' && same(next.p, p);
       const isSend = sending && sending.kind === 'scene' && same(sending.p, p) && !isLive;
-      const ts = cs.filter((x) => x.kind === 'text' && same(x.p, p));
+      const ts = textsOf(p);
       const bg = st.scene ? ' style="background-image:url(assets/thumbs/' + encodeURIComponent(st.scene) + '.webp)"' : '';
-      const pills = ts.length ? '<span class="txs">' + ts.map((x) => {
-        const xi = cs.indexOf(x);
-        const on = isLive && ci === xi && x.kind === cur.kind && showing();
-        const done = isLive && xi < ci;
-        const nx = next && xi === ci + 1;
-        const snd = sending && sending.kind === 'text' && sending.t.key === x.t.key && !on;
-        return '<span class="tp' + (on ? ' on' : '') + (done ? ' done' : '') + (nx ? ' nx' : '') + (snd ? ' snd' : '') + '" data-c="' + xi + '"><em>T' + (x.i + 1) + '</em>' + esc(x.t.t.replace(/\n/g, ' ')) + (x.t.hold ? '<small>' + x.t.hold + '초</small>' : '') + '</span>';
+      const e = isLive ? eff() : null;
+      const pills = ts.length ? '<span class="txs">' + ts.map((t, ti) => {
+        const xi = cs.findIndex((x) => x.kind === 'text' && same(x.p, p) && x.t.key === t.key);
+        const on = isLive && showing() && (e.kind === 'auto' ? e.key === t.key : (e.tx.msg === t.t && (e.tx.style || 'cinematic') === (t.style || 'cinematic')));
+        const done = isLive && xi >= 0 && xi < ci;
+        const nx = xi >= 0 && xi === ci + 1;
+        const snd = xi >= 0 && sending && sending.kind === 'text' && sending.t.key === t.key && !on;
+        return '<span class="tp' + (t.auto ? ' au' : '') + (on ? ' on' : '') + (done ? ' done' : '') + (nx ? ' nx' : '') + (snd ? ' snd' : '') + '" data-c="' + xi + '"' + (xi < 0 ? ' data-auto="' + ti + '"' : '') + '><em>' + (t.auto ? '⏱' + (+t.delay || 0) + '초' : 'T' + (ti + 1)) + '</em>' + esc(t.t.replace(/\n/g, ' ')) + (t.hold ? '<small>' + t.hold + '초 유지</small>' : '') + '</span>';
       }).join('<i class="ar">›</i>') + '</span>' : '';
       return '<div class="card' + (st.scene ? '' : ' black') + (isLive ? ' live' : '') + (isNext ? ' next' : '') + (isSend ? ' sending' : '') + (ts.length ? ' hast' : '') + '" data-c="' + cs.indexOf(c) + '"' + bg + '>' +
-        '<span class="no">' + (k + 1) + '</span><span class="nm"><b>' + esc(name(p)) + '</b><small>' + esc(sub(p)) + (ts.length ? ' · 텍스트 ' + ts.length + '개' : '') + '</small></span>' +
+        '<span class="no">' + (k + 1) + '</span><span class="nm"><b>' + esc(name(p)) + '</b><small>' + esc(sub(p)) + (ts.length ? ' · 텍스트 ' + ts.length + '개' + (ts.some((t) => t.auto) ? ' (자동 ' + ts.filter((t) => t.auto).length + ')' : '') : '') + '</small></span>' +
         '<span class="tag">' + (isSend ? 'SEND' : isLive ? 'LIVE' : 'NEXT') + '</span>' + pills + '</div>';
     }).join('');
-    const tNow = showing() ? (state.text.msg || '').replace(/\n/g, ' ') : '';
+    const tNow = showing() ? (eff().tx.msg || '').replace(/\n/g, ' ') : '';
     $('#curName').innerHTML = esc(name(L)) + (tNow ? ' <span class="ct">T “' + esc(tNow) + '”</span>' : '');
     $('#curBlack').hidden = !state.blackout;
     const kind = (c) => (c.kind === 'text' ? '텍스트' : '장면');
     $('#kPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '텍스트 내리기' : kind(prev)) : '';
     $('#kNext').textContent = next ? kind(next) : '';
-    $('#lPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '“' + (state.text.msg || '').replace(/\n/g, ' ') + '” 내림' : cueLabel(prev)) : '— 처음';
+    $('#lPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '“' + (eff().tx.msg || '').replace(/\n/g, ' ') + '” 내림' : cueLabel(prev)) : '— 처음';
     $('#lNext').textContent = next ? cueLabel(next) : '— 마지막';
     $('#bNext').classList.toggle('tx', !!(next && next.kind === 'text'));
     $('#bPrev').disabled = !prev; $('#bNext').disabled = !next;
@@ -137,12 +136,16 @@
 
   $('#grid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-c]'); if (!b) return;
-    const cs = cues(), c = cs[+b.dataset.c]; if (!c) return;
+    const cs = cues();
+    let c = b.dataset.auto != null ? null : cs[+b.dataset.c];
+    if (b.dataset.auto != null) { const card = b.closest('.card'); const sc = cs[+card.dataset.c]; const t = textsOf(sc.p)[+b.dataset.auto]; c = { kind: 'text', p: sc.p, t, i: +b.dataset.auto }; }
+    if (!c) return;
     // 떠 있는 텍스트를 다시 누르면 내림
     if (c.kind === 'text' && b.classList.contains('on')) { const sc = cs.find((x) => x.kind === 'scene' && same(x.p, c.p)); go(sc); return; }
     go(c);
   });
-  setInterval(() => { if (state && state.text && state.text.hold) render(); }, 1000);
+  let lastSig = '';
+  setInterval(() => { if (!state) return; const t = eff().tx || {}; const sig = (showing() ? t.msg + '|' + t.n : '') + '|' + (t.hold || ''); if (sig !== lastSig || t.hold) { lastSig = sig; render(); } }, 500);
   $('#bNext').onclick = () => move(1);
   $('#bPrev').onclick = () => move(-1);
   addEventListener('keydown', (e) => {   // 블루투스 프레젠터(→ ← PageDown PageUp)

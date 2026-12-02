@@ -61,13 +61,15 @@
         <div class="opt"><span>색</span><div class="chips" id="txColor"></div><label class="pick" title="원하는 색 직접 고르기"><input type="color" id="txColorPick" value="#ffffff"><span>직접 선택</span></label></div>
         <div class="opt"><span>크기</span><input type="range" id="txFs" min="60" max="700" step="10"><output id="txFsV">200</output><small class="u">px</small></div>
         <div class="opt"><span>자간</span><input type="range" id="txLs" min="-10" max="60" step="1"><output id="txLsV">2</output><small class="u">%</small></div>
-        <div class="opt"><span>투명</span><input type="range" id="txOp" min="10" max="100" step="5"><output id="txOpV">100</output><small class="u">%</small></div>
+        <div class="opt"><span>글자 투명</span><input type="range" id="txOp" min="10" max="100" step="5"><output id="txOpV">100</output><small class="u">%</small></div>
         <div class="opt"><span>글로우</span><input type="range" id="txGk" min="0" max="250" step="10"><output id="txGkV">100</output><small class="u">%</small></div>
         <div class="opt"><span>합성</span><div class="chips" id="txBlend"><button data-v="normal">기본</button><button data-v="overlay">오버레이</button><button data-v="screen">스크린</button><button data-v="multiply">멀티플라이</button></div></div>
         <div class="opt"><span>테두리</span><input type="range" id="txSw" min="0" max="30" step="1"><output id="txSwV">0</output><small class="u">px</small></div>
         <div class="opt"><span>선 색</span><div class="chips" id="txSc"></div><label class="pick" title="원하는 색 직접 고르기"><input type="color" id="txScPick" value="#000000"><span>직접 선택</span></label></div>
         <div class="opt"><span>선 투명</span><input type="range" id="txSo" min="0" max="100" step="5"><output id="txSoV">100</output><small class="u">%</small></div>
         <div class="opt"><span>유지</span><div class="chips" id="txHold"><button data-v="5">5초</button><button data-v="10">10초</button><button data-v="20">20초</button><button data-v="0">지울 때까지</button></div></div>
+        <div class="opt"><span>띄우기</span><div class="chips" id="txAuto"><button data-v="false">클릭해서 띄움</button><button data-v="true">⏱ 장면 나오면 자동</button></div></div>
+        <div class="opt" id="txDelayRow"><span>몇 초 뒤</span><input type="range" id="txDelay" min="0" max="60" step="0.5"><output id="txDelayV">3</output><small class="u">초 · 장면 송출 후 (저장해야 적용)</small></div>
       </div>
     </div>
     <div class="txp-actions">
@@ -110,7 +112,7 @@
   </footer>
 </div>
 <script>
-(function(){var t=Date.now();document.write('<script src="js/config.js?t='+t+'"><\/script>');document.write('<script src="js/content.js?t='+t+'"><\/script>');document.write('<script src="js/sync.js?t='+t+'"><\/script>');document.write('<script src="js/admin.js?t='+t+'"><\/script>');})();
+(function(){var t=Date.now();document.write('<script src="js/config.js?t='+t+'"><\/script>');document.write('<script src="js/content.js?t='+t+'"><\/script>');document.write('<script src="js/autotext.js?t='+t+'"><\/script>');document.write('<script src="js/sync.js?t='+t+'"><\/script>');document.write('<script src="js/admin.js?t='+t+'"><\/script>');})();
 </script>
 </body>
 </html>

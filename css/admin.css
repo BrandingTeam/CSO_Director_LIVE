@@ -197,7 +197,7 @@ body.locked .txp { opacity: .4; pointer-events: none; }
 #txRestore[hidden] { display: none; }
 .tbox.editing, .pre.editing { outline: 2px solid var(--warn); outline-offset: 2px; }
 .tbox .ed { position: absolute; right: 26px; bottom: 4px; font-size: 14px; color: var(--dim); padding: 2px 6px; border-radius: 5px; }
-.tbox:not(.saved) .ed { right: 6px; }
+
 .tbox .ed:hover, .pre .ed:hover { color: var(--warn); background: rgba(240,180,41,.12); }
 .pre .ed { margin-left: 6px; }
 
@@ -267,3 +267,7 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 .tri-siren { background: linear-gradient(90deg, #ff2a1a 0 30%, #111 30% 70%, #ff8a00 70%); }
 .tri-streak { background: linear-gradient(180deg, #333 40%, #fff 48% 52%, #333 60%), #333; }
 .tri-scan { background: linear-gradient(180deg, var(--teal) 55%, #fff 58%, #555 62%); }
+
+.opt.dis { opacity: .35; pointer-events: none; }
+.tbox .ts .au { color: #ffcf6b; font-weight: 700; }
+.tbox { padding-top: 22px; }
