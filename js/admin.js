@@ -13,7 +13,8 @@
 
   // 평탄화된 진행 순서
   const FLAT = [];
-  S.sections.forEach((sec, si) => sec.steps.forEach((st, ti) => FLAT.push({ section: si, step: ti })));
+  function rebuildFlat(st) { FLAT.length = 0; BWOrder(st).forEach((si) => S.sections[si].steps.forEach((_, ti) => FLAT.push({ section: si, step: ti }))); }
+  rebuildFlat(null);
   const flatIndex = (p) => FLAT.findIndex((f) => f.section === p.section && f.step === p.step);
 
   let sync = null, state = null;
@@ -140,8 +141,8 @@
     if (!state) return;
     const L = live(), T = target();
     // 섹션
-    $('#secs').innerHTML = S.sections.map((sec, i) =>
-      '<button class="sec' + (i === L.section ? ' live' : '') + (cue && i === cue.section && i !== L.section ? ' cued' : '') + '" data-s="' + i + '"><span class="no">' + i + '</span><span class="nm">' + esc(sec.label) + '<span class="ct">' + sec.steps.length + '개 장면' + (offCount(i) ? ' · ' + offCount(i) + '개 꺼짐' : '') + '</span></span></button>').join('') + '<button class="sec nmedit" data-names="1" type="button">✎ 장면 이름 바꾸기</button>';
+    $('#secs').innerHTML = BWOrder(state).map((i, pos) => { const sec = S.sections[i]; return '' +
+      '<button class="sec' + (i === L.section ? ' live' : '') + (cue && i === cue.section && i !== L.section ? ' cued' : '') + '" data-s="' + i + '"><span class="no">' + pos + '</span><span class="nm">' + esc(sec.label) + '<span class="ct">' + sec.steps.length + '개 장면' + (offCount(i) ? ' · ' + offCount(i) + '개 꺼짐' : '') + '</span></span></button>'; }).join('') + '<button class="sec nmedit" data-names="1" type="button">✎ 장면 이름 · 순서 바꾸기</button>';
     // 스텝 (큐 중이면 큐의 섹션, 아니면 라이브 섹션)
     const viewSec = T.section;
     $('#steps').innerHTML = S.sections[viewSec].steps.map((st, i) => {
@@ -155,7 +156,7 @@
     }).join('') + trBoxAfter(viewSec) + stepsHtmlTexts(viewSec);
     // 현재 정보
     const ls = stepOf(L), nextP = FLAT[Math.min(FLAT.length - 1, flatIndex(L) + 1)];
-    $('#now').innerHTML = '<div class="t">지금 송출 중 · ' + esc(S.sections[L.section].label) + '</div><div class="h">' + esc(ls.label) + '</div>' +
+    if (!renaming) $('#now').innerHTML = '<div class="t">지금 송출 중 · <span class="rn" data-rn="s" title="눌러서 섹션 이름 바꾸기">' + esc(S.sections[L.section].label) + ' <i>✎</i></span></div><div class="h"><span class="rn" data-rn="t" title="눌러서 장면 이름 바꾸기">' + esc(ls.label) + ' <i>✎</i></span></div>' +
       (ls.note ? '<div class="n"><b>메모</b>' + esc(ls.note) + '</div>' : '') +
       (cue ? '<div class="n"><b style="color:var(--teal-hi)">큐</b>' + esc(S.sections[cue.section].label + ' · ' + stepOf(cue).label) + '</div>' : '');
     // 하단 버튼
@@ -393,9 +394,9 @@
     const msg = $('#txMsg').value.trim(); if (!msg) { toast('문구를 입력하세요'); return; }
     const T = target();
     let html = '<div class="mg">모든 장면</div><button data-sec="-1" data-step="0">공통 프리셋<small>위쪽 칩 줄에 추가</small></button>';
-    S.sections.forEach((sec, si) => {
+    BWOrder(state).forEach((si, pos) => { const sec = S.sections[si];
       if (!sec.steps.some((st) => st.scene)) return;
-      html += '<div class="mg">' + si + ' · ' + esc(sec.label) + '</div>';
+      html += '<div class="mg">' + pos + ' · ' + esc(sec.label) + '</div>';
       sec.steps.forEach((st, ti) => { if (st.scene) html += '<button data-sec="' + si + '" data-step="' + ti + '"' + (si === T.section && ti === T.step ? ' class="cur"' : '') + '>' + esc(st.label) + '<small>' + textsOf(si, ti).length + '개</small></button>'; });
     });
     $('#saveList').innerHTML = html; $('#saveModal').hidden = false;
@@ -571,25 +572,50 @@
   if ($('#bxHideAll')) $('#bxHideAll').onclick = () => { if (!confirm('content.js 기본 문구(장면 텍스트 박스 + 공통 칩)를 모두 삭제할까요?\n직접 저장한 프리셋은 그대로 남아요. 나중에 되돌릴 수 있어요.')) return; const h = {}; allBaseKeys().forEach((k) => { h[k] = true; }); send({ hiddenTexts: h }, '기본 문구 모두 삭제'); };
   /* ---------- 장면 이름 편집 ---------- */
   const nmModal = document.createElement('div'); nmModal.className = 'modal'; nmModal.id = 'nmModal'; nmModal.hidden = true;
-  nmModal.innerHTML = '<div class="mbox nmbox"><div class="mh"><b>장면 이름 바꾸기</b><button type="button" class="mx" data-nmx="1">닫기</button></div><p class="nmhelp">비워두면 처음 이름으로 돌아가요. 저장하면 모든 관리자·리모컨에 바로 반영돼요.</p><div class="nmlist" id="nmList"></div><div class="nmact"><button type="button" class="fxb" id="nmReset">모두 처음 이름으로</button><button type="button" class="txgo" id="nmSave"><b>저장</b></button></div></div>';
+  nmModal.innerHTML = '<div class="mbox nmbox"><div class="mh"><b>장면 이름 · 순서 바꾸기</b><button type="button" class="mx" data-nmx="1">닫기</button></div><p class="nmhelp">▲▼로 순서를 바꾸고 이름을 고친 뒤 저장하세요. 비워두면 처음 이름으로 돌아가요. 모든 관리자·리모컨에 바로 반영돼요.</p><div class="nmlist" id="nmList"></div><div class="nmact"><button type="button" class="fxb" id="nmReset">모두 처음 이름으로</button><button type="button" class="txgo" id="nmSave"><b>저장</b></button></div></div>';
   ($('#app') || document.body).appendChild(nmModal);
+  function renumber() { [...$('#nmList').children].forEach((n, pos) => { n.querySelector('.hd .no').textContent = pos; n.querySelectorAll('.nmrow:not(.hd) .no').forEach((x, k) => { x.textContent = pos + '-' + (k + 1); }); }); }
   function openNames() {
     if (locked) return;
     const O = BWLabels.orig, L = state.labels || {};
-    $('#nmList').innerHTML = S.sections.map((sec, si) => '<div class="nmsec"><label class="nmrow hd"><span class="no">' + si + '</span><input data-k="s' + si + '" value="' + esc(L['s' + si] || '') + '" placeholder="' + esc(O[si].label) + '"></label>' +
-      sec.steps.map((st, ti) => '<label class="nmrow"><span class="no">' + si + '-' + (ti + 1) + '</span><input data-k="t' + si + '-' + ti + '" value="' + esc(L['t' + si + '-' + ti] || '') + '" placeholder="' + esc(O[si].steps[ti]) + '"></label>').join('') + '</div>').join('');
+    $('#nmList').innerHTML = BWOrder(state).map((si) => { const sec = S.sections[si]; return '<div class="nmsec" data-si="' + si + '"><div class="mv"><button type="button" data-mv="-1" title="위로">▲</button><button type="button" data-mv="1" title="아래로">▼</button></div><label class="nmrow hd"><span class="no"></span><input data-k="s' + si + '" value="' + esc(L['s' + si] || '') + '" placeholder="' + esc(O[si].label) + '"></label>' +
+      sec.steps.map((st, ti) => '<label class="nmrow"><span class="no">' + si + '-' + (ti + 1) + '</span><input data-k="t' + si + '-' + ti + '" value="' + esc(L['t' + si + '-' + ti] || '') + '" placeholder="' + esc(O[si].steps[ti]) + '"></label>').join('') + '</div>'; }).join('');
+    renumber();
     // 처음엔 지금 이름을 채워서 보여줌 (바로 고칠 수 있게)
     $('#nmList').querySelectorAll('input').forEach((i) => { if (!i.value) i.value = i.placeholder; });
     nmModal.hidden = false;
   }
   nmModal.addEventListener('click', (e) => {
     if (e.target === nmModal || e.target.closest('[data-nmx]')) { nmModal.hidden = true; return; }
-    if (e.target.closest('#nmReset')) { $('#nmList').querySelectorAll('input').forEach((i) => { i.value = i.placeholder; }); toast('처음 이름으로 채웠어요 — 저장을 누르세요'); return; }
+    const mv = e.target.closest('[data-mv]');
+    if (mv) { const box = mv.closest('.nmsec'), d = +mv.dataset.mv; const sib = d < 0 ? box.previousElementSibling : box.nextElementSibling; if (sib) { if (d < 0) sib.before(box); else sib.after(box); renumber(); box.classList.remove('moved'); void box.offsetWidth; box.classList.add('moved'); } return; }
+    if (e.target.closest('#nmReset')) { $('#nmList').querySelectorAll('input').forEach((i) => { i.value = i.placeholder; }); const L = $('#nmList'); [...L.children].sort((a, b) => a.dataset.si - b.dataset.si).forEach((n) => L.appendChild(n)); renumber(); toast('처음 이름·순서로 채웠어요 — 저장을 누르세요'); return; }
     if (e.target.closest('#nmSave')) {
       const labels = {};
       $('#nmList').querySelectorAll('input').forEach((i) => { const v = i.value.trim(); if (v && v !== i.placeholder) labels[i.dataset.k] = v; });
-      send({ labels }, '장면 이름 저장'); nmModal.hidden = true;
+      const order = [...$('#nmList').children].map((n) => +n.dataset.si);
+      send({ labels, order }, '장면 이름 · 순서 저장'); nmModal.hidden = true;
     }
+  });
+  // "지금 송출 중" 제목을 눌러 바로 이름 바꾸기
+  let renaming = false;
+  $('#now').addEventListener('click', (e) => {
+    const r = e.target.closest('[data-rn]'); if (!r || locked || renaming) return;
+    const L = live(), k = r.dataset.rn === 's' ? 's' + L.section : 't' + L.section + '-' + L.step;
+    const orig = r.dataset.rn === 's' ? BWLabels.orig[L.section].label : BWLabels.orig[L.section].steps[L.step];
+    const cur = r.dataset.rn === 's' ? S.sections[L.section].label : stepOf(L).label;
+    renaming = true;
+    const inp = document.createElement('input'); inp.className = 'rninp' + (r.dataset.rn === 's' ? ' s' : ''); inp.value = cur; inp.placeholder = orig;
+    r.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const finish = (save) => {
+      if (done) return; done = true; renaming = false;
+      const v = inp.value.trim();
+      if (save && v !== cur) { const labels = Object.assign({}, state.labels || {}); if (!v || v === orig) delete labels[k]; else labels[k] = v; send({ labels }, '이름 변경 ▶ ' + (v || orig)); }
+      render();
+    };
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); finish(true); } else if (ev.key === 'Escape') finish(false); ev.stopPropagation(); });
+    inp.addEventListener('blur', () => finish(true));
   });
   function offCount(si) { return S.sections[si].steps.filter((_, ti) => isOff({ section: si, step: ti })).length; }
   function toggleOff(p) {
@@ -655,6 +681,7 @@
     s.onState((st) => {
       const prev = state; state = st;
       if (window.BWLabels) BWLabels.apply(st);
+      rebuildFlat(st);
       if (cue && prev && (prev.section !== st.section || prev.step !== st.step)) cue = null;   // 라이브가 바뀌면 큐 초기화
       render(); pushPreview();
     });

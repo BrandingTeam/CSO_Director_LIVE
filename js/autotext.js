@@ -55,3 +55,13 @@ window.BWLabels = (function () {
   }
   return { apply, orig };
 })();
+
+/* 섹션 순서: state.order = [섹션 번호…] (번호 자체는 그대로, 진행·표시 순서만 바뀜) */
+window.BWOrder = function (state) {
+  const n = window.SHOWCASE.sections.length;
+  const raw = (state && state.order) ? (Array.isArray(state.order) ? state.order : Object.values(state.order)) : [];
+  const out = [];
+  raw.forEach((v) => { v = +v; if (v >= 0 && v < n && out.indexOf(v) < 0) out.push(v); });
+  for (let i = 0; i < n; i++) if (out.indexOf(i) < 0) out.push(i);
+  return out;
+};

@@ -24,7 +24,8 @@
   document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - lastTouch < 300) e.preventDefault(); lastTouch = n; }, { passive: false });
 
   const FLAT = [];
-  S.sections.forEach((sec, si) => sec.steps.forEach((st, ti) => FLAT.push({ section: si, step: ti })));
+  function rebuildFlat(st) { FLAT.length = 0; BWOrder(st).forEach((si) => S.sections[si].steps.forEach((_, ti) => FLAT.push({ section: si, step: ti }))); }
+  rebuildFlat(null);
   let sync = null, state = null, presence = [], sending = null, lastTap = 0, msgT = 0, lastCue = null;
   const stepOf = (p) => S.sections[p.section].steps[p.step];
   const isOff = (p) => !!(state && state.disabled && state.disabled[p.section + '-' + p.step]);
@@ -155,7 +156,7 @@
 
   Sync.connect('admin').then((s) => {
     sync = s; window.__sync = s;
-    s.onState((st) => { state = st; BWLabels.apply(st); sending = null; render(); });
+    s.onState((st) => { state = st; BWLabels.apply(st); rebuildFlat(st); sending = null; render(); });
     s.onConn(renderConn);
     s.onPresence((l) => { presence = l; renderConn(); });
     setInterval(renderConn, 2000);
