@@ -82,13 +82,24 @@
   <section class="fx">
     <label class="fog">밝기 <input type="range" id="bright" min="0" max="100" step="5"><output id="brightv">100</output></label>
     <div class="seg" id="qSeg" role="group" aria-label="성능 모드" title="LED 렉이 있으면 가볍게"><button data-q="high">고화질</button><button data-q="balanced" class="on">균형</button><button data-q="light">가볍게</button></div>
-    <div class="seg" id="transSeg" role="group" aria-label="전환 방식"><button data-tr="fade" class="on">크로스페이드</button><button data-tr="black">블랙 경유</button><button data-tr="cut">컷</button></div>
+    <div class="seg wrapseg" id="transSeg" role="group" aria-label="기본 전환 방식" title="기본 전환 — 장면별 전환은 장면 사이 점선 박스에서"></div>
+    <div class="fx-grp txm"><button class="fxb" id="bxHideAll" type="button">기본 문구 모두 삭제</button><button class="fxb" id="bxHidden" type="button" disabled>삭제한 기본 문구 되돌리기</button></div>
     <div class="fx-grp">
       <button class="fxb tog" id="bBlack">블랙아웃</button>
       <button class="fxb tog" id="bGuide">정렬 가이드</button>
       <button class="fxb tog" id="bLock">🔒 잠금</button>
       <button class="fxb" id="bReset">상태 초기화</button>
     </div>
+  </section>
+
+  <section class="bgx" id="bgx">
+    <div class="bgx-h"><b>배경 효과</b><span>모든 장면에 바로 반영 · 꺼진 효과는 부하 없음</span><button class="fxb" id="bxReset" type="button">초기화</button></div>
+    <div class="opt"><span>연기 양</span><input type="range" id="bxSmoke" min="0" max="200" step="10"><output id="bxSmokeV">100</output><small class="u">%</small></div>
+    <div class="opt"><span>파티클</span><input type="range" id="bxPart" min="0" max="200" step="10"><output id="bxPartV">100</output><small class="u">% · 손을 떼면 반영</small></div>
+    <div class="opt"><span>추가 효과</span><div class="chips" id="bxFx"></div></div>
+    <div class="opt"><span>주기</span><input type="range" id="bxEvery" min="4" max="60" step="1"><output id="bxEveryV">14</output><small class="u">초 · 햇빛/번개/펄스</small></div>
+    <div class="opt"><span>강도</span><input type="range" id="bxAmt" min="10" max="100" step="5"><output id="bxAmtV">60</output><small class="u">%</small></div>
+    <div class="opt"><span>빛 색</span><div class="chips" id="bxTone"></div></div>
   </section>
 
   <footer id="bar">

@@ -17,6 +17,10 @@
   addEventListener('resize', fit); fit();
 
   const DUR = { fade: 1400, black: 1800, cut: 0 };
+  (S.transitions || []).forEach((t) => { DUR[t.id] = t.d; });
+  // 새 장면이 CSS 애니메이션으로 들어오는 전환 (옛 장면은 아래에 그대로 있다가 끝나면 제거)
+  const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1 };
+  const OLD_OUT = { close: 1, push: 1, blur: 1, zoom: 1 };
   // 성능 모드: 입자 수(density) · 배경 흐름 갱신 횟수(bgRate)
   const QUALITY = { high: { density: 1, bgRate: 30 }, balanced: { density: 0.7, bgRate: 24 }, light: { density: 0.45, bgRate: 15 } };
   let quality = new URLSearchParams(location.search).get('q') || 'balanced';
@@ -37,7 +41,9 @@
     el.appendChild(host);
     scenesEl.appendChild(el);                       // 붙인 뒤 재생해야 최적화(크기·스타일 계산)가 가능
     // 관리자 미리보기는 입자 수를 줄여 가볍게
-    if (key) { try { BWPlayer.mount(key, host, PREVIEW ? { density: 0.35, bgRate: 12 } : QUALITY[quality]); } catch (e) { console.error(e); } }
+    const base = PREVIEW ? { density: 0.35, bgRate: 12 } : QUALITY[quality];
+    const props = Object.assign({}, base, { density: base.density * partK });
+    if (key) { try { const r = BWPlayer.mount(key, host, props); r.querySelectorAll('[style*="--dens"]').forEach((n) => n.style.setProperty('--dens', String(base.density))); setSmoke(el, smokeK); } catch (e) { console.error(e); } }
     return el;
   }
 
@@ -46,18 +52,24 @@
     if (cur && cur.key === key) return;
     const old = cur;
     const el = makeLayer(key);
-    const mode = PREVIEW || !old ? 'cut' : (trans || 'fade');
+    const mode = PREVIEW || !old ? 'cut' : (DUR[trans] != null ? trans : 'fade');
     const d = DUR[mode] || 0;
     el.style.setProperty('--d', d + 'ms');
     cur = { key, el };
     const done = () => {
       if (old) old.el.remove();
+      el.classList.remove('tr', 'tr-' + mode); el.style.transition = '';
       busy = false;
       if (queued) { const q = queued; queued = null; show(q.key, q.trans); }
     };
     if (mode === 'cut') { el.classList.add('in'); done(); return; }
     busy = true;
-    if (mode === 'black') {
+    if (ANIM_IN[mode] || OLD_OUT[mode]) {
+      el.style.transition = 'none'; el.classList.add('in');
+      if (ANIM_IN[mode]) el.classList.add('tr', 'tr-' + mode); else { scenesEl.insertBefore(el, old.el); }   // 접기: 새 장면이 아래, 옛 장면이 접히며 사라짐
+      if (OLD_OUT[mode]) { old.el.style.setProperty('--d', d + 'ms'); old.el.style.transition = 'none'; old.el.classList.add('tro-' + mode); }
+      if (mode === 'white' || mode === 'glitch') flashFx(mode, d);
+    } else if (mode === 'black') {
       old.el.style.setProperty('--d', (d / 2) + 'ms'); old.el.classList.add('out');
       el.style.setProperty('--d', (d / 2) + 'ms');
       setTimeout(() => { requestAnimationFrame(() => el.classList.add('in')); }, d / 2);
@@ -65,6 +77,66 @@
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
     }
     setTimeout(done, d + 60);
+  }
+
+  /* ---------- 배경 효과: 연기 양 · 파티클 양 · 덧씌우는 빛 효과 ---------- */
+  const SMOKE = ['cloud', 'fogA', 'fogB', 'fogM', 'fogF', 'plume', 'steam', 'mist', 'spindrift', 'haze', 'fog', 'fA', 'fB', 'ground', 'ground2'];
+  const SMOKE_SEL = SMOKE.map((c) => '.' + c).join(',');
+  let smokeK = 1, partK = 1;
+  // 연기 레이어의 진하기: 100% 이하는 filter opacity, 100% 초과는 같은 연기를 다른 박자로 한 겹 더
+  function setSmoke(layer, k) {
+    const host = layer && layer.querySelector('.host'); const root = host && host.shadowRoot; if (!root) return;
+    root.querySelectorAll('[data-bwclone]').forEach((n) => n.remove());
+    const els = [...root.querySelectorAll(SMOKE_SEL)].filter((n) => !(n.parentElement && n.parentElement.closest(SMOKE_SEL)));
+    els.forEach((n) => {
+      if (n.dataset.bwf == null) n.dataset.bwf = n.style.filter || '';
+      const animF = n.getAnimations && n.getAnimations().some((a) => a.effect && a.effect.getKeyframes && a.effect.getKeyframes().some((f) => 'filter' in f));
+      const base = getComputedStyle(n).filter;
+      n.style.display = k <= 0 ? 'none' : '';
+      if (animF) return;
+      const keep = n.dataset.bwf ? n.dataset.bwf : (base && base !== 'none' ? base.replace(/opacity\([^)]*\)/g, '').trim() : '');
+      n.style.filter = (keep + (k < 1 ? ' opacity(' + k.toFixed(2) + ')' : '')).trim() || '';
+      if (k > 1) {
+        const c = n.cloneNode(true); c.dataset.bwclone = '1';
+        c.style.filter = (keep + ' opacity(' + Math.min(1, k - 1).toFixed(2) + ')').trim();
+        const cs = getComputedStyle(n);
+        const durs = cs.animationDuration.split(','), dels = cs.animationDelay.split(',');
+        if (cs.animationName !== 'none') c.style.animationDelay = durs.map((du, i) => (parseFloat(dels[i] || dels[0]) - parseFloat(du) * 0.47) + 's').join(',');
+        c.style.transform = (cs.transform !== 'none' ? '' : 'scaleX(-1)');
+        n.after(c);
+      }
+    });
+  }
+  const fxEl = document.createElement('div'); fxEl.id = 'fxLayer'; scenesEl.after(fxEl);
+  let fxSig = '';
+  function applyBg(bg) {
+    bg = bg || {};
+    const sk = Math.max(0, Math.min(2, (bg.smoke == null ? 100 : +bg.smoke) / 100));
+    if (sk !== smokeK) { smokeK = sk; scenesEl.querySelectorAll('.scene').forEach((l) => setSmoke(l, sk)); }
+    const pk = Math.max(0, Math.min(2, (bg.particles == null ? 100 : +bg.particles) / 100));
+    if (pk !== partK) { partK = pk; if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); } }
+    const tone = ((S.bgTones || []).find((t) => t.id === bg.tone) || { hex: '#ffd08a' }).hex;
+    fxEl.style.setProperty('--fxc', tone);
+    fxEl.style.setProperty('--ev', Math.max(3, +bg.every || 14) + 's');
+    fxEl.style.setProperty('--amt', String(Math.max(0, Math.min(1, (bg.amt == null ? 60 : +bg.amt) / 100))));
+    const on = Object.keys(bg.fx || {}).filter((k) => bg.fx[k]).sort();
+    const sig = on.join(',');
+    if (sig === fxSig) return;
+    fxSig = sig;
+    const have = new Set([...fxEl.children].map((n) => n.dataset.fx));
+    [...fxEl.children].forEach((n) => { if (on.indexOf(n.dataset.fx) < 0) { n.classList.add('bye'); setTimeout(() => n.remove(), 900); } });
+    on.forEach((k) => { if (!have.has(k)) fxEl.appendChild(makeFx(k)); });
+  }
+  function makeFx(k) {
+    const el = document.createElement('div'); el.className = 'bfx bfx-' + k; el.dataset.fx = k;
+    if (k === 'rays') for (let i = 0; i < 7; i++) { const r = document.createElement('i'); r.style.setProperty('--x', (300 + i * 1000 + ((i * 397) % 300)) + 'px'); r.style.setProperty('--w', (220 + (i * 131) % 260) + 'px'); r.style.setProperty('--dl', (-i * 2.3) + 's'); el.appendChild(r); }
+    if (k === 'dust') { const n = PREVIEW ? 30 : 110; for (let i = 0; i < n; i++) { const r = document.createElement('i'); const rnd = (a) => ((Math.sin(i * 12.9898 + a * 78.233) * 43758.5453) % 1 + 1) % 1; r.style.cssText = 'left:' + (rnd(1) * 6960).toFixed(0) + 'px;top:' + (rnd(2) * 1080).toFixed(0) + 'px;--s:' + (3 + rnd(3) * 9).toFixed(1) + 'px;--t:' + (10 + rnd(4) * 16).toFixed(1) + 's;--dl:' + (-rnd(5) * 26).toFixed(1) + 's;--dx:' + ((rnd(6) - .5) * 400).toFixed(0) + 'px'; el.appendChild(r); } }
+    if (k === 'sun') { const b = document.createElement('i'); el.appendChild(b); }
+    return el;
+  }
+  function flashFx(mode, d) {
+    const f = document.createElement('div'); f.className = 'trflash trflash-' + mode; f.style.setProperty('--d', d + 'ms');
+    fxEl.after(f); setTimeout(() => f.remove(), d + 100);
   }
 
   /* ---------- 실시간 텍스트 ---------- */
@@ -176,7 +248,9 @@
       quality = qv;
       if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); }
     }
-    show(wantKey, state.trans);
+    applyBg(state.bgfx);
+    const tk = (state.section | 0) + '-' + (state.step | 0);
+    show(wantKey, (state.transMap && state.transMap[tk]) || state.trans);
     applyText(state.text);
   }
 

@@ -21,6 +21,7 @@ a.c:hover{border-color:#4cc2ca}
 a.c b{display:block;font-size:22px;margin-bottom:4px}
 a.c span{color:#9d9290;font-size:14px}
 a.c.r{border-color:#b51b1d}
+a.c.t{border-color:#2a7f85}
 .m{margin-top:22px;font-size:13px;color:#9d9290}
 .m code{color:#a6f4f7}
 </style>
@@ -31,7 +32,8 @@ a.c.r{border-color:#b51b1d}
   <h1>백월 라이브 컨트롤</h1>
   <p>LED 송출 PC에서는 <b>LED 화면</b>을, 디렉터 태블릿에서는 <b>관리자</b>를 열어주세요. 두 화면은 같은 방(room)에서 연결됩니다.</p>
   <div class="cards">
-    <a class="c r" id="aAdmin" href="admin.html"><b>관리자 (디렉터 리모컨)</b><span>태블릿·PC에서 백월 장면을 넘기고 블랙아웃·밝기·전환 방식을 조절합니다.</span></a>
+    <a class="c r" id="aAdmin" href="admin.html"><b>관리자 (디렉터 리모컨)</b><span>PC·큰 화면용. 백월 장면을 넘기고 텍스트·블랙아웃·밝기·전환 방식을 조절합니다.</span></a>
+    <a class="c t" id="aTab" href="tablet.html"><b>태블릿 콘솔 (가로 전용)</b><span>195 × 133mm 태블릿 화면에 맞춘 한 화면 구성 — 스크롤 없이 장면·텍스트·블랙아웃을 조작합니다.</span></a>
     <a class="c" id="aLed" href="led.html"><b>LED 화면 (13920 × 2160)</b><span>송출 PC에서 전체 화면(F11)으로 열어두세요.</span></a>
   </div>
   <div class="m" id="info"></div>
@@ -40,6 +42,7 @@ a.c.r{border-color:#b51b1d}
 <script>
   const q = location.search;
   document.getElementById('aAdmin').href = 'admin.html' + q;
+  document.getElementById('aTab').href = 'tablet.html' + q;
   document.getElementById('aLed').href = 'led.html' + q;
   document.getElementById('info').innerHTML = '방: <code>' + Sync.room + '</code> · 연결 방식: <code>' + (Sync.mode === 'firebase' ? 'Firebase (원격)' : '로컬 테스트') + '</code> · 리허설은 주소 뒤에 <code>?room=backwall-rehearsal</code>';
 </script>

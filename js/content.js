@@ -4,7 +4,44 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-11',
+  build: 'bw-12',
+
+  /* ---------- 장면 전환 ----------
+     관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
+  transitions: [
+    { id: 'fade', name: '크로스페이드', d: 1400, desc: '부드럽게 겹치며' },
+    { id: 'black', name: '블랙 경유', d: 1800, desc: '검게 내려갔다 올라옴' },
+    { id: 'cut', name: '컷', d: 0, desc: '즉시' },
+    { id: 'white', name: '화이트 플래시', d: 1300, desc: '번쩍이며 바뀜' },
+    { id: 'fold', name: '꺾임에서 펼치기', d: 1600, desc: 'ㄱ자 모서리에서 양쪽으로' },
+    { id: 'close', name: '꺾임으로 접기', d: 1600, desc: '양 끝에서 모서리로 모임' },
+    { id: 'wipeR', name: '좌 → 우 와이프', d: 1500, desc: '빛 테두리가 쓸고 지나감' },
+    { id: 'wipeL', name: '우 → 좌 와이프', d: 1500, desc: '반대 방향' },
+    { id: 'push', name: '밀어내기', d: 1400, desc: '새 장면이 옆에서 밀고 들어옴' },
+    { id: 'zoom', name: '줌 인', d: 1500, desc: '앞으로 다가오며' },
+    { id: 'blur', name: '블러 디졸브', d: 1600, desc: '초점이 풀렸다 맺힘' },
+    { id: 'iris', name: '아이리스', d: 1600, desc: '모서리 중심 원형으로 열림' },
+    { id: 'blinds', name: '블라인드', d: 1500, desc: '세로 줄무늬로 열림' },
+    { id: 'glitch', name: '글리치', d: 900, desc: '지직거리며 바뀜' }
+  ],
+
+  /* ---------- 배경 추가 효과 (모든 장면 위에 덧씌움) ---------- */
+  bgEffects: [
+    { id: 'sun', name: '햇빛 스윕', desc: '주기마다 빛이 전체 화면을 쓸고 지나감' },
+    { id: 'rays', name: '빛줄기', desc: '위에서 내려오는 빛기둥이 천천히 흔들림' },
+    { id: 'fold', name: '모서리 글로우', desc: 'ㄱ자 꺾인 부분에서 빛이 숨쉬듯' },
+    { id: 'flash', name: '번개 플래시', desc: '주기마다 번쩍' },
+    { id: 'pulse', name: '밝기 펄스', desc: '전체가 주기적으로 밝아졌다 어두워짐' },
+    { id: 'dust', name: '빛 먼지', desc: '반짝이는 먼지가 떠다님' },
+    { id: 'vig', name: '비네트', desc: '가장자리를 어둡게' }
+  ],
+  bgTones: [
+    { id: 'warm', name: '햇살', hex: '#ffd08a' },
+    { id: 'white', name: '화이트', hex: '#ffffff' },
+    { id: 'cool', name: '푸른빛', hex: '#9cc8ff' },
+    { id: 'mint', name: '민트', hex: '#8ff7dc' },
+    { id: 'red', name: '붉은빛', hex: '#ff6a4a' }
+  ],
 
   /* ---------- 실시간 텍스트 ----------
      styles : 모션 스타일 (이름만 바꿔도 됨, id는 그대로)

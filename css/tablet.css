@@ -1,0 +1,150 @@
+/* ============================================================
+   BACKWALL 태블릿 콘솔 (가로 전용)
+   기준 화면 1180 × 800 — 195.3 × 132.6mm 화면 비율(1.47:1)
+   tablet.js 가 화면 크기에 맞춰 통째로 확대/축소
+   ============================================================ */
+html, body { height: 100%; overflow: hidden; }
+body.tab { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; }
+body.tab textarea, body.tab input { user-select: text; -webkit-user-select: text; }
+
+body.tab #app { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; margin: 0; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+
+/* 헤더 — 한 줄 */
+body.tab header { flex: none; flex-wrap: nowrap; gap: 10px; height: 46px; }
+body.tab .brand { gap: 8px; flex: none; }
+body.tab .brand img { width: 34px; height: 34px; }
+body.tab .brand b { font-size: 20px; }
+body.tab .brand span { font-size: 11px; }
+body.tab .stats { flex-wrap: nowrap; overflow: hidden; gap: 6px; min-width: 0; }
+body.tab .pill { padding: 6px 10px; font-size: 12px; gap: 6px; }
+body.tab .pill i { width: 8px; height: 8px; }
+body.tab #pRoom, body.tab #pVer { display: none; }
+body.tab #modeSeg { flex: none; padding: 3px; }
+body.tab #modeSeg button { padding: 8px 14px; font-size: 14px; }
+body.tab #banner { flex: none; padding: 8px 12px; font-size: 12px; max-height: 64px; overflow: auto; }
+
+/* 3단 그리드: 섹션 | 미리보기+장면 | 텍스트/설정 */
+.tgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: 176px minmax(0, 1fr) 452px; gap: 8px; }
+
+/* 섹션 목록 */
+body.tab .secs { flex-direction: column; overflow-y: auto; gap: 6px; padding-right: 2px; min-height: 0; }
+body.tab .sec { min-height: 0; flex: 1 1 0; max-height: 72px; padding: 6px 10px; gap: 8px; border-radius: 10px; }
+body.tab .sec .no { font-size: 24px; width: 20px; }
+body.tab .sec .nm { font-size: 14px; line-height: 1.2; }
+body.tab .sec .ct { font-size: 10.5px; }
+
+/* 가운데 */
+.tcenter { min-height: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+body.tab .preview { flex: none; padding: 8px; border-radius: 12px; }
+body.tab .pv-meta { margin-top: 6px; font-size: 11px; }
+body.tab .pvt { padding: 5px 12px; font-size: 11px; }
+body.tab .pv-badge { font-size: 10px; padding: 2px 7px; left: 6px; top: 5px; }
+body.tab .pv-off b { font-size: 20px; }
+body.tab .steps-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; gap: 10px; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+body.tab .now .t { font-size: 12px; }
+body.tab .now .h { font-size: 28px; }
+body.tab .now .n { font-size: 13px; line-height: 1.4; }
+body.tab .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.tab .step { min-height: 62px; font-size: 15px; padding: 10px 12px; }
+body.tab .tbox { min-height: 62px; padding: 8px 12px 8px 10px; }
+body.tab .tbox .tt { font-size: 14px; }
+body.tab .tbox .ed, body.tab .tbox .del { font-size: 16px; padding: 4px 8px; }
+body.tab .step .offt { padding: 6px 10px; font-size: 12px; }
+
+/* 오른쪽 패널 */
+.tright { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ttabs { flex: none; display: grid; grid-template-columns: 1.3fr 1fr 1fr; border-bottom: 1px solid var(--line); }
+.ttabs button { padding: 12px 0; font-size: 15px; font-weight: 700; color: var(--dim); border-bottom: 3px solid transparent; }
+.ttabs button.on { color: var(--ink); border-bottom-color: var(--teal); background: var(--panel2); }
+.tright > section[hidden] { display: none !important; }
+
+body.tab .txp { flex: 1; min-height: 0; border: 0; border-radius: 0; padding: 10px 12px 0; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: none; }
+body.tab .txp-head b { display: none; }
+body.tab .txp-head span { font-size: 12px; }
+body.tab .txp-edit { font-size: 12px; padding: 7px 10px; }
+body.tab .txp-presets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; flex: none; }
+body.tab .pre { flex: none; font-size: 13px; padding: 9px 12px; max-width: 240px; }
+body.tab .txp-body { grid-template-columns: 1fr; gap: 8px; }
+body.tab .txp-input > span { display: none; }
+body.tab .txp-input textarea { min-height: 66px; font-size: 19px; padding: 9px 12px; resize: none; }
+body.tab .txp-opts { gap: 6px; }
+body.tab .opt { gap: 8px; flex-wrap: nowrap; }
+body.tab .opt > span { width: 40px; font-size: 12px; }
+body.tab .opt .chips { flex-wrap: nowrap; overflow-x: auto; gap: 5px; min-width: 0; }
+body.tab .chips button { flex: none; padding: 9px 11px; font-size: 13px; }
+body.tab .opt input[type=range] { max-width: none; height: 34px; }
+body.tab .opt output { width: 34px; }
+body.tab .pick { flex: none; font-size: 12px; padding: 3px 8px 3px 3px; }
+body.tab .pick input { width: 30px; height: 28px; }
+body.tab #txStyle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+body.tab #txStyle button { padding: 9px 4px; text-align: center; }
+body.tab .opt:has(#txStyle) { align-items: flex-start; }
+body.tab .opt:has(#txStyle) > span { padding-top: 10px; }
+/* 송출 버튼 줄은 아래에 고정 */
+body.tab .txp-actions { position: sticky; bottom: 0; margin: 2px -12px 0; padding: 8px 12px 10px; background: linear-gradient(180deg, rgba(18,20,22,.85), var(--panel) 30%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+body.tab .txp-actions .fxb { min-height: 46px; padding: 6px 6px; font-size: 12px; line-height: 1.25; }
+body.tab #txSave { font-size: 0; } body.tab #txSave::after { content: '＋ 새 프리셋'; font-size: 12px; }
+body.tab #txRestore[hidden] + #txSave { grid-column: span 2; }
+body.tab .txgo { grid-column: 1 / -1; min-width: 0; min-height: 56px; margin: 0; }
+body.tab .txgo b { font-size: 19px; } body.tab .txgo small { display: none; }
+
+/* 방송 설정 탭 */
+body.tab .fx { flex: 1; min-height: 0; overflow-y: auto; border: 0; border-radius: 0; background: none; padding: 14px; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 14px; }
+body.tab .fx::before { content: '밝기 · 성능 · 전환'; font-size: 12px; color: var(--dim); }
+body.tab .fog { min-width: 0; flex: none; font-size: 14px; }
+body.tab .fx .seg { width: 100%; }
+body.tab .fx .seg button { flex: 1; padding: 13px 4px; font-size: 14px; }
+body.tab .fx-grp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.tab .fx-grp .fxb { min-height: 58px; }
+body.tab .fx-grp #bReset { grid-column: 1 / -1; color: #ff9c92; border-color: var(--red); }
+body.tab .tstat { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dim); }
+
+/* 하단 조작바 */
+body.tab #bar { flex: none; position: static; padding: 0; gap: 8px; background: none; height: 84px; }
+body.tab .nav, body.tab #bar .live { min-height: 0; height: 84px; padding: 10px 18px; border-radius: 14px; }
+body.tab .nav span { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body.tab .nav.prev { flex: .9; }
+body.tab .nav.next { flex: 1.5; }
+body.tab #bar .live { flex: 1; }
+body.tab #bar .live b { font-size: 38px; }
+body.tab .blk { flex: none; width: 128px; height: 84px; min-height: 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+body.tab .blk b { font-size: 16px; } body.tab .blk small { font-size: 11px; color: var(--dim); font-weight: 400; }
+body.tab #bBlack.on { background: #000; border-color: #fff; box-shadow: 0 0 0 2px #fff inset; }
+body.tab #bBlack.on small::after { content: ' · 켜짐'; color: #fff; }
+
+/* 잠금 */
+body.tab.locked .tright .txp, body.tab.locked .tgrid .secs, body.tab.locked .steps-wrap { opacity: .4; pointer-events: none; }
+body.tab.locked #bBlack { opacity: .4; pointer-events: none; }
+
+body.tab .toast { bottom: 110px; }
+body.tab .mbox { max-height: 90%; }
+
+/* 세로로 들면 안내 */
+#rotate { display: none; }
+body.portrait #rotate { display: flex; position: fixed; inset: 0; z-index: 50; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+body.portrait #rotate b { font-size: 26px; }
+body.portrait #rotate small { font-size: 14px; color: var(--dim); }
+body.portrait #app { visibility: hidden; }
+body.tab #main { display: flex; flex-direction: column; grid-template-columns: none; }
+body.tab .sec { flex-direction: row; justify-content: flex-start; text-align: left; }
+
+body.tab .bgx { flex: 1; min-height: 0; overflow-y: auto; border: 0; border-radius: 0; background: none; padding: 12px; gap: 12px; }
+body.tab .bgx-h b { display: none; }
+body.tab .bgx .opt { flex-wrap: nowrap; }
+body.tab .bgx .opt > span { width: 56px; font-size: 12px; }
+body.tab .bgx .opt .u { white-space: nowrap; font-size: 10.5px; }
+body.tab #bxFx, body.tab #bxTone { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; flex: 1; }
+body.tab #bxTone { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.tab #bxFx button, body.tab #bxTone button { padding: 11px 4px; text-align: center; }
+body.tab .bgx .opt:has(#bxFx), body.tab .bgx .opt:has(#bxTone) { align-items: flex-start; }
+body.tab .fx .lbl { font-size: 12px; color: var(--dim); margin-bottom: -6px; } body.tab .fx .lbl small { font-size: 11px; opacity: .8; margin-left: 6px; }
+body.tab .fx::before { content: none; }
+body.tab .fx #transSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.tab .fx #transSeg button { padding: 11px 2px; font-size: 13px; }
+body.tab .fx-grp.txm .fxb { min-height: 50px; }
+body.tab .trbox { min-height: 44px; }
+body.tab .trgrid button { padding: 12px; min-height: 60px; }
+body.tab .mbox { width: min(820px, 100%); }
+body.tab .tbox .del { font-size: 16px; }
