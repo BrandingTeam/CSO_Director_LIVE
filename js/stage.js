@@ -78,7 +78,8 @@
     box.className = 'tx pos-' + (tx.pos || 'C') + ' st-' + (tx.style || 'cinematic');
     const c = COLORS[tx.color] || COLORS.white;
     box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
-    box.style.setProperty('--fs', (SIZES[tx.size] || SIZES.M) + 'px');
+    box.style.setProperty('--fs', (+tx.fs || SIZES[tx.size] || SIZES.M) + 'px');
+    box.style.setProperty('--ls', ((+tx.ls || 0) / 100) + 'em');
     const lines = String(tx.msg).split('\n');
     let i = 0;
     const mk = (cls) => {
@@ -100,10 +101,9 @@
     inner.style.setProperty('--n', Math.max(1, Array.from(String(tx.msg)).length));
     inner.appendChild(mk('tx-main'));
     if (tx.style === 'glitch') { const a = mk('tx-ghost a'), b = mk('tx-ghost b'); inner.appendChild(a); inner.appendChild(b); }
-    if (tx.style === 'cinematic') { const l1 = document.createElement('i'); l1.className = 'bar t'; const l2 = document.createElement('i'); l2.className = 'bar b'; inner.appendChild(l1); inner.appendChild(l2); }
     if (tx.style === 'wipe') { const e = document.createElement('i'); e.className = 'edge'; inner.appendChild(e); }
     if (tx.style === 'type') { const cur = document.createElement('i'); cur.className = 'cursor'; inner.querySelector('.tx-main .ln:last-child').appendChild(cur); }
-    if (tx.style === 'impact') { const f = document.createElement('i'); f.className = 'boom'; box.appendChild(f); }
+    if (tx.style === 'impact') { const f = document.createElement('i'); f.className = 'boom'; inner.appendChild(f); }
     box.appendChild(inner);
     return box;
   }

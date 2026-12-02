@@ -51,18 +51,20 @@
   <section class="txp" id="txp">
     <div class="txp-head"><b>실시간 텍스트</b><span id="txNow">화면에 표시 중인 텍스트 없음</span></div>
     <div class="txp-presets" id="txPresets"></div>
+    <div class="modal" id="saveModal" hidden><div class="mbox"><div class="mh"><b>어느 장면에 넣을까요?</b><button type="button" class="mx" id="saveClose">닫기</button></div><div class="mlist" id="saveList"></div></div></div>
     <div class="txp-body">
       <label class="txp-input"><span>문구 (Enter = 줄바꿈)</span><textarea id="txMsg" rows="2" placeholder="LED에 띄울 문구를 입력하세요"></textarea></label>
       <div class="txp-opts">
         <div class="opt"><span>모션</span><div class="chips" id="txStyle"></div></div>
         <div class="opt"><span>위치</span><div class="chips" id="txPos"><button data-v="L">좌면</button><button data-v="C">중앙</button><button data-v="R">우면</button></div></div>
         <div class="opt"><span>색</span><div class="chips" id="txColor"></div></div>
-        <div class="opt"><span>크기</span><div class="chips" id="txSize"><button data-v="S">작게</button><button data-v="M">보통</button><button data-v="L">크게</button></div></div>
+        <div class="opt"><span>크기</span><input type="range" id="txFs" min="60" max="700" step="10"><output id="txFsV">200</output><small class="u">px</small></div>
+        <div class="opt"><span>자간</span><input type="range" id="txLs" min="-10" max="60" step="1"><output id="txLsV">2</output><small class="u">%</small></div>
         <div class="opt"><span>유지</span><div class="chips" id="txHold"><button data-v="5">5초</button><button data-v="10">10초</button><button data-v="20">20초</button><button data-v="0">지울 때까지</button></div></div>
       </div>
     </div>
     <div class="txp-actions">
-      <button class="fxb" id="txSave" type="button">＋ 프리셋으로 저장</button>
+      <button class="fxb" id="txSave" type="button">＋ 프리셋 저장 (장면 선택)</button>
       <button class="fxb" id="txClear" type="button">텍스트 지우기</button>
       <button class="txgo" id="txGo" type="button"><b>텍스트 송출</b><small>Ctrl + Enter</small></button>
     </div>
