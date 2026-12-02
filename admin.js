@@ -1,0 +1,590 @@
+/* ============================================================
+   BACKWALL SHOWCASE — 관리자(디렉터 리모컨)
+   - 즉시 송출: 누르는 즉시 LED 반영
+   - 큐 → 송출: 선택만 해두고 LIVE 버튼으로 송출
+   - 모든 기기의 버튼 상태는 서버(원격 state)를 기준으로 표시됨
+   ============================================================ */
+(function () {
+  const S = window.SHOWCASE;
+  window.addEventListener('error', (e) => { const b = document.getElementById('banner'); if (b) { b.hidden = false; b.className = 'bad'; b.textContent = '화면 오류: ' + (e.message || e); } });
+  window.addEventListener('unhandledrejection', (e) => { const b = document.getElementById('banner'); if (b) { b.hidden = false; b.className = 'bad'; b.textContent = '오류: ' + ((e.reason && (e.reason.code || e.reason.message)) || e.reason); } });
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // 평탄화된 진행 순서
+  const FLAT = [];
+  S.sections.forEach((sec, si) => sec.steps.forEach((st, ti) => FLAT.push({ section: si, step: ti })));
+  const flatIndex = (p) => FLAT.findIndex((f) => f.section === p.section && f.step === p.step);
+
+  let sync = null, state = null;
+  let mode = localStorage.getItem('backwall:mode') || 'instant';
+  let cue = null;                    // null = 라이브를 따라감
+  let locked = false;
+  let presence = [];
+  let lastSent = 0;
+
+  const live = () => ({ section: state.section | 0, step: state.step | 0 });
+  const target = () => cue || live();
+  const stepOf = (p) => S.sections[p.section].steps[p.step];
+  // 장면 비활성화 (state.disabled = { '섹션-스텝': true }) — 꺼진 장면은 이전/다음에서 건너뜀
+  const offKey = (p) => p.section + '-' + p.step;
+  const isOff = (p) => !!(state && state.disabled && state.disabled[offKey(p)]);
+  const firstOn = (si) => { const i = S.sections[si].steps.findIndex((_, ti) => !isOff({ section: si, step: ti })); return i < 0 ? null : { section: si, step: i }; };
+  function stepFrom(idx, d) { let n = idx + d; while (n >= 0 && n < FLAT.length && isOff(FLAT[n])) n += d; return n >= 0 && n < FLAT.length ? n : -1; }
+
+  /* ---------- 미리보기(iframe) ---------- */
+  const pv = $('#pv');
+  const qs = new URLSearchParams(location.search);
+  const isTablet = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let pvPref = localStorage.getItem('backwall:pv');                 // 'on' | 'off' | null(처음)
+  if (qs.get('pv') === '0') pvPref = 'off'; if (qs.get('pv') === '1') pvPref = 'on';
+  // 짧은 시간에 페이지가 계속 다시 시작되면(메모리 부족으로 강제 종료 → 자동 재시도) 미리보기를 자동으로 끈다
+  let crashLoop = false;
+  try {
+    const k = 'backwall:loads', now = Date.now();
+    const arr = JSON.parse(sessionStorage.getItem(k) || '[]').filter((t) => now - t < 40000); arr.push(now);
+    sessionStorage.setItem(k, JSON.stringify(arr));
+    if (arr.length >= 3) { crashLoop = true; pvPref = 'off'; localStorage.setItem('backwall:pv', 'off'); }
+  } catch (e) { }
+  let pvOn = pvPref ? pvPref !== 'off' : !isTablet;                // 터치 기기는 기본 꺼짐
+  let pvT = 0;
+  addEventListener('message', (e) => { if (e.data && e.data.t === 'ready') pushPreview(true); });
+  pv.addEventListener('load', () => pushPreview(true));
+  function pushPreview(now) {          // 연타해도 미리보기에는 마지막 상태만 (80ms 모아서) 전달
+    if (!pvOn || !state) return;
+    clearTimeout(pvT);
+    pvT = setTimeout(() => { try { if (pv.contentWindow) pv.contentWindow.postMessage({ t: 'state', s: state }, '*'); } catch (e) { } }, now ? 0 : 80);
+  }
+  function setPreview(on) {
+    pvOn = on; localStorage.setItem('backwall:pv', on ? 'on' : 'off');
+    $('#pvToggle').textContent = on ? '미리보기 끄기' : '미리보기 켜기';
+    document.querySelector('.pv-wrap').classList.toggle('off', !on);
+    pv.src = on ? 'led.html?preview=1&t=' + Date.now() : 'about:blank';
+  }
+  $('#pvToggle').onclick = () => setPreview(!pvOn);
+  setPreview(pvOn);
+  if (crashLoop) setTimeout(() => banner('<b>페이지가 반복해서 다시 시작되어 미리보기를 자동으로 껐어요.</b> (태블릿 메모리 부족) 송출에는 영향 없어요. 필요하면 "미리보기 켜기"를 누르세요.', false), 300);
+
+  /* ---------- 송출 ---------- */
+  function send(patch, label) {
+    lastSent = Date.now();
+    toast(label || '송출');
+    const want = (state.rev || 0) + 1;
+    patch = Object.assign({ build: S.build }, patch);
+    const p = sync.update(patch).catch((e) => { console.error(e); banner('<b>서버에 전송하지 못했어요</b> — ' + esc(e.code || e.message || e) + (String(e.code || e).indexOf('PERMISSION') >= 0 ? ' (Firebase 규칙 탭에서 ".write": true 로 바꾸고 게시하세요)' : ' (네트워크를 확인하세요)'), true); });
+    // 2.5초 뒤에도 서버 상태가 따라오지 않으면 화면에 알림 (서버가 거부했거나 끊긴 경우)
+    setTimeout(() => { if ((sync.state.rev || 0) < want) banner('<b>눌렀지만 서버에 반영되지 않았어요.</b> 연결/규칙을 확인하세요. (오른쪽 상단 "서버 쓰기" 표시 참고)', true); }, 2500);
+    return p;
+  }
+  // 장면을 넘기면 이전 장면에서 띄운 텍스트는 내리고 화면만 송출
+  const clearedText = () => { const t = state.text || {}; return t.msg ? Object.assign({}, t, { n: (t.n || 0) + 1, msg: '', at: Date.now() }) : null; };
+  function goLive(p) {
+    cue = null;
+    const patch = { section: p.section, step: p.step };
+    const ct = clearedText(); if (ct && (p.section !== live().section || p.step !== live().step)) patch.text = ct;
+    return send(patch, '송출 ▶ ' + stepOf(p).label);
+  }
+  function pick(p) {
+    if (isOff(p)) { toast('꺼둔 장면이에요 — "다시 사용"을 누르면 켜져요'); return; }
+    if (mode === 'instant') goLive(p);
+    else { cue = (p.section === live().section && p.step === live().step) ? null : { section: p.section, step: p.step }; render(); }
+  }
+  function move(d) {
+    const cur = flatIndex(target());
+    const n = stepFrom(cur, d);
+    if (n < 0) { toast(d > 0 ? '마지막 장면이에요' : '첫 장면이에요'); return; }
+    pick(FLAT[n]);
+  }
+  function take() {
+    if (!cue) return;
+    if (cue.text) { const c = cue; cue = null; send({ section: c.section, step: c.step, text: textObj(c.text) }, '송출 ▶ ' + stepOf(c).label + ' + 텍스트'); return; }
+    goLive(cue);
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render() {
+    if (!state) return;
+    const L = live(), T = target();
+    // 섹션
+    $('#secs').innerHTML = S.sections.map((sec, i) =>
+      '<button class="sec' + (i === L.section ? ' live' : '') + (cue && i === cue.section && i !== L.section ? ' cued' : '') + '" data-s="' + i + '"><span class="no">' + i + '</span><span class="nm">' + esc(sec.label) + '<span class="ct">' + sec.steps.length + '개 장면' + (offCount(i) ? ' · ' + offCount(i) + '개 꺼짐' : '') + '</span></span></button>').join('');
+    // 스텝 (큐 중이면 큐의 섹션, 아니면 라이브 섹션)
+    const viewSec = T.section;
+    $('#steps').innerHTML = S.sections[viewSec].steps.map((st, i) => {
+      const isLive = viewSec === L.section && i === L.step;
+      const isCue = cue && cue.section === viewSec && cue.step === i;
+      const done = viewSec === L.section && i < L.step;
+      const off = isOff({ section: viewSec, step: i });
+      const canOff = !!st.scene && S.sections[viewSec].steps.length > 1;   // 장면이 여러 개인 섹션에서만 (예: 사계절 1/2)
+      return trBox(viewSec, i) + '<button class="step' + (isLive ? ' live' : '') + (isCue ? ' cued' : '') + (done ? ' done' : '') + (off ? ' off' : '') + '" data-t="' + i + '"><span class="i">' + (i + 1) + '</span><span class="lb">' + esc(st.label) + (off ? '<small>사용 안 함 · 건너뜀</small>' : '') + '</span>' +
+        (canOff ? '<span class="offt" data-off="' + i + '" title="이 장면을 쓰지 않기 / 다시 쓰기">' + (off ? '다시 사용' : '끄기') + '</span>' : '') + '</button>';
+    }).join('') + trBoxAfter(viewSec) + stepsHtmlTexts(viewSec);
+    // 현재 정보
+    const ls = stepOf(L), nextP = FLAT[Math.min(FLAT.length - 1, flatIndex(L) + 1)];
+    $('#now').innerHTML = '<div class="t">지금 송출 중 · ' + esc(S.sections[L.section].label) + '</div><div class="h">' + esc(ls.label) + '</div>' +
+      (ls.note ? '<div class="n"><b>메모</b>' + esc(ls.note) + '</div>' : '') +
+      (cue ? '<div class="n"><b style="color:var(--teal-hi)">큐</b>' + esc(S.sections[cue.section].label + ' · ' + stepOf(cue).label) + '</div>' : '');
+    // 하단 버튼
+    const ci = flatIndex(T);
+    const pi = stepFrom(ci, -1), ni = stepFrom(ci, 1);
+    $('#lPrev').textContent = pi >= 0 ? stepOf(FLAT[pi]).label : '—';
+    $('#lNext').textContent = ni >= 0 ? stepOf(FLAT[ni]).label : '— (마지막)';
+    $('#bLive').hidden = mode !== 'cue';
+    $('#bLive').classList.toggle('armed', !!cue);
+    // 효과 영역
+    $('#bBlack').classList.toggle('on', !!state.blackout);
+    $('#bGuide').classList.toggle('on', !!state.guide);
+    $('#bLock').classList.toggle('on', locked);
+    document.body.classList.toggle('locked', locked);
+    const fog = $('#bright'); if (document.activeElement !== fog) fog.value = state.bright == null ? 100 : state.bright;
+    $('#brightv').textContent = fog.value;
+    $('#transSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tr === (state.trans || 'fade')));
+    $('#qSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.q === (state.quality || 'balanced')));
+    $('#pvOff').innerHTML = '<b>' + esc(ls.label) + '</b><small>' + esc(S.sections[L.section].label) + (state.blackout ? ' · 블랙아웃 중' : '') + '</small>';
+    // 배지
+    $('#pvBadge').textContent = state.blackout ? 'BLACKOUT' : 'ON AIR';
+    $('#pvBadge').classList.toggle('black', !!state.blackout);
+    document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
+    $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
+    renderStats();
+    renderPresets(); renderTextNow(); renderEditing(); renderBgx();
+  }
+
+  function renderStats() {
+    const c = $('#pConn');
+    c.className = 'pill ' + (sync.connected ? 'ok' : 'bad');
+    c.querySelector('span').textContent = sync.connected ? (sync.mode === 'firebase' ? '서버 연결됨' : '로컬 테스트') : '연결 끊김 — 재연결 중';
+    const p = $('#pLed');
+    if (!presence.length) { p.className = 'pill bad'; p.querySelector('span').textContent = 'LED 연결 없음'; }
+    else {
+      const behind = presence.filter((x) => (x.rev || 0) < (state.rev || 0)).length;
+      const waiting = behind && Date.now() - (state.at || 0) > 1500;
+      p.className = 'pill ' + (behind ? (waiting ? 'warn' : 'ok') : 'ok');
+      p.querySelector('span').textContent = 'LED ' + presence.length + '대 · ' + (behind ? '반영 대기' : '반영 완료');
+      const olds = presence.filter((x) => (x.build || '') !== S.build).length;
+      if (olds) { p.className = 'pill warn'; p.querySelector('span').textContent += ' · 버전 다름 ' + olds + '대 (LED에서 Ctrl+Shift+R)'; }
+    }
+    $('#pRoom span').textContent = '방: ' + sync.room;
+    $('#pVer span').textContent = '빌드 ' + S.build;
+    $('#pAt span').textContent = state.at ? '마지막 송출 ' + new Date(state.at).toTimeString().slice(0, 8) + (state.by && state.by !== sync.clientId ? ' (다른 기기)' : '') : '아직 송출 없음';
+  }
+
+  function banner(msg, bad) { const b = $('#banner'); b.hidden = !msg; b.className = bad ? 'bad' : ''; b.innerHTML = msg || ''; }
+  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+
+
+  /* ---------- 실시간 텍스트 ---------- */
+  const SIZE_PX = { S: 120, M: 200, L: 300 };
+  const TX = { style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, blend: 'normal', sw: 0, sc: 'black', so: 100, hold: 0 };
+  const LOOK = ['fs', 'ls', 'op', 'gk', 'color', 'pos', 'blend', 'sw', 'sc', 'so'];
+  const pickLook = (o) => LOOK.reduce((r, k) => { r[k] = o[k]; return r; }, {});
+  $('#txStyle').innerHTML = S.textStyles.map((s) => '<button data-v="' + s.id + '">' + esc(s.name) + '</button>').join('');
+  $('#txColor').innerHTML = S.textColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
+  $('#txSc').innerHTML = S.strokeColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
+  const CHIPS = [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txHold', 'hold'], ['#txBlend', 'blend'], ['#txSc', 'sc']];
+  function txSyncUi() {
+    CHIPS.forEach(([sel, k]) => $(sel).querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(TX[k]) === b.dataset.v)));
+    $('#txFs').value = TX.fs; $('#txFsV').textContent = TX.fs;
+    $('#txLs').value = TX.ls; $('#txLsV').textContent = TX.ls;
+    $('#txOp').value = TX.op; $('#txOpV').textContent = TX.op;
+    $('#txGk').value = TX.gk; $('#txGkV').textContent = TX.gk;
+    $('#txSw').value = TX.sw; $('#txSwV').textContent = TX.sw;
+    // 직접 고른 색(#hex)이면 '직접 선택'이 켜짐
+    const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+    $('#txColorPick').closest('.pick').classList.toggle('on', isHex(TX.color)); if (isHex(TX.color)) $('#txColorPick').value = TX.color;
+    $('#txScPick').closest('.pick').classList.toggle('on', isHex(TX.sc)); if (isHex(TX.sc)) $('#txScPick').value = TX.sc;
+    $('#txSo').value = TX.so; $('#txSoV').textContent = TX.so;
+  }
+  // 화면에 떠 있는 문구가 있으면 그 문구의 모양만 바로 바꾸고, 없으면 편집기 문구를 띄워서 보여준다
+  const showingNow = () => { const t = state && state.text; return !!(t && t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000)); };
+  let tweakT = 0, tweakLast = 0;
+  function liveTweak() {
+    if (!state || locked) return;
+    clearTimeout(tweakT);
+    const run = () => {
+      tweakLast = Date.now();
+      if (showingNow()) { sync.update({ build: S.build, text: Object.assign({}, state.text, pickLook(TX)) }); }
+      else if ($('#txMsg').value.trim()) txSend(true);
+    };
+    if (Date.now() - tweakLast > 120) run(); else tweakT = setTimeout(run, 120);
+  }
+  // 모션 버튼: 누르면 그 모션으로 화면에서 바로 재생
+  function playStyle() {
+    if (!state || locked) return;
+    const msg = $('#txMsg').value.trim() || (showingNow() ? state.text.msg : '');
+    if (!msg) { toast('문구를 입력하면 모션을 화면에서 볼 수 있어요'); return; }
+    send({ text: textObj(Object.assign({}, TX, { t: msg })) }, '모션 미리보기 ▶ ' + styleName(TX.style));
+  }
+  CHIPS.forEach(([sel, k]) => $(sel).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncUi();
+    if (k === 'style') playStyle(); else if (k !== 'hold') liveTweak();
+  }));
+  $('#txFs').addEventListener('input', (e) => { TX.fs = +e.target.value; $('#txFsV').textContent = TX.fs; liveTweak(); });
+  $('#txLs').addEventListener('input', (e) => { TX.ls = +e.target.value; $('#txLsV').textContent = TX.ls; liveTweak(); });
+  $('#txOp').addEventListener('input', (e) => { TX.op = +e.target.value; $('#txOpV').textContent = TX.op; liveTweak(); });
+  $('#txGk').addEventListener('input', (e) => { TX.gk = +e.target.value; $('#txGkV').textContent = TX.gk; liveTweak(); });
+  $('#txColorPick').addEventListener('input', (e) => { TX.color = e.target.value; txSyncUi(); liveTweak(); });
+  $('#txScPick').addEventListener('input', (e) => { TX.sc = e.target.value; txSyncUi(); liveTweak(); });
+  $('#txSw').addEventListener('input', (e) => { TX.sw = +e.target.value; $('#txSwV').textContent = TX.sw; liveTweak(); });
+  $('#txSo').addEventListener('input', (e) => { TX.so = +e.target.value; $('#txSoV').textContent = TX.so; liveTweak(); });
+  txSyncUi();
+  const styleName = (id) => (S.textStyles.find((s) => s.id === id) || {}).name || id;
+  const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
+  // 프리셋 → 편집기에 불러오기
+  let editing = null;               // 수정 중인 프리셋 { key, k, id, label }
+  function loadPreset(p) {
+    editing = p.key ? { key: p.key, k: p.k, id: p.id, label: p.where || '' } : null;
+    $('#txMsg').value = p.t;
+    ['style', 'pos', 'color'].forEach((k) => { if (p[k]) TX[k] = p[k]; });
+    TX.fs = normFs(p); TX.ls = p.ls == null ? 2 : +p.ls;
+    TX.op = p.op == null ? 100 : +p.op; TX.gk = p.gk == null ? 100 : +p.gk;
+    TX.blend = p.blend || 'normal'; TX.sw = +p.sw || 0; TX.sc = p.sc || 'black'; TX.so = p.so == null ? 100 : +p.so;
+    if (p.hold != null) TX.hold = +p.hold;
+    txSyncUi(); renderEditing();
+  }
+  const overrides = () => state.overrides || {};
+  const hiddenT = () => state.hiddenTexts || {};
+  // 기본 문구(content.js) 삭제 = 숨김 목록에 추가 (방송 설정에서 되돌리기 가능)
+  function hideBase(key, t) {
+    if (!confirm('"' + String(t).replace(/\n/g, ' ') + '" 기본 문구를 삭제할까요?\n(방송 설정 → "삭제한 기본 문구 되돌리기"로 복구할 수 있어요)')) return;
+    if (editing && editing.key === key) editing = null;
+    send({ hiddenTexts: Object.assign({}, hiddenT(), { [key]: true }) }, '기본 문구 삭제');
+  }
+  function allBaseKeys() {
+    const ks = (S.commonTexts || []).map((_, i) => 'c' + i);
+    S.sections.forEach((sec, si) => sec.steps.forEach((st, ti) => (st.texts || []).forEach((_, i) => ks.push('b' + si + '-' + ti + '-' + i))));
+    return ks;
+  }
+  const withOv = (p) => { const o = overrides()[p.key]; return o ? Object.assign({}, p, o, { edited: true }) : p; };
+  const textObj = (p) => ({ n: ((state.text || {}).n || 0) + 1, msg: p.t, style: p.style || 'cinematic', pos: p.pos || 'C', color: p.color || 'white', fs: normFs(p), ls: p.ls == null ? 2 : +p.ls, op: p.op == null ? 100 : +p.op, gk: p.gk == null ? 100 : +p.gk, blend: p.blend || 'normal', sw: +p.sw || 0, sc: p.sc || 'black', so: p.so == null ? 100 : +p.so, hold: +p.hold || 0, at: Date.now() });
+  const saved = () => (Array.isArray(state.presets) ? state.presets : Object.values(state.presets || {})).filter(Boolean);
+  // 한 장면(step)에 붙은 텍스트 박스 목록: content.js 기본 + 저장한 것
+  function textsOf(sec, step) {
+    const where = S.sections[sec].steps[step].label;
+    const base = ((S.sections[sec].steps[step] || {}).texts || []).map((p, i) => withOv(Object.assign({ k: 'base', key: 'b' + sec + '-' + step + '-' + i, where }, p))).filter((p) => !hiddenT()[p.key]);
+    const mine = saved().filter((p) => p.sec === sec && p.step === step).map((p) => Object.assign({ k: 'saved', key: 's' + p.id, where }, p));
+    return base.concat(mine);
+  }
+  let boxList = [];
+  // 장면 박스 그리드(#steps) 아래에 텍스트 박스 추가
+  function stepsHtmlTexts(viewSec) {
+    boxList = [];
+    const cur = state.text || {};
+    const steps = S.sections[viewSec].steps;
+    let html = '';
+    steps.forEach((st, si) => {
+      if (isOff({ section: viewSec, step: si })) return;
+      const list = textsOf(viewSec, si);
+      if (!list.length) return;
+      html += '<div class="sub">' + (steps.length > 1 ? esc(st.label) + ' · ' : '') + '텍스트</div>';
+      list.forEach((p) => {
+        const idx = boxList.push(Object.assign({ sec: viewSec, step: si }, p)) - 1;
+        const isOn = isShowing(p);
+        const isCue = cue && cue.text && cue.text.key === p.key;
+        const isEd = editing && editing.key === p.key;
+        html += '<button class="tbox' + (p.k === 'saved' ? ' saved' : '') + (isOn ? ' on' : '') + (isCue ? ' cued' : '') + (isEd ? ' editing' : '') + '" data-x="' + idx + '"><span class="tg">T' + (p.edited ? ' · 수정됨' : '') + '</span><span class="tt">' + esc(p.t) + '</span><span class="ts">' + esc(styleName(p.style)) + ' · ' + ({ L: '좌면', C: '중앙', R: '우면' }[p.pos] || '중앙') + ' · ' + normFs(p) + 'px</span><span class="ed" data-edit="' + idx + '" title="송출하지 않고 편집만">✎</span>' + (p.k === 'saved' ? '<span class="del" data-del="' + esc(p.id) + '" title="삭제">✕</span>' : '<span class="del" data-hide="' + esc(p.key) + '" title="기본 문구 삭제">✕</span>') + '</button>';
+      });
+    });
+    return html;
+  }
+  // 공통 프리셋 칩
+  let commonList = [];
+  function renderPresets() {
+    const mine = saved().filter((p) => p.sec === -1).map((p) => Object.assign({ k: 'saved', key: 's' + p.id, where: '공통' }, p));
+    commonList = (S.commonTexts || []).map((p, i) => withOv(Object.assign({ k: 'base', key: 'c' + i, where: '공통' }, p))).filter((p) => !hiddenT()[p.key]).concat(mine);
+    $('#txPresets').innerHTML = '<span class="grp">공통</span>' + commonList.map((p, i) => '<button class="pre' + (p.k === 'saved' ? ' mine' : '') + (isShowing(p) ? ' on' : '') + (editing && editing.key === p.key ? ' editing' : '') + '" data-p="' + i + '" title="' + esc(p.t) + '">' + esc(p.t.replace(/\n/g, ' / ')) + '<small>' + esc(styleName(p.style)) + '</small><span class="x ed" data-cedit="' + i + '" title="송출하지 않고 편집만">✎</span>' + (p.k === 'saved' ? '<span class="x" data-del="' + esc(p.id) + '">✕</span>' : '<span class="x" data-hide="' + esc(p.key) + '" data-ht="' + esc(p.t) + '" title="기본 문구 삭제">✕</span>') + '</button>').join('');
+  }
+  function delPreset(id) {
+    const p = saved().find((x) => String(x.id) === String(id)); if (!p) return;
+    if (!confirm('"' + p.t.replace(/\n/g, ' ') + '" 프리셋을 삭제할까요? (모든 관리자 기기에서 사라져요)')) return;
+    send({ presets: saved().filter((x) => String(x.id) !== String(id)) }, '프리셋 삭제');
+  }
+  $('#txPresets').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); delPreset(del.dataset.del); return; }
+    const hd = e.target.closest('[data-hide]'); if (hd) { e.stopPropagation(); hideBase(hd.dataset.hide, hd.dataset.ht || ''); return; }
+    const ce = e.target.closest('[data-cedit]'); if (ce) { e.stopPropagation(); loadPreset(commonList[+ce.dataset.cedit]); render(); toast('편집기에 불러왔어요 (송출 안 함)'); return; }
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = commonList[+b.dataset.p];
+    if (mode === 'instant' && isShowing(p)) { txClear(); return; }
+    loadPreset(p);
+    if (mode === 'instant') send({ text: textObj(p) }, '텍스트 송출 ▶ ' + p.t.replace(/\n/g, ' '));
+    else toast('문구를 불러왔어요 — 텍스트 송출을 누르세요');
+  });
+  // 텍스트 박스 클릭: 그 장면 + 텍스트를 함께 송출
+  // 지금 화면에 떠 있는 문구인지
+  function isShowing(p) {
+    const cur = state.text || {};
+    return !!cur.msg && cur.msg === p.t && (cur.style || '') === (p.style || 'cinematic') && !(cur.hold && Date.now() - (cur.at || 0) > cur.hold * 1000);
+  }
+  function pickText(p) {
+    // 이미 떠 있는 박스를 다시 누르면 내림
+    if (mode === 'instant' && isShowing(p) && p.sec === live().section && p.step === live().step) { txClear(); return; }
+    loadPreset(p);
+    const isLive = p.sec === live().section && p.step === live().step;
+    if (mode === 'instant') {
+      cue = null;
+      send(isLive ? { text: textObj(p) } : { section: p.sec, step: p.step, text: textObj(p) }, '텍스트 송출 ▶ ' + p.t.replace(/\n/g, ' '));
+    } else {
+      cue = { section: p.sec, step: p.step, text: p }; render(); toast('큐에 담았어요 — LIVE로 장면과 텍스트를 함께 송출');
+    }
+  }
+  function txSend(quiet) {
+    const msg = $('#txMsg').value.trim();
+    if (!msg) { toast('문구를 입력하세요'); return; }
+    if (quiet === true) { sync.update({ build: S.build, text: textObj(Object.assign({ t: msg }, TX)) }); return; }
+    send({ text: textObj(Object.assign({ t: msg }, TX)) }, '텍스트 송출 ▶ ' + msg.replace(/\n/g, ' '));
+  }
+  function txClear() { const cur = state.text || {}; send({ text: Object.assign({}, cur, { n: (cur.n || 0) + 1, msg: '', at: Date.now() }) }, '텍스트 지움'); }
+  $('#txGo').onclick = () => txSend();
+  $('#txClear').onclick = txClear;
+  // 프리셋 저장 → 장면 선택 팝업
+  $('#txSave').onclick = () => {
+    const msg = $('#txMsg').value.trim(); if (!msg) { toast('문구를 입력하세요'); return; }
+    const T = target();
+    let html = '<div class="mg">모든 장면</div><button data-sec="-1" data-step="0">공통 프리셋<small>위쪽 칩 줄에 추가</small></button>';
+    S.sections.forEach((sec, si) => {
+      if (!sec.steps.some((st) => st.scene)) return;
+      html += '<div class="mg">' + si + ' · ' + esc(sec.label) + '</div>';
+      sec.steps.forEach((st, ti) => { if (st.scene) html += '<button data-sec="' + si + '" data-step="' + ti + '"' + (si === T.section && ti === T.step ? ' class="cur"' : '') + '>' + esc(st.label) + '<small>' + textsOf(si, ti).length + '개</small></button>'; });
+    });
+    $('#saveList').innerHTML = html; $('#saveModal').hidden = false;
+  };
+  $('#saveClose').onclick = () => { $('#saveModal').hidden = true; };
+  $('#saveModal').addEventListener('click', (e) => {
+    if (e.target.id === 'saveModal') { $('#saveModal').hidden = true; return; }
+    const b = e.target.closest('[data-sec]'); if (!b) return;
+    const msg = $('#txMsg').value.trim();
+    const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sec: +b.dataset.sec, step: +b.dataset.step, t: msg, style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, blend: TX.blend, sw: TX.sw, sc: TX.sc, so: TX.so, hold: TX.hold };
+    send({ presets: saved().concat([p]) }, '프리셋 저장 ▶ ' + (p.sec < 0 ? '공통' : S.sections[p.sec].steps[p.step].label));
+    $('#saveModal').hidden = true;
+    if (p.sec >= 0 && mode === 'instant' && p.sec !== target().section) toast('저장했어요 — 그 장면을 선택하면 박스가 보여요');
+  });
+  // 선택한 프리셋(기본 문구 포함)을 지금 편집기 내용으로 덮어쓰기
+  const curData = () => ({ t: $('#txMsg').value.trim(), style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, blend: TX.blend, sw: TX.sw, sc: TX.sc, so: TX.so, hold: TX.hold });
+  function renderEditing() {
+    const box = $('#txEditing');
+    const ok = !!editing;
+    $('#txUpdate').disabled = !ok;
+    const ov = ok && editing.k === 'base' && overrides()[editing.key];
+    $('#txRestore').hidden = !ov;
+    box.innerHTML = ok ? '<b>수정 중</b> ' + esc(editing.label) + ' · 아래에서 고친 뒤 <b>수정 저장</b>을 누르세요 <button type="button" id="txEditX">선택 해제</button>' : '박스나 칩을 누르면 그 문구를 아래에서 고쳐 <b>수정 저장</b>할 수 있어요';
+    box.classList.toggle('on', ok);
+  }
+  $('#txEditing').addEventListener('click', (e) => { if (e.target.id === 'txEditX') { editing = null; render(); } });
+  $('#txUpdate').onclick = () => {
+    if (!editing) return;
+    const d = curData(); if (!d.t) { toast('문구를 입력하세요'); return; }
+    const old = editing.k === 'saved' ? saved().find((x) => 's' + x.id === editing.key) : (boxList.concat(commonList).find((x) => x.key === editing.key));
+    const showing = old && isShowing(old);
+    let patch;
+    if (editing.k === 'saved') patch = { presets: saved().map((x) => ('s' + x.id === editing.key ? Object.assign({}, x, d) : x)) };
+    else patch = { overrides: Object.assign({}, overrides(), { [editing.key]: d }) };
+    if (showing) patch.text = textObj(d);          // 화면에 떠 있던 문구면 바로 새 내용으로 교체
+    send(patch, '수정 저장 ▶ ' + d.t.replace(/\n/g, ' '));
+  };
+  $('#txRestore').onclick = () => {
+    if (!editing || editing.k !== 'base') return;
+    if (!confirm('이 문구를 처음 기본값(content.js)으로 되돌릴까요?')) return;
+    const o = Object.assign({}, overrides()); delete o[editing.key];
+    send({ overrides: o }, '기본값으로 되돌림');
+    setTimeout(() => { const p = boxList.concat(commonList).find((x) => x.key === editing.key); if (p) loadPreset(p); }, 300);
+  };
+  function renderTextNow() {
+    const t = state.text || {};
+    const el = $('#txNow');
+    const on = t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000);
+    el.className = on ? 'on' : '';
+    el.textContent = on ? '표시 중: "' + t.msg.replace(/\n/g, ' / ') + '" · ' + styleName(t.style) + (t.hold ? ' · ' + t.hold + '초' : ' · 유지') : '화면에 표시 중인 텍스트 없음';
+  }
+  let wasOn = null;
+  setInterval(() => {
+    if (!state) return;
+    const t = state.text || {}; const on = !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000);
+    if (wasOn !== null && on !== wasOn) render(); else renderTextNow();   // 유지시간이 끝나면 박스 켜짐 표시도 꺼지게
+    wasOn = on;
+  }, 1000);
+
+  /* ---------- 이벤트 ---------- */
+  $('#secs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-s]'); if (!b) return;
+    const p = firstOn(+b.dataset.s); if (!p) { toast('이 섹션의 장면이 모두 꺼져 있어요'); return; }
+    pick(p);
+  });
+  /* ---------- 장면 사이 전환 박스 ---------- */
+  const TRS = S.transitions || [{ id: 'fade', name: '크로스페이드' }, { id: 'black', name: '블랙 경유' }, { id: 'cut', name: '컷' }];
+  const trName = (id) => (TRS.find((t) => t.id === id) || { name: id }).name;
+  const trOf = (si, ti) => (state.transMap || {})[si + '-' + ti];
+  function prevOn(si, ti) { const n = stepFrom(flatIndex({ section: si, step: ti }), -1); return n >= 0 ? FLAT[n] : null; }
+  function trBoxHtml(from, to, extra) {
+    const own = trOf(to.section, to.step), eff = own || state.trans || 'fade';
+    return '<button class="trbox' + (own ? ' set' : '') + (extra || '') + '" data-tr-sec="' + to.section + '" data-tr-step="' + to.step + '"><span class="ar">' + (from ? esc(stepOf(from).label) : '시작') + ' <i>→</i> ' + esc(stepOf(to).label) + '</span><b>' + esc(trName(eff)) + '</b><small>' + (own ? '이 장면 전용' : '기본 전환') + ' · 눌러서 변경</small></button>';
+  }
+  function trBox(si, ti) {
+    const st = S.sections[si].steps[ti];
+    if (!st.scene || isOff({ section: si, step: ti })) return '';
+    return trBoxHtml(prevOn(si, ti), { section: si, step: ti });
+  }
+  function trBoxAfter(si) {
+    const steps = S.sections[si].steps; let last = steps.length - 1;
+    while (last >= 0 && isOff({ section: si, step: last })) last--;
+    if (last < 0) return '';
+    const n = stepFrom(flatIndex({ section: si, step: last }), 1); if (n < 0) return '';
+    const to = FLAT[n]; if (!stepOf(to).scene) return '';
+    return trBoxHtml({ section: si, step: last }, to, ' next');
+  }
+  let trTarget = null;
+  const trModal = document.createElement('div'); trModal.className = 'modal'; trModal.id = 'trModal'; trModal.hidden = true;
+  trModal.innerHTML = '<div class="mbox"><div class="mh"><b id="trTitle">전환 선택</b><button type="button" class="mx" data-trx="1">닫기</button></div><div class="trgrid" id="trGrid"></div></div>';
+  ($('#app') || document.body).appendChild(trModal);
+  function openTrPicker(si, ti) {
+    if (locked) return;
+    trTarget = { section: si, step: ti };
+    const own = trOf(si, ti);
+    const from = prevOn(si, ti);
+    $('#trTitle').textContent = (from ? stepOf(from).label : '시작') + ' → ' + stepOf(trTarget).label;
+    $('#trGrid').innerHTML = '<button data-trv="" class="' + (!own ? 'on' : '') + '"><b>기본 전환 따르기</b><small>지금 기본: ' + esc(trName(state.trans || 'fade')) + '</small></button>' +
+      TRS.map((t) => '<button data-trv="' + t.id + '" class="' + (own === t.id ? 'on' : '') + '"><i class="tri tri-' + t.id + '"></i><b>' + esc(t.name) + '</b><small>' + esc(t.desc || '') + (t.d ? ' · ' + (t.d / 1000) + '초' : '') + '</small></button>').join('');
+    trModal.hidden = false;
+  }
+  trModal.addEventListener('click', (e) => {
+    if (e.target === trModal || e.target.closest('[data-trx]')) { trModal.hidden = true; return; }
+    const b = e.target.closest('[data-trv]'); if (!b || !trTarget) return;
+    const m = Object.assign({}, state.transMap || {}); const k = offKey(trTarget);
+    if (b.dataset.trv) m[k] = b.dataset.trv; else delete m[k];
+    send({ transMap: m }, '전환 ▶ ' + stepOf(trTarget).label + ' : ' + (b.dataset.trv ? trName(b.dataset.trv) : '기본'));
+    trModal.hidden = true;
+  });
+  $('#transSeg').innerHTML = TRS.map((t) => '<button data-tr="' + t.id + '">' + esc(t.name) + '</button>').join('');
+
+  /* ---------- 배경 효과 ---------- */
+  const BGD = { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' };
+  // 편집 범위: 'scene' = 지금 장면 전용(state.bgfxMap['섹션-스텝']) · 'all' = 모든 장면 공통(state.bgfx)
+  let bxScope = localStorage.getItem('backwall:bxScope') || 'scene';
+  const gbg = () => Object.assign({}, BGD, state.bgfx || {}, { fx: Object.assign({}, (state.bgfx || {}).fx || {}) });
+  const bxKey = () => offKey(target());
+  const ownBg = () => (state.bgfxMap || {})[bxKey()];
+  const sceneOk = () => !!stepOf(target()).scene;
+  const scopeNow = () => (bxScope === 'scene' && sceneOk() ? 'scene' : 'all');
+  const bg = () => { if (scopeNow() === 'all') return gbg(); const o = ownBg(); return o ? Object.assign({}, gbg(), o, { fx: Object.assign({}, o.fx || {}) }) : gbg(); };
+  const bgPatch = (nb) => scopeNow() === 'all' ? { bgfx: nb } : { bgfxMap: Object.assign({}, state.bgfxMap || {}, { [bxKey()]: Object.assign({}, nb, { fx: nb.fx || {} }) }) };
+  const hasBgx = !!$('#bgx');
+  if (hasBgx) {
+    $('#bxFx').innerHTML = (S.bgEffects || []).map((f) => '<button data-v="' + f.id + '" title="' + esc(f.desc) + '">' + esc(f.name) + '</button>').join('');
+    $('#bxTone').innerHTML = (S.bgTones || []).map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
+    let bxT = 0, bxLast = 0, bxPend = {};
+    const bxPush = (patch, now) => {
+      if (locked || !state) return;
+      Object.assign(bxPend, patch);
+      clearTimeout(bxT);
+      const run = () => { bxLast = Date.now(); const nb = Object.assign(bg(), bxPend); bxPend = {}; sync.update(Object.assign({ build: S.build }, bgPatch(nb))); };
+      if (now || Date.now() - bxLast > 150) run(); else bxT = setTimeout(run, 150);
+    };
+    [['#bxSmoke', 'smoke'], ['#bxEvery', 'every'], ['#bxAmt', 'amt']].forEach(([sel, k]) => {
+      $(sel).addEventListener('input', (e) => { $(sel + 'V').textContent = e.target.value; bxPush({ [k]: +e.target.value }); });
+    });
+    $('#bxPart').addEventListener('input', (e) => { $('#bxPartV').textContent = e.target.value; });
+    $('#bxPart').addEventListener('change', (e) => { bxPush({ particles: +e.target.value }, true); toast('파티클 양 ' + e.target.value + '% — 장면을 다시 그려요'); });
+    $('#bxFx').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-v]'); if (!b || locked) return;
+      const fx = bg().fx; fx[b.dataset.v] = !fx[b.dataset.v]; if (!fx[b.dataset.v]) delete fx[b.dataset.v];
+      send(bgPatch(Object.assign(bg(), { fx })), (fx[b.dataset.v] ? '효과 켬 ▶ ' : '효과 끔 ▶ ') + b.textContent);
+    });
+    $('#bxTone').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || locked) return; send(bgPatch(Object.assign(bg(), { tone: b.dataset.v })), '빛 색 ▶ ' + b.textContent); });
+    $('#bxReset').onclick = () => {
+      if (locked) return;
+      if (scopeNow() === 'scene') { if (!ownBg()) { toast('이 장면은 이미 공통 설정을 쓰고 있어요'); return; } const m = Object.assign({}, state.bgfxMap || {}); delete m[bxKey()]; send({ bgfxMap: m }, '이 장면 → 공통 설정으로'); }
+      else { if (!confirm('공통 배경 효과를 처음 값으로 되돌릴까요? (장면 전용 설정은 그대로)')) return; send({ bgfx: Object.assign({}, BGD) }, '공통 배경 효과 초기화'); }
+    };
+    $('#bxScope').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (!b) return; if (b.dataset.sc === 'scene' && !sceneOk()) { toast('검은 화면에는 장면 전용 효과를 줄 수 없어요'); return; } bxScope = b.dataset.sc; localStorage.setItem('backwall:bxScope', bxScope); render(); });
+    $('#bxCopyAll').onclick = () => {
+      if (locked || !confirm('지금 보이는 설정을 모든 장면에 똑같이 적용할까요?\n(장면 전용 설정은 모두 지워지고 공통 설정 하나로 맞춰져요)')) return;
+      send({ bgfx: Object.assign(bg(), { fx: bg().fx || {} }), bgfxMap: {} }, '배경 효과 → 모든 장면 동일');
+    };
+  }
+  function renderBgx() {
+    if (!hasBgx) return;
+    const b = bg(), sc = scopeNow(), own = ownBg(), cnt = Object.keys(state.bgfxMap || {}).length;
+    $('#bxScope').querySelectorAll('[data-sc]').forEach((x) => x.classList.toggle('on', x.dataset.sc === sc));
+    $('#bxScope').querySelector('[data-sc="scene"]').disabled = !sceneOk();
+    $('#bxWho').innerHTML = sc === 'scene' ? '<b>' + esc(stepOf(target()).label) + '</b> ' + (own ? '<em class="own">이 장면 전용 설정</em>' : '<em>공통 설정 사용 중 — 바꾸면 이 장면 전용이 돼요</em>') : '<b>모든 장면 공통</b> <em>' + (cnt ? '전용 설정이 있는 ' + cnt + '개 장면은 그 설정이 우선' : '전용 설정 없음') + '</em>';
+    $('#bxReset').textContent = sc === 'scene' ? '공통으로 되돌리기' : '공통 초기화';
+    $('#bxReset').disabled = sc === 'scene' && !own;
+    [['#bxSmoke', 'smoke'], ['#bxPart', 'particles'], ['#bxEvery', 'every'], ['#bxAmt', 'amt']].forEach(([sel, k]) => { if (document.activeElement !== $(sel)) { $(sel).value = b[k]; $(sel + 'V').textContent = b[k]; } });
+    $('#bxFx').querySelectorAll('button').forEach((x) => x.classList.toggle('on', !!b.fx[x.dataset.v]));
+    $('#bxTone').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === b.tone));
+    const hb = $('#bxHidden'); if (hb) { const n = Object.keys(hiddenT()).length; hb.disabled = !n; hb.textContent = '삭제한 기본 문구 되돌리기' + (n ? ' (' + n + ')' : ''); }
+  }
+  if ($('#bxHidden')) $('#bxHidden').onclick = () => { if (!Object.keys(hiddenT()).length) return; if (confirm('삭제한 기본 문구를 모두 되돌릴까요?')) send({ hiddenTexts: {} }, '기본 문구 복구'); };
+  if ($('#bxHideAll')) $('#bxHideAll').onclick = () => { if (!confirm('content.js 기본 문구(장면 텍스트 박스 + 공통 칩)를 모두 삭제할까요?\n직접 저장한 프리셋은 그대로 남아요. 나중에 되돌릴 수 있어요.')) return; const h = {}; allBaseKeys().forEach((k) => { h[k] = true; }); send({ hiddenTexts: h }, '기본 문구 모두 삭제'); };
+  function offCount(si) { return S.sections[si].steps.filter((_, ti) => isOff({ section: si, step: ti })).length; }
+  function toggleOff(p) {
+    if (locked) return;
+    const d = Object.assign({}, state.disabled || {}); const k = offKey(p);
+    const turnOff = !d[k];
+    if (turnOff) {
+      const sec = S.sections[p.section];
+      if (sec.steps.every((_, ti) => ti === p.step || isOff({ section: p.section, step: ti }))) { toast('섹션에 장면이 하나는 남아 있어야 해요'); return; }
+      d[k] = true;
+    } else delete d[k];
+    if (turnOff && cue && cue.section === p.section && cue.step === p.step) cue = null;
+    send({ disabled: d }, (turnOff ? '장면 끔 ▶ ' : '장면 다시 사용 ▶ ') + stepOf(p).label);
+    if (turnOff && p.section === live().section && p.step === live().step) setTimeout(() => toast('지금 송출 중인 장면은 그대로 유지돼요 — 다음부터 건너뜀'), 1600);
+  }
+  $('#steps').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); delPreset(del.dataset.del); return; }
+    const hd = e.target.closest('[data-hide]'); if (hd) { e.stopPropagation(); const p = boxList.find((x) => x.key === hd.dataset.hide); hideBase(hd.dataset.hide, p ? p.t : ''); return; }
+    const trb = e.target.closest('[data-tr-sec]'); if (trb) { openTrPicker(+trb.dataset.trSec, +trb.dataset.trStep); return; }
+    const of = e.target.closest('[data-off]'); if (of) { e.stopPropagation(); toggleOff({ section: target().section, step: +of.dataset.off }); return; }
+    const ed = e.target.closest('[data-edit]'); if (ed) { e.stopPropagation(); loadPreset(boxList[+ed.dataset.edit]); render(); toast('편집기에 불러왔어요 (송출 안 함)'); return; }
+    const x = e.target.closest('[data-x]'); if (x) { pickText(boxList[+x.dataset.x]); return; }
+    const b = e.target.closest('[data-t]'); if (b) pick({ section: target().section, step: +b.dataset.t });
+  });
+  $('#bNext').onclick = () => move(1);
+  $('#bPrev').onclick = () => move(-1);
+  $('#bLive').onclick = take;
+  $('#modeSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; localStorage.setItem('backwall:mode', mode); if (mode === 'instant') cue = null; render(); });
+  $('#bBlack').onclick = () => send({ blackout: !state.blackout }, state.blackout ? '블랙아웃 해제' : '블랙아웃');
+  $('#bGuide').onclick = () => send({ guide: !state.guide }, '정렬 가이드 ' + (state.guide ? '끔' : '켬'));
+  $('#bLock').onclick = () => { locked = !locked; render(); toast(locked ? '잠금 — 조작이 비활성화됐어요' : '잠금 해제'); };
+  let fogT = 0;
+  $('#bright').addEventListener('input', (e) => {
+    $('#brightv').textContent = e.target.value;
+    const now = Date.now(); if (now - fogT < 200) return; fogT = now;
+    sync.update({ bright: +e.target.value });
+  });
+  $('#bright').addEventListener('change', (e) => sync.update({ bright: +e.target.value }));
+  $('#qSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b || locked) return; send({ quality: b.dataset.q }, '성능: ' + b.textContent); });
+  $('#transSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-tr]'); if (!b || locked) return; send({ trans: b.dataset.tr }, '전환: ' + b.textContent); });
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'TEXTAREA' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); txSend(); return; }
+    if (locked || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') take();
+    else if (e.key === 'b' || e.key === 'B') $('#bBlack').click();
+  });
+
+  /* ---------- 시작 ---------- */
+  Sync.connect('admin').then((s) => {
+    sync = s; window.__sync = s;
+    if (s.mode === 'local') banner('<b>로컬 테스트 모드</b> — Firebase 설정(js/config.js)이 비어 있어요. 같은 브라우저의 LED 탭과만 연결됩니다. 원격 송출은 Firebase 설정 후 사용하세요.');
+    s.selfTest().then((r) => {
+      const w = $('#pWrite'); w.className = 'pill ' + (r.ok ? 'ok' : 'bad');
+      w.querySelector('span').textContent = r.ok ? '서버 쓰기 OK' : '서버 쓰기 실패 ' + (r.code || '');
+      if (!r.ok) banner('<b>서버에 쓸 수 없어요</b> — ' + esc(r.code || '') + ' (Firebase 규칙 탭 → ".write": true 로 바꾸고 <b>게시</b>)', true);
+    });
+    $('#bReset').onclick = () => {
+      if (!confirm('서버에 저장된 방송 상태를 초기화할까요? (블랙아웃 대기 화면으로 돌아갑니다)')) return;
+      cue = null; send(Object.assign({ section: 0, step: 0, blackout: false, guide: false, bright: 100, trans: 'fade' }, clearedText() ? { text: clearedText() } : {}), '상태 초기화');
+    };
+    s.onState((st) => {
+      const prev = state; state = st;
+      if (cue && prev && (prev.section !== st.section || prev.step !== st.step)) cue = null;   // 라이브가 바뀌면 큐 초기화
+      render(); pushPreview();
+    });
+    s.onConn(() => { if (state) renderStats(); if (!s.connected && s.mode === 'firebase') banner('서버와 연결이 끊겼어요. 재연결되면 자동으로 이어집니다. 그동안 누른 버튼은 연결 후 반영돼요.', true); else if (s.connected && $('#banner').className === 'bad') banner(''); });
+    s.onPresence((l) => { presence = l; if (state) renderStats(); });
+    setInterval(() => state && renderStats(), 1500);
+  });
+})();
