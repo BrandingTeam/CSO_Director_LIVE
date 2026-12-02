@@ -125,6 +125,7 @@
     document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
     $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
     renderStats();
+    renderPresets(); renderTextNow();
   }
 
   function renderStats() {
@@ -149,6 +150,70 @@
   function banner(msg, bad) { const b = $('#banner'); b.hidden = !msg; b.className = bad ? 'bad' : ''; b.innerHTML = msg || ''; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
 
+
+  /* ---------- 실시간 텍스트 ---------- */
+  const TX = { style: 'cinematic', pos: 'C', color: 'white', size: 'M', hold: 0 };
+  const MINE_KEY = 'backwall:mytexts';
+  const loadMine = () => { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); } catch (e) { return []; } };
+  const saveMine = (l) => { try { localStorage.setItem(MINE_KEY, JSON.stringify(l)); } catch (e) { } };
+  $('#txStyle').innerHTML = S.textStyles.map((s) => '<button data-v="' + s.id + '">' + esc(s.name) + '</button>').join('');
+  $('#txColor').innerHTML = S.textColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
+  function txSyncChips() {
+    [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txSize', 'size'], ['#txHold', 'hold']].forEach(([sel, k]) =>
+      $(sel).querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(TX[k]) === b.dataset.v)));
+  }
+  [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txSize', 'size'], ['#txHold', 'hold']].forEach(([sel, k]) =>
+    $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncChips(); }));
+  txSyncChips();
+  const styleName = (id) => (S.textStyles.find((s) => s.id === id) || {}).name || id;
+  let presetList = [];
+  function renderPresets() {
+    const st = state ? stepOf(target()) : null;
+    const sceneT = (st && st.texts) || [];
+    const mine = loadMine();
+    presetList = [].concat(sceneT.map((p) => Object.assign({ k: 'scene' }, p)), mine.map((p, i) => Object.assign({ k: 'mine', mi: i }, p)), (S.commonTexts || []).map((p) => Object.assign({ k: 'common' }, p)));
+    let html = '', last = '';
+    presetList.forEach((p, i) => {
+      const g = p.k === 'scene' ? '이 장면' : p.k === 'mine' ? '내 프리셋' : '공통';
+      if (g !== last) { html += '<span class="grp">' + g + '</span>'; last = g; }
+      html += '<button class="pre ' + p.k + '" data-p="' + i + '" title="' + esc(p.t) + '">' + esc(p.t.replace(/\n/g, ' / ')) + '<small>' + esc(styleName(p.style)) + '</small>' + (p.k === 'mine' ? '<span class="x" data-del="' + p.mi + '">✕</span>' : '') + '</button>';
+    });
+    $('#txPresets').innerHTML = html || '<span class="grp">프리셋 없음</span>';
+  }
+  $('#txPresets').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) { const l = loadMine(); l.splice(+del.dataset.del, 1); saveMine(l); renderPresets(); return; }
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = presetList[+b.dataset.p];
+    $('#txMsg').value = p.t;
+    ['style', 'pos', 'color', 'size'].forEach((k) => { if (p[k]) TX[k] = p[k]; });
+    TX.hold = p.hold == null ? TX.hold : +p.hold;
+    txSyncChips();
+    if (mode === 'instant') txSend();
+    else toast('프리셋을 불러왔어요 — 텍스트 송출을 누르세요');
+  });
+  function txSend() {
+    const msg = $('#txMsg').value.trim();
+    if (!msg) { toast('문구를 입력하세요'); return; }
+    const cur = state.text || {};
+    send({ text: { n: (cur.n || 0) + 1, msg, style: TX.style, pos: TX.pos, color: TX.color, size: TX.size, hold: TX.hold, at: Date.now() } }, '텍스트 송출 ▶ ' + msg.replace(/\n/g, ' '));
+  }
+  function txClear() { const cur = state.text || {}; send({ text: Object.assign({}, cur, { n: (cur.n || 0) + 1, msg: '', at: Date.now() }) }, '텍스트 지움'); }
+  $('#txGo').onclick = txSend;
+  $('#txClear').onclick = txClear;
+  $('#txSave').onclick = () => {
+    const msg = $('#txMsg').value.trim(); if (!msg) { toast('문구를 입력하세요'); return; }
+    const l = loadMine(); l.unshift({ t: msg, style: TX.style, pos: TX.pos, color: TX.color, size: TX.size, hold: TX.hold }); saveMine(l.slice(0, 30)); renderPresets(); toast('프리셋 저장 (이 기기에만 저장돼요)');
+  };
+  function renderTextNow() {
+    const t = state.text || {};
+    const el = $('#txNow');
+    const live = t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000);
+    el.className = live ? 'on' : '';
+    el.textContent = live ? '표시 중: "' + t.msg.replace(/\n/g, ' / ') + '" · ' + styleName(t.style) + (t.hold ? ' · ' + t.hold + '초' : ' · 유지') : '화면에 표시 중인 텍스트 없음';
+  }
+  setInterval(() => state && renderTextNow(), 1000);
+
   /* ---------- 이벤트 ---------- */
   $('#secs').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) pick({ section: +b.dataset.s, step: 0 }); });
   $('#steps').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) pick({ section: target().section, step: +b.dataset.t }); });
@@ -168,7 +233,8 @@
   $('#bright').addEventListener('change', (e) => sync.update({ bright: +e.target.value }));
   $('#transSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-tr]'); if (!b || locked) return; send({ trans: b.dataset.tr }, '전환: ' + b.textContent); });
   addEventListener('keydown', (e) => {
-    if (locked || e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'TEXTAREA' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); txSend(); return; }
+    if (locked || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
     else if (e.key === 'Enter') take();

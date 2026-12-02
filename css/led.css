@@ -18,3 +18,57 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #guide .safe.a { left: 150px; width: 3160px; } #guide .safe.b { left: 3650px; width: 3160px; }
 #guide .lbl { position: absolute; top: 18px; font-size: 28px; color: #ffe600; font-family: monospace; }
 #guide .lbl.a { left: 150px; } #guide .lbl.b { left: 3650px; }
+
+/* ---------- 실시간 텍스트 ---------- */
+@font-face { font-family: 'GmarketSans'; src: url('../fonts/GmarketSansBold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+#textLayer { z-index: 5; }
+.tx { position: absolute; top: 0; height: 1080px; display: flex; align-items: center; justify-content: center; padding: 0 140px; transition: opacity .8s ease, filter .8s ease, transform .8s ease; }
+.tx.pos-L { left: 0; width: 3480px; } .tx.pos-C { left: 0; width: 6960px; } .tx.pos-R { left: 3480px; width: 3480px; }
+.tx.out { opacity: 0; filter: blur(14px); transform: translateY(-30px); }
+.tx-in { position: relative; text-align: center; font-family: 'Bebas Neue', 'GmarketSans', 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-weight: 700; font-size: var(--fs); line-height: 1; letter-spacing: .02em; color: var(--c); }
+.tx-main, .tx-ghost { text-shadow: 0 0 calc(var(--fs) * .08) var(--g), 0 0 calc(var(--fs) * .3) var(--g), 0 6px 40px rgba(0,0,0,.6); }
+.ln { white-space: nowrap; }
+.ch { display: inline-block; }
+.tx-main { animation: txBreath 6s ease-in-out 3s infinite; }
+@keyframes txBreath { 50% { filter: brightness(1.15); } }
+
+/* 시네마틱: 글자가 흐림에서 떠오름 + 위아래 선 */
+.st-cinematic .ch { opacity: 0; animation: cinIn 1.1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 55ms); }
+@keyframes cinIn { from { opacity: 0; transform: translateY(.35em); filter: blur(18px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.st-cinematic .bar { position: absolute; left: 50%; width: 110%; height: 4px; background: linear-gradient(90deg, transparent, var(--c), transparent); box-shadow: 0 0 20px var(--g); transform: translateX(-50%) scaleX(0); animation: barIn 1.2s cubic-bezier(.2,.7,.2,1) .2s forwards; }
+.st-cinematic .bar.t { top: -.28em; } .st-cinematic .bar.b { bottom: -.28em; }
+@keyframes barIn { to { transform: translateX(-50%) scaleX(1); } }
+
+/* 글리치 */
+.st-glitch .tx-main { animation: glIn 1s steps(1, end) forwards, glTick 5s steps(1, end) 1.2s infinite; opacity: 0; }
+.st-glitch .tx-ghost { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; animation: ghost 5s steps(1, end) infinite; }
+.st-glitch .tx-ghost.a { color: rgba(110,200,255,.85); transform: translate(.05em, -.02em); }
+.st-glitch .tx-ghost.b { color: rgba(150,240,255,.85); transform: translate(-.05em, .02em); animation-delay: .05s; }
+@keyframes glIn { 0% { opacity: 0; transform: translateX(-.1em) skewX(-14deg); filter: blur(12px); } 15% { opacity: .9; transform: translateX(.06em) skewX(8deg); filter: blur(2px); } 25% { opacity: .2; } 35% { opacity: 1; transform: translateX(-.03em); } 45% { opacity: .4; } 55%, 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes glTick { 0%, 47% { transform: none; } 48% { transform: translateX(.04em) skewX(-4deg); } 49% { transform: translateX(-.02em); } 50%, 100% { transform: none; } }
+@keyframes ghost { 0% { opacity: .8; } 4% { opacity: 0; } 47% { opacity: 0; } 48% { opacity: .85; } 50% { opacity: 0; } 100% { opacity: 0; } }
+
+/* 임팩트: 쾅 내려앉음 + 플래시 + 흔들림 */
+.st-impact .tx-in { animation: slam .7s cubic-bezier(.2,1.4,.3,1) both, shake .5s linear .45s; }
+@keyframes slam { 0% { opacity: 0; transform: scale(2.2); filter: blur(20px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes shake { 0%, 100% { translate: 0 0; } 20% { translate: -14px 6px; } 40% { translate: 12px -8px; } 60% { translate: -8px 4px; } 80% { translate: 6px -2px; } }
+.st-impact .boom { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 60% at 50% 50%, var(--g), transparent 70%); mix-blend-mode: screen; opacity: 0; animation: boom 1.1s ease-out .4s; }
+@keyframes boom { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* 네온: 글자마다 불규칙하게 켜짐 */
+.st-neon .ch { opacity: .08; animation: neonOn 1.6s steps(1, end) forwards; animation-delay: calc(var(--r) * 900ms); }
+@keyframes neonOn { 0% { opacity: .08; } 20% { opacity: 1; } 28% { opacity: .15; } 40% { opacity: 1; } 46% { opacity: .3; } 55%, 100% { opacity: 1; } }
+.st-neon .tx-main { animation: neonHum 3s ease-in-out 2s infinite; }
+@keyframes neonHum { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } 51% { filter: brightness(.8); } 53% { filter: brightness(1.2); } }
+
+/* 타이핑 */
+.st-type .ch { opacity: 0; animation: typeOn .01s linear forwards; animation-delay: calc(var(--i) * 90ms); }
+@keyframes typeOn { to { opacity: 1; } }
+.st-type .cursor { display: inline-block; width: .08em; height: .85em; margin-left: .08em; background: var(--c); box-shadow: 0 0 14px var(--g); vertical-align: -.05em; animation: blink 1s steps(1, end) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 라이트 와이프: 빛 막대가 훑으며 드러냄 */
+.st-wipe .tx-main { clip-path: inset(0 100% 0 0); animation: wipeIn 1.3s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes wipeIn { to { clip-path: inset(0 0 0 0); } }
+.st-wipe .edge { position: absolute; top: -10%; height: 120%; width: .12em; left: 0; background: #fff; box-shadow: 0 0 30px 10px var(--g), 0 0 80px 30px var(--g); opacity: 0; animation: edge 1.3s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes edge { 0% { left: 0; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }

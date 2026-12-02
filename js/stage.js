@@ -63,6 +63,64 @@
     setTimeout(done, d + 60);
   }
 
+  /* ---------- 실시간 텍스트 ---------- */
+  const textEl = $('#textLayer');
+  let txN = -1, txCur = null, txHoldT = 0;
+  const COLORS = { white: ['#ffffff', 'rgba(255,255,255,.55)'], mint: ['#c9fff0', 'rgba(70,240,200,.8)'], red: ['#ffe1dc', 'rgba(255,60,40,.85)'], gold: ['#fff0c8', 'rgba(255,175,50,.8)'], blue: ['#e0ecff', 'rgba(90,150,255,.85)'] };
+  const SIZES = { S: 120, M: 200, L: 300 };
+  function txOut(node) {
+    if (!node) return;
+    node.classList.add('out');
+    setTimeout(() => node.remove(), 900);
+  }
+  function txBuild(tx) {
+    const box = document.createElement('div');
+    box.className = 'tx pos-' + (tx.pos || 'C') + ' st-' + (tx.style || 'cinematic');
+    const c = COLORS[tx.color] || COLORS.white;
+    box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
+    box.style.setProperty('--fs', (SIZES[tx.size] || SIZES.M) + 'px');
+    const lines = String(tx.msg).split('\n');
+    let i = 0;
+    const mk = (cls) => {
+      const w = document.createElement('div'); w.className = cls;
+      lines.forEach((ln, li) => {
+        const line = document.createElement('div'); line.className = 'ln';
+        Array.from(ln).forEach((ch) => {
+          const sp = document.createElement('span'); sp.className = 'ch';
+          sp.textContent = ch === ' ' ? '\u00a0' : ch;
+          sp.style.setProperty('--i', i++);
+          sp.style.setProperty('--r', (((i * 7919) % 100) / 100).toFixed(2));
+          line.appendChild(sp);
+        });
+        w.appendChild(line);
+      });
+      return w;
+    };
+    const inner = document.createElement('div'); inner.className = 'tx-in';
+    inner.style.setProperty('--n', Math.max(1, Array.from(String(tx.msg)).length));
+    inner.appendChild(mk('tx-main'));
+    if (tx.style === 'glitch') { const a = mk('tx-ghost a'), b = mk('tx-ghost b'); inner.appendChild(a); inner.appendChild(b); }
+    if (tx.style === 'cinematic') { const l1 = document.createElement('i'); l1.className = 'bar t'; const l2 = document.createElement('i'); l2.className = 'bar b'; inner.appendChild(l1); inner.appendChild(l2); }
+    if (tx.style === 'wipe') { const e = document.createElement('i'); e.className = 'edge'; inner.appendChild(e); }
+    if (tx.style === 'type') { const cur = document.createElement('i'); cur.className = 'cursor'; inner.querySelector('.tx-main .ln:last-child').appendChild(cur); }
+    if (tx.style === 'impact') { const f = document.createElement('i'); f.className = 'boom'; box.appendChild(f); }
+    box.appendChild(inner);
+    return box;
+  }
+  function applyText(tx) {
+    if (!tx || tx.n === txN) return;
+    txN = tx.n;
+    clearTimeout(txHoldT);
+    txOut(txCur); txCur = null;
+    if (!tx.msg) return;
+    const hold = (+tx.hold || 0) * 1000;
+    const age = tx.at ? Date.now() - tx.at : 0;
+    if (hold && age > hold) return;                     // 이미 사라질 시간이 지난 문구(LED를 늦게 켠 경우)
+    txCur = txBuild(tx);
+    textEl.appendChild(txCur);
+    if (hold) { const node = txCur; txHoldT = setTimeout(() => { txOut(node); if (txCur === node) txCur = null; }, hold - Math.min(age, hold)); }
+  }
+
   function apply(state) {
     if (!state) return;
     const st = resolveStep(state);
@@ -72,6 +130,7 @@
     $('#dim').style.opacity = String(Math.max(0, Math.min(1, 1 - b / 100)));
     wantKey = st.scene || null;
     show(wantKey, state.trans);
+    applyText(state.text);
   }
 
   window.BWStage = { apply, PREVIEW, resolveStep };

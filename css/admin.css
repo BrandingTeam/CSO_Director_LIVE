@@ -123,3 +123,35 @@ body.locked .fx-grp:last-child #bBlack, body.locked .fx-grp:last-child #bGuide {
 #transSeg button { padding: 10px 14px; font-size: 14px; }
 body.locked #transSeg { opacity: .4; pointer-events: none; }
 .brand img { background: #0d1a18; }
+
+/* 실시간 텍스트 */
+.txp { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.txp-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.txp-head b { font-size: 18px; }
+.txp-head span { font-size: 13px; color: var(--dim); }
+.txp-head span.on { color: var(--teal-hi); }
+.txp-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.txp-presets .grp { font-size: 12px; color: var(--dim); align-self: center; margin-right: 2px; }
+.pre { position: relative; padding: 9px 14px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; font-weight: 700; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pre small { font-weight: 400; color: var(--dim); margin-left: 6px; font-size: 12px; }
+.pre.scene { border-color: #2a7f85; }
+.pre.mine { border-style: dashed; }
+.pre .x { margin-left: 8px; color: var(--dim); font-weight: 400; }
+.txp-body { display: grid; grid-template-columns: minmax(260px, 1fr) 1.4fr; gap: 14px; }
+.txp-input { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
+.txp-input textarea { flex: 1; min-height: 96px; resize: vertical; background: #0b0c0d; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 700 22px/1.35 var(--sans); }
+.txp-input textarea:focus { outline: none; border-color: var(--teal); }
+.txp-opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 10px; }
+.opt > span { width: 38px; flex: none; font-size: 13px; color: var(--dim); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { padding: 8px 13px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.chips button.on { background: var(--teal); color: #031416; border-color: var(--teal); font-weight: 700; }
+.chips button .sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 8px currentColor; }
+.txp-actions { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.txp-actions .fxb { min-height: 58px; }
+.txgo { margin-left: auto; min-width: 260px; min-height: 58px; border-radius: 12px; background: var(--teal); color: #031416; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.txgo b { font-size: 20px; } .txgo small { font-size: 12px; opacity: .7; }
+.txgo:active { transform: scale(.98); }
+body.locked .txp { opacity: .4; pointer-events: none; }
+@media (max-width: 900px) { .txp-body { grid-template-columns: 1fr; } .txgo { min-width: 100%; } }
