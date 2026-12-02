@@ -71,7 +71,14 @@
     setTimeout(() => { if ((sync.state.rev || 0) < want) banner('<b>눌렀지만 서버에 반영되지 않았어요.</b> 연결/규칙을 확인하세요. (오른쪽 상단 "서버 쓰기" 표시 참고)', true); }, 2500);
     return p;
   }
-  function goLive(p) { cue = null; return send({ section: p.section, step: p.step }, '송출 ▶ ' + stepOf(p).label); }
+  // 장면을 넘기면 이전 장면에서 띄운 텍스트는 내리고 화면만 송출
+  const clearedText = () => { const t = state.text || {}; return t.msg ? Object.assign({}, t, { n: (t.n || 0) + 1, msg: '', at: Date.now() }) : null; };
+  function goLive(p) {
+    cue = null;
+    const patch = { section: p.section, step: p.step };
+    const ct = clearedText(); if (ct && (p.section !== live().section || p.step !== live().step)) patch.text = ct;
+    return send(patch, '송출 ▶ ' + stepOf(p).label);
+  }
   function pick(p) {
     if (mode === 'instant') goLive(p);
     else { cue = (p.section === live().section && p.step === live().step) ? null : { section: p.section, step: p.step }; render(); }
@@ -123,6 +130,7 @@
     const fog = $('#bright'); if (document.activeElement !== fog) fog.value = state.bright == null ? 100 : state.bright;
     $('#brightv').textContent = fog.value;
     $('#transSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tr === (state.trans || 'fade')));
+    $('#qSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.q === (state.quality || 'balanced')));
     $('#pvOff').innerHTML = '<b>' + esc(ls.label) + '</b><small>' + esc(S.sections[L.section].label) + (state.blackout ? ' · 블랙아웃 중' : '') + '</small>';
     // 배지
     $('#pvBadge').textContent = state.blackout ? 'BLACKOUT' : 'ON AIR';
@@ -396,6 +404,7 @@
     sync.update({ bright: +e.target.value });
   });
   $('#bright').addEventListener('change', (e) => sync.update({ bright: +e.target.value }));
+  $('#qSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b || locked) return; send({ quality: b.dataset.q }, '성능: ' + b.textContent); });
   $('#transSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-tr]'); if (!b || locked) return; send({ trans: b.dataset.tr }, '전환: ' + b.textContent); });
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'TEXTAREA' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); txSend(); return; }
@@ -417,7 +426,7 @@
     });
     $('#bReset').onclick = () => {
       if (!confirm('서버에 저장된 방송 상태를 초기화할까요? (블랙아웃 대기 화면으로 돌아갑니다)')) return;
-      cue = null; send({ section: 0, step: 0, blackout: false, guide: false, bright: 100, trans: 'fade' }, '상태 초기화');
+      cue = null; send(Object.assign({ section: 0, step: 0, blackout: false, guide: false, bright: 100, trans: 'fade' }, clearedText() ? { text: clearedText() } : {}), '상태 초기화');
     };
     s.onState((st) => {
       const prev = state; state = st;

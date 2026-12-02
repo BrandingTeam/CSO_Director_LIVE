@@ -17,6 +17,9 @@
   addEventListener('resize', fit); fit();
 
   const DUR = { fade: 1400, black: 1800, cut: 0 };
+  // 성능 모드: 입자 수(density) · 배경 흐름 갱신 횟수(bgRate)
+  const QUALITY = { high: { density: 1, bgRate: 30 }, balanced: { density: 0.7, bgRate: 24 }, light: { density: 0.45, bgRate: 15 } };
+  let quality = new URLSearchParams(location.search).get('q') || 'balanced';
   let cur = null;            // { key, el }
   let wantKey;               // 마지막 요청 장면
   let busy = false, queued = null;
@@ -32,7 +35,9 @@
     const host = document.createElement('div');
     host.className = 'host';
     el.appendChild(host);
-    if (key) { try { BWPlayer.mount(key, host); } catch (e) { console.error(e); } }
+    scenesEl.appendChild(el);                       // 붙인 뒤 재생해야 최적화(크기·스타일 계산)가 가능
+    // 관리자 미리보기는 입자 수를 줄여 가볍게
+    if (key) { try { BWPlayer.mount(key, host, PREVIEW ? { density: 0.35, bgRate: 12 } : QUALITY[quality]); } catch (e) { console.error(e); } }
     return el;
   }
 
@@ -44,7 +49,6 @@
     const mode = PREVIEW || !old ? 'cut' : (trans || 'fade');
     const d = DUR[mode] || 0;
     el.style.setProperty('--d', d + 'ms');
-    scenesEl.appendChild(el);
     cur = { key, el };
     const done = () => {
       if (old) old.el.remove();
@@ -167,6 +171,11 @@
     const b = state.bright == null ? 100 : state.bright;
     $('#dim').style.opacity = String(Math.max(0, Math.min(1, 1 - b / 100)));
     wantKey = st.scene || null;
+    const qv = QUALITY[state.quality] ? state.quality : quality;
+    if (qv !== quality) {                        // 성능 모드가 바뀌면 지금 장면을 새 설정으로 다시 그림
+      quality = qv;
+      if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); }
+    }
     show(wantKey, state.trans);
     applyText(state.text);
   }

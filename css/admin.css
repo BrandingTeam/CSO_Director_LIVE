@@ -206,3 +206,6 @@ body.locked .txp { opacity: .4; pointer-events: none; }
 .pick input { width: 34px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
 .pick input::-webkit-color-swatch-wrapper { padding: 0; } .pick input::-webkit-color-swatch { border: 1px solid #555; border-radius: 6px; }
 .pick.on { background: var(--teal); color: #031416; border-color: var(--teal); font-weight: 700; }
+
+#qSeg button { padding: 10px 12px; font-size: 14px; }
+body.locked #qSeg { opacity: .4; pointer-events: none; }
