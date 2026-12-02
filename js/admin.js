@@ -89,7 +89,41 @@
     if (mode === 'instant') goLive(p);
     else { cue = (p.section === live().section && p.step === live().step) ? null : { section: p.section, step: p.step }; render(); }
   }
+  /* 진행 순서(즉시 송출 모드): 장면 → '클릭해서 띄움' 텍스트들 → 다음 장면 (리모컨과 동일) */
+  const sameP = (a, b) => a && b && a.section === b.section && a.step === b.step;
+  let lastCueA = null;
+  function acues() {
+    const out = [];
+    FLAT.forEach((p) => { if (isOff(p)) return; out.push({ kind: 'scene', p }); textsOf(p.section, p.step).forEach((t) => { if (!t.auto) out.push({ kind: 'text', p, t }); }); });
+    return out;
+  }
+  function acurIdx(cs) {
+    const L = live(); let i;
+    if (showingNow()) { const t = effTx(); i = cs.findIndex((c) => c.kind === 'text' && sameP(c.p, L) && c.t.t === t.msg && (c.t.style || 'cinematic') === (t.style || 'cinematic')); if (i >= 0) return i; }
+    if (lastCueA && sameP(lastCueA.p, L)) { i = cs.findIndex((c) => c.kind === lastCueA.kind && sameP(c.p, L) && (c.kind === 'scene' || c.t.key === lastCueA.key)); if (i >= 0) return i; }
+    i = cs.findIndex((c) => c.kind === 'scene' && sameP(c.p, L));
+    if (i < 0) { const fi = flatIndex(L); i = cs.findIndex((c) => c.kind === 'scene' && flatIndex(c.p) > fi) - 1; if (i < -1) i = cs.length - 1; }
+    return i;
+  }
+  const cueName = (c) => (c.kind === 'scene' ? stepOf(c.p).label : 'T “' + c.t.t.replace(/\n/g, ' ') + '”');
+  function goCue(c) {
+    const L = live();
+    lastCueA = { kind: c.kind, p: c.p, key: c.t && c.t.key };
+    if (c.kind === 'text') {
+      loadPreset(Object.assign({ sec: c.p.section, step: c.p.step }, c.t));
+      if (sameP(c.p, L)) send({ text: textObj(c.t) }, '텍스트 ▶ ' + c.t.t.replace(/\n/g, ' '));
+      else send({ section: c.p.section, step: c.p.step, sceneAt: Date.now() - 1, text: Object.assign(textObj(c.t), { at: Date.now() }) }, '송출 ▶ ' + stepOf(c.p).label + ' + 텍스트');
+      return;
+    }
+    if (sameP(c.p, L)) { if (showingNow()) txClear(); return; }
+    goLive(c.p);
+  }
   function move(d) {
+    if (mode === 'instant') {
+      const cs = acues(), n = acurIdx(cs) + d;
+      if (n < 0 || n >= cs.length) { toast(d > 0 ? '마지막이에요' : '처음이에요'); return; }
+      goCue(cs[n]); return;
+    }
     const cur = flatIndex(target());
     const n = stepFrom(cur, d);
     if (n < 0) { toast(d > 0 ? '마지막 장면이에요' : '첫 장면이에요'); return; }
@@ -127,8 +161,17 @@
     // 하단 버튼
     const ci = flatIndex(T);
     const pi = stepFrom(ci, -1), ni = stepFrom(ci, 1);
-    $('#lPrev').textContent = pi >= 0 ? stepOf(FLAT[pi]).label : '—';
-    $('#lNext').textContent = ni >= 0 ? stepOf(FLAT[ni]).label : '— (마지막)';
+    if (mode === 'instant') {
+      const cs = acues(), k = acurIdx(cs), cp = cs[k - 1], cn = cs[k + 1];
+      const dropTxt = cs[k] && cs[k].kind === 'text' && cp && cp.kind === 'scene' && sameP(cp.p, L);
+      $('#lPrev').textContent = cp ? (dropTxt ? '텍스트 내리기' : cueName(cp)) : '—';
+      $('#lNext').textContent = cn ? cueName(cn) : '— (마지막)';
+      $('#bNext').classList.toggle('tx', !!(cn && cn.kind === 'text'));
+    } else {
+      $('#lPrev').textContent = pi >= 0 ? stepOf(FLAT[pi]).label : '—';
+      $('#lNext').textContent = ni >= 0 ? stepOf(FLAT[ni]).label : '— (마지막)';
+      $('#bNext').classList.remove('tx');
+    }
     $('#bLive').hidden = mode !== 'cue';
     $('#bLive').classList.toggle('armed', !!cue);
     // 효과 영역

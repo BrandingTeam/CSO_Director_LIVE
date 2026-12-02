@@ -169,7 +169,7 @@
     if (mode === 'glow') for (let i = 0; i < 5; i++) { const x = document.createElement('i'); x.style.cssText = 'left:' + (i * 1500 - 800 + rnd(i, 1) * 500).toFixed(0) + 'px;--dl:' + (i * 0.06 * d).toFixed(0) + 'ms;--h:' + (rnd(i, 2) * 60 - 30).toFixed(0) + 'deg'; f.appendChild(x); }
     if (mode === 'streak') for (let i = 0; i < 22; i++) { const x = document.createElement('i'); x.style.cssText = 'top:' + (60 + rnd(i, 1) * 960).toFixed(0) + 'px;--w:' + (1200 + rnd(i, 2) * 2600).toFixed(0) + 'px;--t:' + (2 + rnd(i, 3) * 10).toFixed(1) + 'px;--dl:' + (rnd(i, 4) * 0.45 * d).toFixed(0) + 'ms;--sp:' + (0.35 + rnd(i, 5) * 0.35).toFixed(2); f.appendChild(x); }
     if (mode === 'scan') { const x = document.createElement('i'); f.appendChild(x); }
-    scenesEl.after(f); setTimeout(() => f.remove(), d + 100);
+    scenesEl.after(f); setTimeout(() => f.remove(), Math.round(d * 1.3) + 200);   // 늦게 시작한 층까지 끝까지 옅어진 뒤 제거
   }
 
   /* ---------- 실시간 텍스트 ---------- */

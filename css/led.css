@@ -226,12 +226,12 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 .scene.tr-smoke { animation-name: trCloudIn; animation-timing-function: linear; }
 @keyframes trCloudIn { 0%, 40% { opacity: 0; } 60%, 100% { opacity: 1; } }
 .trflash-smoke { overflow: hidden; }
-.trflash-smoke i { position: absolute; top: var(--t); left: 0; width: 22000px; height: var(--h); background: url(../assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0 / var(--bw) 100% repeat-x; opacity: 0; animation: trCloud var(--d) cubic-bezier(.45, .1, .55, .9) both; animation-delay: var(--dl); }
+.trflash-smoke i { position: absolute; top: var(--t); left: 0; width: 22000px; height: var(--h); background: url(../assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0 / var(--bw) 100% repeat-x; opacity: 0; animation: trCloud var(--d) cubic-bezier(.45, .1, .55, .9) both; animation-timing-function: linear; animation-delay: var(--dl); }
 .trflash-smoke i.b { background-image: url(../assets/d514211ddcd181008c76c2a2ff35334b.webp); }
 .trflash-smoke i { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2200px, #000 calc(100% - 2200px), transparent), linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 2200px, #000 calc(100% - 2200px), transparent), linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); mask-composite: intersect; }
-@keyframes trCloud { 0% { opacity: 0; transform: translateX(6960px); } 30% { opacity: var(--o); } 70% { opacity: var(--o); } 100% { opacity: 0; transform: translateX(var(--to)); } }
+@keyframes trCloud { 0% { opacity: 0; transform: translateX(6960px); } 28% { opacity: var(--o); } 52% { opacity: var(--o); } 72% { opacity: calc(var(--o) * .55); } 88% { opacity: calc(var(--o) * .2); } 100% { opacity: 0; transform: translateX(var(--to)); } }
 .trflash-smoke::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 140% at 50% 50%, rgba(196, 204, 210, .9), rgba(150, 160, 168, .78) 60%, rgba(100, 110, 118, .6)); animation: trCloudBase var(--d) ease-in-out both; }
-@keyframes trCloudBase { 0%, 25% { opacity: 0; } 44%, 56% { opacity: .95; } 75%, 100% { opacity: 0; } }
+@keyframes trCloudBase { 0%, 25% { opacity: 0; } 44%, 54% { opacity: .95; } 66% { opacity: .55; } 80% { opacity: .18; } 92%, 100% { opacity: 0; } }
 
 /* 사선 와이프: 비스듬한 빛 경계가 쓸고 지나감 */
 .scene.tr-blinds { animation-name: trDiag; -webkit-mask-image: linear-gradient(115deg, #000 calc(var(--p) - 7%), transparent var(--p)); mask-image: linear-gradient(115deg, #000 calc(var(--p) - 7%), transparent var(--p)); }

@@ -290,3 +290,6 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 .nmrow input:focus { outline: none; border-color: var(--teal); }
 .nmact { display: flex; gap: 10px; margin-top: 14px; }
 .nmact .txgo { margin-left: auto; min-width: 200px; }
+
+#bar .nav.next.tx { background: #ffcf6b; color: #1a1200; }
+#bar .nav.next.tx small { color: rgba(26, 18, 0, .7); }
