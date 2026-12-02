@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BACKWALL SHOWCASE — LED</title>
+<link rel="icon" href="assets/icon.png">
+<script>document.write('<link rel="stylesheet" href="css/led.css?t='+Date.now()+'">');</script>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="scenes"></div>
+    <div id="dim"></div>
+    <div id="guide"><div class="seam"></div><div class="safe a"></div><div class="safe b"></div><div class="lbl a">LEFT 6960 × 2160</div><div class="lbl b">RIGHT 6960 × 2160</div></div>
+    <div id="blackout"></div>
+  </div>
+</div>
+<script>
+(function(){var t=Date.now();['config','content','scenes','sync','player','stage','led'].forEach(function(n){document.write('<script src="js/'+n+'.js?t='+t+'"><\/script>');});})();
+</script>
+</body>
+</html>
