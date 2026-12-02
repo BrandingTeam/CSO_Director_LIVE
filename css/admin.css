@@ -143,7 +143,7 @@ body.locked #transSeg { opacity: .4; pointer-events: none; }
 .txp-input textarea:focus { outline: none; border-color: var(--teal); }
 .txp-opts { display: flex; flex-direction: column; gap: 8px; }
 .opt { display: flex; align-items: center; gap: 10px; }
-.opt > span { width: 38px; flex: none; font-size: 13px; color: var(--dim); }
+.opt > span { width: 44px; flex: none; font-size: 13px; color: var(--dim); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips button { padding: 8px 13px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .chips button.on { background: var(--teal); color: #031416; border-color: var(--teal); font-weight: 700; }
@@ -182,3 +182,21 @@ body.locked .txp { opacity: .4; pointer-events: none; }
 .mlist button { text-align: left; padding: 12px 14px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); font-size: 15px; font-weight: 700; }
 .mlist button:hover, .mlist button.cur { border-color: var(--teal); }
 .mlist button small { color: var(--dim); font-weight: 400; margin-left: 8px; }
+
+.pre.on { background: rgba(76, 194, 202, .25); border-color: var(--teal-hi); box-shadow: 0 0 12px rgba(76, 194, 202, .4); }
+.tbox.on .tg::after, .pre.on::after { content: ' ON · 다시 누르면 내림'; }
+.pre.on::after { font-size: 11px; color: var(--teal-hi); margin-left: 8px; }
+.tbox.on .tg::after { font-weight: 700; letter-spacing: 0; }
+
+.txp-edit { font-size: 13px; color: var(--dim); padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--line); }
+.txp-edit.on { color: var(--ink); border-color: var(--warn); background: rgba(240, 180, 41, .08); }
+.txp-edit b { color: var(--warn); }
+.txp-edit button { margin-left: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; color: var(--dim); }
+.fxb.ed { border-color: var(--warn); color: #ffd98a; }
+.fxb:disabled { opacity: .35; cursor: default; }
+#txRestore[hidden] { display: none; }
+.tbox.editing, .pre.editing { outline: 2px solid var(--warn); outline-offset: 2px; }
+.tbox .ed { position: absolute; right: 26px; bottom: 4px; font-size: 14px; color: var(--dim); padding: 2px 6px; border-radius: 5px; }
+.tbox:not(.saved) .ed { right: 6px; }
+.tbox .ed:hover, .pre .ed:hover { color: var(--warn); background: rgba(240,180,41,.12); }
+.pre .ed { margin-left: 6px; }

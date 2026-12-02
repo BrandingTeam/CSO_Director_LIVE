@@ -80,6 +80,10 @@
     box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
     box.style.setProperty('--fs', (+tx.fs || SIZES[tx.size] || SIZES.M) + 'px');
     box.style.setProperty('--ls', ((+tx.ls || 0) / 100) + 'em');
+    box.style.setProperty('--op', String(tx.op == null ? 1 : Math.max(0, Math.min(1, tx.op / 100))));
+    const gk = tx.gk == null ? 1 : Math.max(0, tx.gk / 100);
+    box.style.setProperty('--gk', String(gk));
+    if (gk === 0) box.classList.add('gk0');
     const lines = String(tx.msg).split('\n');
     let i = 0;
     const mk = (cls) => {
@@ -105,7 +109,26 @@
     if (tx.style === 'type') { const cur = document.createElement('i'); cur.className = 'cursor'; inner.querySelector('.tx-main .ln:last-child').appendChild(cur); }
     if (tx.style === 'impact') { const f = document.createElement('i'); f.className = 'boom'; inner.appendChild(f); }
     box.appendChild(inner);
+    if (tx.style === 'scramble') scramble(inner.querySelector('.tx-main'));
     return box;
+  }
+  const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$*+';
+  const HANGUL = '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허';
+  function scramble(root) {
+    const chs = Array.from(root.querySelectorAll('.ch')).filter((c) => c.textContent.trim() && c.textContent !== '\u00a0');
+    const fin = chs.map((c) => c.textContent);
+    const t0 = performance.now();
+    const pick = (ch) => (/[\uac00-\ud7a3]/.test(ch) ? HANGUL : POOL);
+    const tick = () => {
+      if (!root.isConnected) return;
+      const el = performance.now() - t0; let left = 0;
+      chs.forEach((c, i) => {
+        if (el > 400 + i * 70) { if (c.classList.contains('sc')) { c.textContent = fin[i]; c.classList.remove('sc'); } }
+        else { left++; const p = pick(fin[i]); c.textContent = p[(Math.random() * p.length) | 0]; c.classList.add('sc'); }
+      });
+      if (left) setTimeout(tick, 55);
+    };
+    tick();
   }
   function applyText(tx) {
     if (!tx || tx.n === txN) return;

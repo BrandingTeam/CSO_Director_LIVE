@@ -22,12 +22,13 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 /* ---------- 실시간 텍스트 ---------- */
 @font-face { font-family: 'GmarketSans'; src: url('../fonts/GmarketSansBold.woff2') format('woff2'); font-weight: 700; font-display: block; }
 #textLayer { z-index: 5; }
-.tx { position: absolute; top: 0; height: 1080px; display: flex; align-items: center; justify-content: center; padding: 0 60px; transition: opacity .8s ease, filter .8s ease, transform .8s ease; }
+.tx { position: absolute; top: 0; height: 1080px; display: flex; align-items: center; justify-content: center; padding: 0 60px; opacity: var(--op, 1); transition: opacity .8s ease, filter .8s ease, transform .8s ease; }
 .tx.pos-L { left: 0; width: 3480px; } .tx.pos-C { left: 0; width: 6960px; } .tx.pos-R { left: 3480px; width: 3480px; }
 .tx.out { opacity: 0; filter: blur(14px); transform: translateY(-30px); }
 .tx-in { position: relative; text-align: center; font-family: 'Bebas Neue', 'GmarketSans', 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-weight: 700; font-size: var(--fs); line-height: 1; letter-spacing: var(--ls, 0em); color: var(--c); }
 .tx-in .ln { margin-right: calc(-1 * var(--ls, 0em)); }
-.tx-main, .tx-ghost { text-shadow: 0 0 calc(var(--fs) * .08) var(--g), 0 0 calc(var(--fs) * .3) var(--g), 0 6px 40px rgba(0,0,0,.6); }
+.tx-main, .tx-ghost { text-shadow: 0 0 calc(var(--fs) * .06 * var(--gk, 1)) var(--g), 0 0 calc(var(--fs) * .22 * var(--gk, 1)) var(--g), 0 0 calc(var(--fs) * .5 * var(--gk, 1) * var(--gk, 1)) var(--g), 0 6px 40px rgba(0,0,0,.6); }
+.gk0 .tx-main, .gk0 .tx-ghost { text-shadow: 0 6px 40px rgba(0,0,0,.6); }
 .ln { white-space: nowrap; }
 .ch { display: inline-block; }
 .tx-main { animation: txBreath 6s ease-in-out 3s infinite; }
@@ -68,5 +69,30 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 /* 라이트 와이프: 빛 막대가 훑으며 드러냄 */
 .st-wipe .tx-main { clip-path: inset(0 100% 0 0); animation: wipeIn 1.3s cubic-bezier(.6,0,.2,1) forwards; }
 @keyframes wipeIn { to { clip-path: inset(0 0 0 0); } }
-.st-wipe .edge { position: absolute; top: -10%; height: 120%; width: .12em; left: 0; background: #fff; box-shadow: 0 0 30px 10px var(--g), 0 0 80px 30px var(--g); opacity: 0; animation: edge 1.3s cubic-bezier(.6,0,.2,1) forwards; }
+.st-wipe .edge { position: absolute; top: -10%; height: 120%; width: .12em; left: 0; background: #fff; box-shadow: 0 0 calc(.1em * var(--gk, 1)) calc(.03em * var(--gk, 1)) var(--g), 0 0 calc(.27em * var(--gk, 1)) calc(.1em * var(--gk, 1)) var(--g); opacity: 0; animation: edge 1.3s cubic-bezier(.6,0,.2,1) forwards; }
 @keyframes edge { 0% { left: 0; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+/* ---------- 추가 모션 ---------- */
+/* 줌: 크게 흐린 상태에서 천천히 줄어들며 선명해짐 */
+.st-zoom .tx-in { animation: zoomIn 1.6s cubic-bezier(.16,.8,.2,1) both; }
+@keyframes zoomIn { from { opacity: 0; transform: scale(1.8); filter: blur(30px); } to { opacity: 1; transform: none; filter: none; } }
+/* 낙하: 글자가 위에서 떨어져 통통 */
+.st-drop .ch { opacity: 0; animation: dropIn .9s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes dropIn { 0% { opacity: 0; transform: translateY(-1.4em) rotate(-8deg); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+/* 스플릿: 글자가 좌우에서 교차로 날아옴 */
+.st-split .ch { opacity: 0; animation: splitIn 1s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 35ms); }
+.st-split .ch:nth-child(odd) { --sx: -2.5em; } .st-split .ch:nth-child(even) { --sx: 2.5em; }
+@keyframes splitIn { from { opacity: 0; transform: translateX(var(--sx)); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+/* 디코딩: 무작위 문자가 돌다가 정답으로 고정 (JS) */
+.st-scramble .ch { opacity: 0; animation: typeOn .01s linear forwards; animation-delay: calc(var(--i) * 25ms); }
+.st-scramble .ch.sc { color: var(--g); opacity: .75; }
+/* 웨이브: 물결처럼 올라온 뒤 계속 은은하게 출렁임 */
+.st-wave .ch { opacity: 0; animation: waveIn .8s ease-out forwards, waveLoop 3s ease-in-out infinite; animation-delay: calc(var(--i) * 60ms), calc(1s + var(--i) * 120ms); }
+@keyframes waveIn { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+@keyframes waveLoop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.06em); } }
+/* 포커스: 넓게 퍼진 자간이 모이며 초점이 맞음 */
+.st-focus .tx-main { animation: focusIn 1.8s cubic-bezier(.16,.8,.2,1) both; }
+@keyframes focusIn { from { opacity: 0; letter-spacing: calc(var(--ls, 0em) + .6em); filter: blur(24px); } to { opacity: 1; letter-spacing: var(--ls, 0em); filter: none; } }
+/* 플레어: 뜨겁게 달아올랐다 식으며 자리잡음 */
+.st-flare .ch { opacity: 0; animation: flareIn 1.4s ease-out forwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes flareIn { 0% { opacity: 0; filter: brightness(4) blur(14px); transform: scale(1.25); } 35% { opacity: 1; filter: brightness(2.6) blur(3px); } 100% { opacity: 1; filter: none; transform: none; } }

@@ -4,13 +4,13 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-3',
+  build: 'bw-7',
 
   /* ---------- 실시간 텍스트 ----------
      styles : 모션 스타일 (이름만 바꿔도 됨, id는 그대로)
      common : 모든 장면에서 보이는 공통 프리셋
      각 장면 step 의 texts : 그 장면에서만 보이는 프리셋
-       { t: '문구 (줄바꿈은 \n)', style, pos: L(좌면)/C(중앙)/R(우면), color, fs: 글자 크기 px (또는 size: S/M/L), ls: 자간 %, hold: 초(0 = 지울 때까지 유지) }
+       { t: '문구 (줄바꿈은 \n)', style, pos: L(좌면)/C(중앙)/R(우면), color, fs: 글자 크기 px (또는 size: S/M/L), ls: 자간 %, op: 불투명도 %, gk: 글로우 %, hold: 초(0 = 지울 때까지 유지) }
      관리자에서 '＋ 프리셋 저장'으로 만든 문구는 서버에 저장되어, 고른 장면의 박스 목록에 모든 관리자 기기에서 함께 보입니다.
      ※ 아래 문구는 샘플입니다. 실제 문구로 바꿔 쓰세요. */
   textStyles: [
@@ -19,7 +19,14 @@ window.SHOWCASE = {
     { id: 'impact', name: '임팩트' },
     { id: 'neon', name: '네온' },
     { id: 'type', name: '타이핑' },
-    { id: 'wipe', name: '라이트 와이프' }
+    { id: 'wipe', name: '라이트 와이프' },
+    { id: 'zoom', name: '줌' },
+    { id: 'focus', name: '포커스' },
+    { id: 'drop', name: '낙하' },
+    { id: 'split', name: '스플릿' },
+    { id: 'scramble', name: '디코딩' },
+    { id: 'wave', name: '웨이브' },
+    { id: 'flare', name: '플레어' }
   ],
   textColors: [
     { id: 'white', name: '화이트', hex: '#ffffff' },
@@ -58,7 +65,12 @@ window.SHOWCASE = {
       { label: '06 블러드문', scene: 'BloodMoon', texts: [{ t: '붉은 양의 해', style: 'cinematic', pos: 'L', color: 'red', size: 'L' }, { t: 'BLOOD MOON', style: 'impact', pos: 'R', color: 'red', size: 'L' }], note: '붉은 달 · 검은 연기 · 타는 잿더미' }
     ]},
     { label: 'LIVE COMING SOON', steps: [
-      { label: '07 LIVE COMING SOON', scene: 'LiveSoon', texts: [{ t: '곧 시작합니다', style: 'type', pos: 'C', color: 'mint', size: 'M', hold: 8 }], note: '텍스트 15초 루프' }
+      { label: '07 좀비 거리 배경', scene: 'LiveSoon', note: '글자 없는 배경 루프 — LIVE / COMING SOON 은 아래 텍스트 박스로 띄웁니다', texts: [
+        { t: 'COMING SOON', style: 'glitch', pos: 'C', color: 'mint', fs: 460, ls: 0, op: 100, gk: 70, hold: 0 },
+        { t: 'LIVE\nCOMING SOON', style: 'glitch', pos: 'C', color: 'mint', fs: 400, ls: 0, op: 100, gk: 70, hold: 0 },
+        { t: 'LIVE', style: 'neon', pos: 'C', color: 'red', fs: 300, ls: 15, op: 100, gk: 100, hold: 0 },
+        { t: '곧 시작합니다', style: 'type', pos: 'C', color: 'mint', fs: 200, ls: 0, op: 100, gk: 80, hold: 8 }
+      ]}
     ]},
     { label: '엔딩', steps: [
       { label: '엔딩 (인트로 장면)', scene: 'Main', note: '01 장면 재사용' },

@@ -129,7 +129,7 @@
     document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
     $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
     renderStats();
-    renderPresets(); renderTextNow();
+    renderPresets(); renderTextNow(); renderEditing();
   }
 
   function renderStats() {
@@ -157,7 +157,7 @@
 
   /* ---------- 실시간 텍스트 ---------- */
   const SIZE_PX = { S: 120, M: 200, L: 300 };
-  const TX = { style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, hold: 0 };
+  const TX = { style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, hold: 0 };
   $('#txStyle').innerHTML = S.textStyles.map((s) => '<button data-v="' + s.id + '">' + esc(s.name) + '</button>').join('');
   $('#txColor').innerHTML = S.textColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
   const CHIPS = [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txHold', 'hold']];
@@ -165,27 +165,37 @@
     CHIPS.forEach(([sel, k]) => $(sel).querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(TX[k]) === b.dataset.v)));
     $('#txFs').value = TX.fs; $('#txFsV').textContent = TX.fs;
     $('#txLs').value = TX.ls; $('#txLsV').textContent = TX.ls;
+    $('#txOp').value = TX.op; $('#txOpV').textContent = TX.op;
+    $('#txGk').value = TX.gk; $('#txGkV').textContent = TX.gk;
   }
   CHIPS.forEach(([sel, k]) => $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncUi(); }));
   $('#txFs').addEventListener('input', (e) => { TX.fs = +e.target.value; $('#txFsV').textContent = TX.fs; });
   $('#txLs').addEventListener('input', (e) => { TX.ls = +e.target.value; $('#txLsV').textContent = TX.ls; });
+  $('#txOp').addEventListener('input', (e) => { TX.op = +e.target.value; $('#txOpV').textContent = TX.op; });
+  $('#txGk').addEventListener('input', (e) => { TX.gk = +e.target.value; $('#txGkV').textContent = TX.gk; });
   txSyncUi();
   const styleName = (id) => (S.textStyles.find((s) => s.id === id) || {}).name || id;
   const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
   // 프리셋 → 편집기에 불러오기
+  let editing = null;               // 수정 중인 프리셋 { key, k, id, label }
   function loadPreset(p) {
+    editing = p.key ? { key: p.key, k: p.k, id: p.id, label: p.where || '' } : null;
     $('#txMsg').value = p.t;
     ['style', 'pos', 'color'].forEach((k) => { if (p[k]) TX[k] = p[k]; });
     TX.fs = normFs(p); TX.ls = p.ls == null ? 2 : +p.ls;
+    TX.op = p.op == null ? 100 : +p.op; TX.gk = p.gk == null ? 100 : +p.gk;
     if (p.hold != null) TX.hold = +p.hold;
-    txSyncUi();
+    txSyncUi(); renderEditing();
   }
-  const textObj = (p) => ({ n: ((state.text || {}).n || 0) + 1, msg: p.t, style: p.style || 'cinematic', pos: p.pos || 'C', color: p.color || 'white', fs: normFs(p), ls: p.ls == null ? 2 : +p.ls, hold: +p.hold || 0, at: Date.now() });
+  const overrides = () => state.overrides || {};
+  const withOv = (p) => { const o = overrides()[p.key]; return o ? Object.assign({}, p, o, { edited: true }) : p; };
+  const textObj = (p) => ({ n: ((state.text || {}).n || 0) + 1, msg: p.t, style: p.style || 'cinematic', pos: p.pos || 'C', color: p.color || 'white', fs: normFs(p), ls: p.ls == null ? 2 : +p.ls, op: p.op == null ? 100 : +p.op, gk: p.gk == null ? 100 : +p.gk, hold: +p.hold || 0, at: Date.now() });
   const saved = () => (Array.isArray(state.presets) ? state.presets : Object.values(state.presets || {})).filter(Boolean);
   // 한 장면(step)에 붙은 텍스트 박스 목록: content.js 기본 + 저장한 것
   function textsOf(sec, step) {
-    const base = ((S.sections[sec].steps[step] || {}).texts || []).map((p, i) => Object.assign({ k: 'base', key: 'b' + sec + '-' + step + '-' + i }, p));
-    const mine = saved().filter((p) => p.sec === sec && p.step === step).map((p) => Object.assign({ k: 'saved', key: 's' + p.id }, p));
+    const where = S.sections[sec].steps[step].label;
+    const base = ((S.sections[sec].steps[step] || {}).texts || []).map((p, i) => withOv(Object.assign({ k: 'base', key: 'b' + sec + '-' + step + '-' + i, where }, p)));
+    const mine = saved().filter((p) => p.sec === sec && p.step === step).map((p) => Object.assign({ k: 'saved', key: 's' + p.id, where }, p));
     return base.concat(mine);
   }
   let boxList = [];
@@ -201,9 +211,10 @@
       html += '<div class="sub">' + (steps.length > 1 ? esc(st.label) + ' · ' : '') + '텍스트</div>';
       list.forEach((p) => {
         const idx = boxList.push(Object.assign({ sec: viewSec, step: si }, p)) - 1;
-        const isOn = cur.msg && cur.msg === p.t && !(cur.hold && Date.now() - (cur.at || 0) > cur.hold * 1000);
+        const isOn = isShowing(p);
         const isCue = cue && cue.text && cue.text.key === p.key;
-        html += '<button class="tbox' + (p.k === 'saved' ? ' saved' : '') + (isOn ? ' on' : '') + (isCue ? ' cued' : '') + '" data-x="' + idx + '"><span class="tg">T</span><span class="tt">' + esc(p.t) + '</span><span class="ts">' + esc(styleName(p.style)) + ' · ' + ({ L: '좌면', C: '중앙', R: '우면' }[p.pos] || '중앙') + ' · ' + normFs(p) + 'px</span>' + (p.k === 'saved' ? '<span class="del" data-del="' + esc(p.id) + '" title="삭제">✕</span>' : '') + '</button>';
+        const isEd = editing && editing.key === p.key;
+        html += '<button class="tbox' + (p.k === 'saved' ? ' saved' : '') + (isOn ? ' on' : '') + (isCue ? ' cued' : '') + (isEd ? ' editing' : '') + '" data-x="' + idx + '"><span class="tg">T' + (p.edited ? ' · 수정됨' : '') + '</span><span class="tt">' + esc(p.t) + '</span><span class="ts">' + esc(styleName(p.style)) + ' · ' + ({ L: '좌면', C: '중앙', R: '우면' }[p.pos] || '중앙') + ' · ' + normFs(p) + 'px</span><span class="ed" data-edit="' + idx + '" title="송출하지 않고 편집만">✎</span>' + (p.k === 'saved' ? '<span class="del" data-del="' + esc(p.id) + '" title="삭제">✕</span>' : '') + '</button>';
       });
     });
     return html;
@@ -211,9 +222,9 @@
   // 공통 프리셋 칩
   let commonList = [];
   function renderPresets() {
-    const mine = saved().filter((p) => p.sec === -1).map((p) => Object.assign({ k: 'saved' }, p));
-    commonList = (S.commonTexts || []).map((p) => Object.assign({ k: 'base' }, p)).concat(mine);
-    $('#txPresets').innerHTML = '<span class="grp">공통</span>' + commonList.map((p, i) => '<button class="pre' + (p.k === 'saved' ? ' mine' : '') + '" data-p="' + i + '" title="' + esc(p.t) + '">' + esc(p.t.replace(/\n/g, ' / ')) + '<small>' + esc(styleName(p.style)) + '</small>' + (p.k === 'saved' ? '<span class="x" data-del="' + esc(p.id) + '">✕</span>' : '') + '</button>').join('');
+    const mine = saved().filter((p) => p.sec === -1).map((p) => Object.assign({ k: 'saved', key: 's' + p.id, where: '공통' }, p));
+    commonList = (S.commonTexts || []).map((p, i) => withOv(Object.assign({ k: 'base', key: 'c' + i, where: '공통' }, p))).concat(mine);
+    $('#txPresets').innerHTML = '<span class="grp">공통</span>' + commonList.map((p, i) => '<button class="pre' + (p.k === 'saved' ? ' mine' : '') + (isShowing(p) ? ' on' : '') + (editing && editing.key === p.key ? ' editing' : '') + '" data-p="' + i + '" title="' + esc(p.t) + '">' + esc(p.t.replace(/\n/g, ' / ')) + '<small>' + esc(styleName(p.style)) + '</small><span class="x ed" data-cedit="' + i + '" title="송출하지 않고 편집만">✎</span>' + (p.k === 'saved' ? '<span class="x" data-del="' + esc(p.id) + '">✕</span>' : '') + '</button>').join('');
   }
   function delPreset(id) {
     const p = saved().find((x) => String(x.id) === String(id)); if (!p) return;
@@ -222,14 +233,23 @@
   }
   $('#txPresets').addEventListener('click', (e) => {
     const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); delPreset(del.dataset.del); return; }
+    const ce = e.target.closest('[data-cedit]'); if (ce) { e.stopPropagation(); loadPreset(commonList[+ce.dataset.cedit]); render(); toast('편집기에 불러왔어요 (송출 안 함)'); return; }
     const b = e.target.closest('[data-p]'); if (!b) return;
     const p = commonList[+b.dataset.p];
+    if (mode === 'instant' && isShowing(p)) { txClear(); return; }
     loadPreset(p);
     if (mode === 'instant') send({ text: textObj(p) }, '텍스트 송출 ▶ ' + p.t.replace(/\n/g, ' '));
     else toast('문구를 불러왔어요 — 텍스트 송출을 누르세요');
   });
   // 텍스트 박스 클릭: 그 장면 + 텍스트를 함께 송출
+  // 지금 화면에 떠 있는 문구인지
+  function isShowing(p) {
+    const cur = state.text || {};
+    return !!cur.msg && cur.msg === p.t && (cur.style || '') === (p.style || 'cinematic') && !(cur.hold && Date.now() - (cur.at || 0) > cur.hold * 1000);
+  }
   function pickText(p) {
+    // 이미 떠 있는 박스를 다시 누르면 내림
+    if (mode === 'instant' && isShowing(p) && p.sec === live().section && p.step === live().step) { txClear(); return; }
     loadPreset(p);
     const isLive = p.sec === live().section && p.step === live().step;
     if (mode === 'instant') {
@@ -264,11 +284,41 @@
     if (e.target.id === 'saveModal') { $('#saveModal').hidden = true; return; }
     const b = e.target.closest('[data-sec]'); if (!b) return;
     const msg = $('#txMsg').value.trim();
-    const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sec: +b.dataset.sec, step: +b.dataset.step, t: msg, style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, hold: TX.hold };
+    const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sec: +b.dataset.sec, step: +b.dataset.step, t: msg, style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, hold: TX.hold };
     send({ presets: saved().concat([p]) }, '프리셋 저장 ▶ ' + (p.sec < 0 ? '공통' : S.sections[p.sec].steps[p.step].label));
     $('#saveModal').hidden = true;
     if (p.sec >= 0 && mode === 'instant' && p.sec !== target().section) toast('저장했어요 — 그 장면을 선택하면 박스가 보여요');
   });
+  // 선택한 프리셋(기본 문구 포함)을 지금 편집기 내용으로 덮어쓰기
+  const curData = () => ({ t: $('#txMsg').value.trim(), style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, hold: TX.hold });
+  function renderEditing() {
+    const box = $('#txEditing');
+    const ok = !!editing;
+    $('#txUpdate').disabled = !ok;
+    const ov = ok && editing.k === 'base' && overrides()[editing.key];
+    $('#txRestore').hidden = !ov;
+    box.innerHTML = ok ? '<b>수정 중</b> ' + esc(editing.label) + ' · 아래에서 고친 뒤 <b>수정 저장</b>을 누르세요 <button type="button" id="txEditX">선택 해제</button>' : '박스나 칩을 누르면 그 문구를 아래에서 고쳐 <b>수정 저장</b>할 수 있어요';
+    box.classList.toggle('on', ok);
+  }
+  $('#txEditing').addEventListener('click', (e) => { if (e.target.id === 'txEditX') { editing = null; render(); } });
+  $('#txUpdate').onclick = () => {
+    if (!editing) return;
+    const d = curData(); if (!d.t) { toast('문구를 입력하세요'); return; }
+    const old = editing.k === 'saved' ? saved().find((x) => 's' + x.id === editing.key) : (boxList.concat(commonList).find((x) => x.key === editing.key));
+    const showing = old && isShowing(old);
+    let patch;
+    if (editing.k === 'saved') patch = { presets: saved().map((x) => ('s' + x.id === editing.key ? Object.assign({}, x, d) : x)) };
+    else patch = { overrides: Object.assign({}, overrides(), { [editing.key]: d }) };
+    if (showing) patch.text = textObj(d);          // 화면에 떠 있던 문구면 바로 새 내용으로 교체
+    send(patch, '수정 저장 ▶ ' + d.t.replace(/\n/g, ' '));
+  };
+  $('#txRestore').onclick = () => {
+    if (!editing || editing.k !== 'base') return;
+    if (!confirm('이 문구를 처음 기본값(content.js)으로 되돌릴까요?')) return;
+    const o = Object.assign({}, overrides()); delete o[editing.key];
+    send({ overrides: o }, '기본값으로 되돌림');
+    setTimeout(() => { const p = boxList.concat(commonList).find((x) => x.key === editing.key); if (p) loadPreset(p); }, 300);
+  };
   function renderTextNow() {
     const t = state.text || {};
     const el = $('#txNow');
@@ -276,12 +326,19 @@
     el.className = on ? 'on' : '';
     el.textContent = on ? '표시 중: "' + t.msg.replace(/\n/g, ' / ') + '" · ' + styleName(t.style) + (t.hold ? ' · ' + t.hold + '초' : ' · 유지') : '화면에 표시 중인 텍스트 없음';
   }
-  setInterval(() => state && renderTextNow(), 1000);
+  let wasOn = null;
+  setInterval(() => {
+    if (!state) return;
+    const t = state.text || {}; const on = !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000);
+    if (wasOn !== null && on !== wasOn) render(); else renderTextNow();   // 유지시간이 끝나면 박스 켜짐 표시도 꺼지게
+    wasOn = on;
+  }, 1000);
 
   /* ---------- 이벤트 ---------- */
   $('#secs').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) pick({ section: +b.dataset.s, step: 0 }); });
   $('#steps').addEventListener('click', (e) => {
     const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); delPreset(del.dataset.del); return; }
+    const ed = e.target.closest('[data-edit]'); if (ed) { e.stopPropagation(); loadPreset(boxList[+ed.dataset.edit]); render(); toast('편집기에 불러왔어요 (송출 안 함)'); return; }
     const x = e.target.closest('[data-x]'); if (x) { pickText(boxList[+x.dataset.x]); return; }
     const b = e.target.closest('[data-t]'); if (b) pick({ section: target().section, step: +b.dataset.t });
   });

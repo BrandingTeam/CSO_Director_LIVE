@@ -13,8 +13,8 @@
   const DEFAULT_STATE = {
     rev: 0, section: 0, step: 0,
     blackout: false, bright: 100, guide: false, trans: 'fade',
-    text: { n: 0, msg: '', style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, hold: 0, at: 0 },
-    presets: [],
+    text: { n: 0, msg: '', style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, hold: 0, at: 0 },
+    presets: [], overrides: {},
     at: 0, by: ''
   };
 
