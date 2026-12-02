@@ -101,3 +101,10 @@ body.portrait #app { visibility: hidden; }
 .tp.au { border-color: rgba(166, 244, 247, .55); }
 .tp.au em { color: #a6f4f7; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
 .tp.au.on { background: #a6f4f7; color: #031416; border-color: #d6fbfc; box-shadow: 0 0 16px rgba(166, 244, 247, .6); } .tp.au.on em { color: #0b4a4e; }
+
+/* 전체 화면 버튼 */
+.fsb { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 15px; font-weight: 700; }
+.fsb svg { display: block; }
+.fsb.on { border-color: var(--teal); color: #a6f4f7; }
+.fsb:active { transform: scale(.96); }
+.fsb[hidden] { display: none; }

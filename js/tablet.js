@@ -23,6 +23,31 @@
   let lastTouch = 0;   // 두 번 탭 확대 방지
   document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - lastTouch < 300) e.preventDefault(); lastTouch = n; }, { passive: false });
 
+  /* 전체 화면 버튼 (+ 켜져 있는 동안 화면 꺼짐 방지) */
+  const de = document.documentElement;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  let wake = null;
+  async function keepAwake(on) { try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) { } }
+  function fsUi() {
+    const on = !!fsEl();
+    $('#fsTxt').textContent = on ? '전체 화면 끄기' : '전체 화면';
+    $('#fsIco').setAttribute('d', on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+    $('#fsBtn').classList.toggle('on', on);
+    setTimeout(fit, 150);
+  }
+  if (standalone) $('#fsBtn').hidden = true;
+  $('#fsBtn').onclick = async () => {
+    if (!canFs) { say('이 브라우저는 전체 화면 버튼을 지원하지 않아요 — 공유 → "홈 화면에 추가"로 열면 전체 화면이에요', true); return; }
+    try {
+      if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); keepAwake(false); }
+      else { await (de.requestFullscreen ? de.requestFullscreen({ navigationUI: 'hide' }) : de.webkitRequestFullscreen()); try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } keepAwake(true); }
+    } catch (e) { say('전체 화면으로 바꾸지 못했어요', true); }
+  };
+  document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && fsEl()) keepAwake(true); });
+
   const FLAT = [];
   function rebuildFlat(st) { FLAT.length = 0; BWOrder(st).forEach((si) => S.sections[si].steps.forEach((_, ti) => FLAT.push({ section: si, step: ti }))); }
   rebuildFlat(null);

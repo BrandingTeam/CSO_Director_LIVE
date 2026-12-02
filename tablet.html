@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#060708">
 <title>BACKWALL — 발표자 리모컨</title>
 <link rel="icon" href="assets/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <script>document.write('<link rel="stylesheet" href="css/tablet.css?t='+Date.now()+'">');</script>
 </head>
@@ -17,6 +19,7 @@
   <header>
     <div class="brand"><img src="assets/icon.png" alt=""><b>BACKWALL</b></div>
     <div class="cur"><small>지금 LED</small><b id="curName">—</b><i id="curBlack" hidden>블랙아웃 중</i></div>
+    <button class="fsb" id="fsBtn" type="button" aria-label="전체 화면"><svg viewBox="0 0 24 24" width="22" height="22"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fsTxt">전체 화면</span></button>
     <div class="conn" id="conn"><i></i><span>연결 중…</span></div>
   </header>
   <main id="grid" aria-label="장면"></main>

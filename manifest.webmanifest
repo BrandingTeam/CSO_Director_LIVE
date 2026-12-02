@@ -1,0 +1,10 @@
+{
+  "name": "BACKWALL 발표자 리모컨",
+  "short_name": "BACKWALL",
+  "start_url": "tablet.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060708",
+  "theme_color": "#060708",
+  "icons": [{ "src": "assets/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
