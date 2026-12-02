@@ -4,13 +4,13 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-8',
+  build: 'bw-10',
 
   /* ---------- 실시간 텍스트 ----------
      styles : 모션 스타일 (이름만 바꿔도 됨, id는 그대로)
      common : 모든 장면에서 보이는 공통 프리셋
      각 장면 step 의 texts : 그 장면에서만 보이는 프리셋
-       { t: '문구 (줄바꿈은 \n)', style, pos: L(좌면)/C(중앙)/R(우면), color, fs: 글자 크기 px (또는 size: S/M/L), ls: 자간 %, op: 불투명도 %, gk: 글로우 %, hold: 초(0 = 지울 때까지 유지) }
+       { t: '문구 (줄바꿈은 \n)', style, pos: L(좌면)/C(중앙)/R(우면), color(이름 또는 #hex), fs: 글자 크기 px (또는 size: S/M/L), ls: 자간 %, op: 불투명도 %, gk: 글로우 %, blend: normal/overlay/screen/multiply, sw: 테두리 px, sc: 테두리 색(이름 또는 #hex), so: 테두리 투명 %, hold: 초(0 = 지울 때까지 유지) }
      관리자에서 '＋ 프리셋 저장'으로 만든 문구는 서버에 저장되어, 고른 장면의 박스 목록에 모든 관리자 기기에서 함께 보입니다.
      ※ 아래 문구는 샘플입니다. 실제 문구로 바꿔 쓰세요. */
   textStyles: [
@@ -33,7 +33,16 @@ window.SHOWCASE = {
     { id: 'mint', name: '민트', hex: '#7ff5d6' },
     { id: 'red', name: '레드', hex: '#ff5a4a' },
     { id: 'gold', name: '골드', hex: '#ffcf6b' },
-    { id: 'blue', name: '블루', hex: '#7fb2ff' }
+    { id: 'blue', name: '블루', hex: '#7fb2ff' },
+    { id: 'black', name: '블랙', hex: '#101010' }
+  ],
+  strokeColors: [
+    { id: 'white', name: '화이트', hex: '#ffffff' },
+    { id: 'black', name: '블랙', hex: '#000000' },
+    { id: 'mint', name: '민트', hex: '#4fe3c1' },
+    { id: 'red', name: '레드', hex: '#ff3b2e' },
+    { id: 'gold', name: '골드', hex: '#ffb13b' },
+    { id: 'blue', name: '블루', hex: '#4f8cff' }
   ],
   commonTexts: [
     { t: 'WELCOME', style: 'cinematic', pos: 'C', color: 'white', size: 'L' },

@@ -200,3 +200,9 @@ body.locked .txp { opacity: .4; pointer-events: none; }
 .tbox:not(.saved) .ed { right: 6px; }
 .tbox .ed:hover, .pre .ed:hover { color: var(--warn); background: rgba(240,180,41,.12); }
 .pre .ed { margin-left: 6px; }
+
+.opt { flex-wrap: wrap; }
+.pick { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--dim); cursor: pointer; }
+.pick input { width: 34px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+.pick input::-webkit-color-swatch-wrapper { padding: 0; } .pick input::-webkit-color-swatch { border: 1px solid #555; border-radius: 6px; }
+.pick.on { background: var(--teal); color: #031416; border-color: var(--teal); font-weight: 700; }

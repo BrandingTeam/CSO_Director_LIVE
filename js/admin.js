@@ -158,16 +158,25 @@
 
   /* ---------- 실시간 텍스트 ---------- */
   const SIZE_PX = { S: 120, M: 200, L: 300 };
-  const TX = { style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, hold: 0 };
+  const TX = { style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, blend: 'normal', sw: 0, sc: 'black', so: 100, hold: 0 };
+  const LOOK = ['fs', 'ls', 'op', 'gk', 'color', 'pos', 'blend', 'sw', 'sc', 'so'];
+  const pickLook = (o) => LOOK.reduce((r, k) => { r[k] = o[k]; return r; }, {});
   $('#txStyle').innerHTML = S.textStyles.map((s) => '<button data-v="' + s.id + '">' + esc(s.name) + '</button>').join('');
   $('#txColor').innerHTML = S.textColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
-  const CHIPS = [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txHold', 'hold']];
+  $('#txSc').innerHTML = S.strokeColors.map((c) => '<button data-v="' + c.id + '"><i class="sw" style="background:' + c.hex + ';color:' + c.hex + '"></i>' + esc(c.name) + '</button>').join('');
+  const CHIPS = [['#txStyle', 'style'], ['#txPos', 'pos'], ['#txColor', 'color'], ['#txHold', 'hold'], ['#txBlend', 'blend'], ['#txSc', 'sc']];
   function txSyncUi() {
     CHIPS.forEach(([sel, k]) => $(sel).querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(TX[k]) === b.dataset.v)));
     $('#txFs').value = TX.fs; $('#txFsV').textContent = TX.fs;
     $('#txLs').value = TX.ls; $('#txLsV').textContent = TX.ls;
     $('#txOp').value = TX.op; $('#txOpV').textContent = TX.op;
     $('#txGk').value = TX.gk; $('#txGkV').textContent = TX.gk;
+    $('#txSw').value = TX.sw; $('#txSwV').textContent = TX.sw;
+    // 직접 고른 색(#hex)이면 '직접 선택'이 켜짐
+    const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+    $('#txColorPick').closest('.pick').classList.toggle('on', isHex(TX.color)); if (isHex(TX.color)) $('#txColorPick').value = TX.color;
+    $('#txScPick').closest('.pick').classList.toggle('on', isHex(TX.sc)); if (isHex(TX.sc)) $('#txScPick').value = TX.sc;
+    $('#txSo').value = TX.so; $('#txSoV').textContent = TX.so;
   }
   // 화면에 떠 있는 문구가 있으면 그 문구의 모양만 바로 바꾸고, 없으면 편집기 문구를 띄워서 보여준다
   const showingNow = () => { const t = state && state.text; return !!(t && t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000)); };
@@ -177,7 +186,7 @@
     clearTimeout(tweakT);
     const run = () => {
       tweakLast = Date.now();
-      if (showingNow()) { sync.update({ build: S.build, text: Object.assign({}, state.text, { fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, color: TX.color, pos: TX.pos }) }); }
+      if (showingNow()) { sync.update({ build: S.build, text: Object.assign({}, state.text, pickLook(TX)) }); }
       else if ($('#txMsg').value.trim()) txSend(true);
     };
     if (Date.now() - tweakLast > 120) run(); else tweakT = setTimeout(run, 120);
@@ -192,12 +201,16 @@
   CHIPS.forEach(([sel, k]) => $(sel).addEventListener('click', (e) => {
     const b = e.target.closest('[data-v]'); if (!b) return;
     TX[k] = k === 'hold' ? +b.dataset.v : b.dataset.v; txSyncUi();
-    if (k === 'style') playStyle(); else if (k === 'color' || k === 'pos') liveTweak();
+    if (k === 'style') playStyle(); else if (k !== 'hold') liveTweak();
   }));
   $('#txFs').addEventListener('input', (e) => { TX.fs = +e.target.value; $('#txFsV').textContent = TX.fs; liveTweak(); });
   $('#txLs').addEventListener('input', (e) => { TX.ls = +e.target.value; $('#txLsV').textContent = TX.ls; liveTweak(); });
   $('#txOp').addEventListener('input', (e) => { TX.op = +e.target.value; $('#txOpV').textContent = TX.op; liveTweak(); });
   $('#txGk').addEventListener('input', (e) => { TX.gk = +e.target.value; $('#txGkV').textContent = TX.gk; liveTweak(); });
+  $('#txColorPick').addEventListener('input', (e) => { TX.color = e.target.value; txSyncUi(); liveTweak(); });
+  $('#txScPick').addEventListener('input', (e) => { TX.sc = e.target.value; txSyncUi(); liveTweak(); });
+  $('#txSw').addEventListener('input', (e) => { TX.sw = +e.target.value; $('#txSwV').textContent = TX.sw; liveTweak(); });
+  $('#txSo').addEventListener('input', (e) => { TX.so = +e.target.value; $('#txSoV').textContent = TX.so; liveTweak(); });
   txSyncUi();
   const styleName = (id) => (S.textStyles.find((s) => s.id === id) || {}).name || id;
   const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
@@ -209,12 +222,13 @@
     ['style', 'pos', 'color'].forEach((k) => { if (p[k]) TX[k] = p[k]; });
     TX.fs = normFs(p); TX.ls = p.ls == null ? 2 : +p.ls;
     TX.op = p.op == null ? 100 : +p.op; TX.gk = p.gk == null ? 100 : +p.gk;
+    TX.blend = p.blend || 'normal'; TX.sw = +p.sw || 0; TX.sc = p.sc || 'black'; TX.so = p.so == null ? 100 : +p.so;
     if (p.hold != null) TX.hold = +p.hold;
     txSyncUi(); renderEditing();
   }
   const overrides = () => state.overrides || {};
   const withOv = (p) => { const o = overrides()[p.key]; return o ? Object.assign({}, p, o, { edited: true }) : p; };
-  const textObj = (p) => ({ n: ((state.text || {}).n || 0) + 1, msg: p.t, style: p.style || 'cinematic', pos: p.pos || 'C', color: p.color || 'white', fs: normFs(p), ls: p.ls == null ? 2 : +p.ls, op: p.op == null ? 100 : +p.op, gk: p.gk == null ? 100 : +p.gk, hold: +p.hold || 0, at: Date.now() });
+  const textObj = (p) => ({ n: ((state.text || {}).n || 0) + 1, msg: p.t, style: p.style || 'cinematic', pos: p.pos || 'C', color: p.color || 'white', fs: normFs(p), ls: p.ls == null ? 2 : +p.ls, op: p.op == null ? 100 : +p.op, gk: p.gk == null ? 100 : +p.gk, blend: p.blend || 'normal', sw: +p.sw || 0, sc: p.sc || 'black', so: p.so == null ? 100 : +p.so, hold: +p.hold || 0, at: Date.now() });
   const saved = () => (Array.isArray(state.presets) ? state.presets : Object.values(state.presets || {})).filter(Boolean);
   // 한 장면(step)에 붙은 텍스트 박스 목록: content.js 기본 + 저장한 것
   function textsOf(sec, step) {
@@ -310,13 +324,13 @@
     if (e.target.id === 'saveModal') { $('#saveModal').hidden = true; return; }
     const b = e.target.closest('[data-sec]'); if (!b) return;
     const msg = $('#txMsg').value.trim();
-    const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sec: +b.dataset.sec, step: +b.dataset.step, t: msg, style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, hold: TX.hold };
+    const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sec: +b.dataset.sec, step: +b.dataset.step, t: msg, style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, blend: TX.blend, sw: TX.sw, sc: TX.sc, so: TX.so, hold: TX.hold };
     send({ presets: saved().concat([p]) }, '프리셋 저장 ▶ ' + (p.sec < 0 ? '공통' : S.sections[p.sec].steps[p.step].label));
     $('#saveModal').hidden = true;
     if (p.sec >= 0 && mode === 'instant' && p.sec !== target().section) toast('저장했어요 — 그 장면을 선택하면 박스가 보여요');
   });
   // 선택한 프리셋(기본 문구 포함)을 지금 편집기 내용으로 덮어쓰기
-  const curData = () => ({ t: $('#txMsg').value.trim(), style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, hold: TX.hold });
+  const curData = () => ({ t: $('#txMsg').value.trim(), style: TX.style, pos: TX.pos, color: TX.color, fs: TX.fs, ls: TX.ls, op: TX.op, gk: TX.gk, blend: TX.blend, sw: TX.sw, sc: TX.sc, so: TX.so, hold: TX.hold });
   function renderEditing() {
     const box = $('#txEditing');
     const ok = !!editing;

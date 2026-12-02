@@ -21,7 +21,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 
 /* ---------- 실시간 텍스트 ---------- */
 @font-face { font-family: 'GmarketSans'; src: url('../fonts/GmarketSansBold.woff2') format('woff2'); font-weight: 700; font-display: block; }
-#textLayer { z-index: 5; }
+#textLayer { }   /* z-index 없음: 텍스트 합성(오버레이·스크린·멀티플라이)이 배경 장면과 섞이도록 */
 .tx { position: absolute; top: 0; height: 1080px; display: flex; align-items: center; justify-content: center; padding: 0 60px; opacity: var(--op, 1); transition: opacity .8s ease, filter .8s ease, transform .8s ease; }
 .tx.pos-L { left: 0; width: 3480px; } .tx.pos-C { left: 0; width: 6960px; } .tx.pos-R { left: 3480px; width: 3480px; }
 .tx.out { opacity: 0; filter: blur(14px); transform: translateY(-30px); }
@@ -96,3 +96,6 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 /* 플레어: 뜨겁게 달아올랐다 식으며 자리잡음 */
 .st-flare .ch { opacity: 0; animation: flareIn 1.4s ease-out forwards; animation-delay: calc(var(--i) * 45ms); }
 @keyframes flareIn { 0% { opacity: 0; filter: brightness(4) blur(14px); transform: scale(1.25); } 35% { opacity: 1; filter: brightness(2.6) blur(3px); } 100% { opacity: 1; filter: none; transform: none; } }
+
+/* 테두리 */
+.tx.stroked .tx-main .ch, .tx.stroked .tx-ghost .ch { -webkit-text-stroke: var(--sw) var(--sc); paint-order: stroke fill; }

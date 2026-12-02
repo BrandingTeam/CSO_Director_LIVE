@@ -66,8 +66,11 @@
   /* ---------- 실시간 텍스트 ---------- */
   const textEl = $('#textLayer');
   let txN = -1, txCur = null, txHoldT = 0;
-  const COLORS = { white: ['#ffffff', 'rgba(255,255,255,.55)'], mint: ['#c9fff0', 'rgba(70,240,200,.8)'], red: ['#ffe1dc', 'rgba(255,60,40,.85)'], gold: ['#fff0c8', 'rgba(255,175,50,.8)'], blue: ['#e0ecff', 'rgba(90,150,255,.85)'] };
+  const COLORS = { white: ['#ffffff', 'rgba(255,255,255,.55)'], mint: ['#c9fff0', 'rgba(70,240,200,.8)'], red: ['#ffe1dc', 'rgba(255,60,40,.85)'], gold: ['#fff0c8', 'rgba(255,175,50,.8)'], blue: ['#e0ecff', 'rgba(90,150,255,.85)'], black: ['#101010', 'rgba(0,0,0,.65)'] };
   const SIZES = { S: 120, M: 200, L: 300 };
+  const STROKES = { white: '#ffffff', black: '#000000', mint: '#4fe3c1', red: '#ff3b2e', gold: '#ffb13b', blue: '#4f8cff' };
+  (window.SHOWCASE.strokeColors || []).forEach((c) => { STROKES[c.id] = c.hex; });
+  function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)) + ')'; }
   function txOut(node) {
     if (!node) return;
     node.classList.add('out');
@@ -75,7 +78,8 @@
   }
   // 크기·자간·투명·글로우·색·위치 — 문구를 다시 그리지 않고 바로 바꿀 수 있는 값
   function setLook(box, tx) {
-    const c = COLORS[tx.color] || COLORS.white;
+    const hexC = /^#[0-9a-f]{6}$/i.test(tx.color || '');
+    const c = hexC ? [tx.color, rgba(tx.color, .75)] : (COLORS[tx.color] || COLORS.white);
     box.style.setProperty('--c', c[0]); box.style.setProperty('--g', c[1]);
     box.style.setProperty('--fs', (+tx.fs || SIZES[tx.size] || SIZES.M) + 'px');
     box.style.setProperty('--ls', ((+tx.ls || 0) / 100) + 'em');
@@ -84,6 +88,11 @@
     box.style.setProperty('--gk', String(gk));
     box.classList.toggle('gk0', gk === 0);
     ['L', 'C', 'R'].forEach((p) => box.classList.toggle('pos-' + p, (tx.pos || 'C') === p));
+    box.style.mixBlendMode = ['overlay', 'screen', 'multiply'].indexOf(tx.blend) >= 0 ? tx.blend : 'normal';
+    const sw = Math.max(0, +tx.sw || 0);
+    box.style.setProperty('--sw', sw + 'px');
+    box.style.setProperty('--sc', rgba((/^#[0-9a-f]{6}$/i.test(tx.sc || '') ? tx.sc : (STROKES[tx.sc] || STROKES.black)), tx.so == null ? 1 : tx.so / 100));
+    box.classList.toggle('stroked', sw > 0);
   }
   function txBuild(tx) {
     const box = document.createElement('div');
