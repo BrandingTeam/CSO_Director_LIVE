@@ -93,7 +93,8 @@
   </section>
 
   <section class="bgx" id="bgx">
-    <div class="bgx-h"><b>배경 효과</b><span>모든 장면에 바로 반영 · 꺼진 효과는 부하 없음</span><button class="fxb" id="bxReset" type="button">초기화</button></div>
+    <div class="bgx-h"><b>배경 효과</b><div class="seg" id="bxScope"><button data-sc="scene" type="button">이 장면만</button><button data-sc="all" type="button">모든 장면 공통</button></div><button class="fxb" id="bxCopyAll" type="button">모든 장면에 똑같이</button><button class="fxb" id="bxReset" type="button">초기화</button></div>
+    <div class="bgx-who" id="bxWho"></div>
     <div class="opt"><span>연기 양</span><input type="range" id="bxSmoke" min="0" max="200" step="10"><output id="bxSmokeV">100</output><small class="u">%</small></div>
     <div class="opt"><span>파티클</span><input type="range" id="bxPart" min="0" max="200" step="10"><output id="bxPartV">100</output><small class="u">% · 손을 떼면 반영</small></div>
     <div class="opt"><span>추가 효과</span><div class="chips" id="bxFx"></div></div>

@@ -19,7 +19,8 @@
   const DUR = { fade: 1400, black: 1800, cut: 0 };
   (S.transitions || []).forEach((t) => { DUR[t.id] = t.d; });
   // 새 장면이 CSS 애니메이션으로 들어오는 전환 (옛 장면은 아래에 그대로 있다가 끝나면 제거)
-  const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1 };
+  const ANIM_IN = { white: 1, fold: 1, wipeR: 1, wipeL: 1, push: 1, zoom: 1, blur: 1, iris: 1, blinds: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, quake: 1, static: 1, burn: 1 };
+  const OVERLAY = { white: 1, glitch: 1, glow: 1, siren: 1, smoke: 1, static: 1, burn: 1 };
   const OLD_OUT = { close: 1, push: 1, blur: 1, zoom: 1 };
   // 성능 모드: 입자 수(density) · 배경 흐름 갱신 횟수(bgRate)
   const QUALITY = { high: { density: 1, bgRate: 30 }, balanced: { density: 0.7, bgRate: 24 }, light: { density: 0.45, bgRate: 15 } };
@@ -33,7 +34,17 @@
     return sec.steps[state.step | 0] || sec.steps[0];
   }
 
-  function makeLayer(key) {
+  const BGD = { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' };
+  // 장면(step)별 배경 효과: 공통(state.bgfx) 위에 그 장면 전용(state.bgfxMap['섹션-스텝'])을 덮어씀
+  function resolveBg(state) {
+    const g = Object.assign({}, BGD, state.bgfx || {}); g.fx = (state.bgfx && state.bgfx.fx) || {};
+    const own = state.bgfxMap && state.bgfxMap[(state.section | 0) + '-' + (state.step | 0)];
+    if (!own) return g;
+    return Object.assign({}, g, own, { fx: own.fx || {} });
+  }
+  const kOf = (v, d) => Math.max(0, Math.min(2, (v == null ? d : +v) / 100));
+  function makeLayer(key, bg) {
+    bg = bg || BGD;
     const el = document.createElement('div');
     el.className = 'scene';
     const host = document.createElement('div');
@@ -42,16 +53,22 @@
     scenesEl.appendChild(el);                       // 붙인 뒤 재생해야 최적화(크기·스타일 계산)가 가능
     // 관리자 미리보기는 입자 수를 줄여 가볍게
     const base = PREVIEW ? { density: 0.35, bgRate: 12 } : QUALITY[quality];
-    const props = Object.assign({}, base, { density: base.density * partK });
-    if (key) { try { const r = BWPlayer.mount(key, host, props); r.querySelectorAll('[style*="--dens"]').forEach((n) => n.style.setProperty('--dens', String(base.density))); setSmoke(el, smokeK); } catch (e) { console.error(e); } }
+    el._pk = kOf(bg.particles, 100);
+    const props = Object.assign({}, base, { density: base.density * el._pk });
+    if (key) { try { const r = BWPlayer.mount(key, host, props); r.querySelectorAll('[style*="--dens"]').forEach((n) => n.style.setProperty('--dens', String(base.density))); } catch (e) { console.error(e); } }
+    // 배경 덧씌움 효과는 장면 레이어 안에 → 전환할 때 장면과 함께 가려지고 함께 나타남
+    const fxl = document.createElement('div'); fxl.className = 'fxl'; el.appendChild(fxl);
+    if (key) layerBg(el, bg, true);
     return el;
   }
 
-  function show(key, trans) {
-    if (busy) { queued = { key, trans }; return; }
-    if (cur && cur.key === key) return;
+  let lastBg = BGD;
+  function show(key, trans, bg) {
+    bg = bg || lastBg; lastBg = bg;
+    if (busy) { queued = { key, trans, bg }; if (cur && cur.key === key) layerBg(cur.el, bg); return; }
+    if (cur && cur.key === key) { layerBg(cur.el, bg); return; }
     const old = cur;
-    const el = makeLayer(key);
+    const el = makeLayer(key, bg);
     const mode = PREVIEW || !old ? 'cut' : (DUR[trans] != null ? trans : 'fade');
     const d = DUR[mode] || 0;
     el.style.setProperty('--d', d + 'ms');
@@ -60,7 +77,8 @@
       if (old) old.el.remove();
       el.classList.remove('tr', 'tr-' + mode); el.style.transition = '';
       busy = false;
-      if (queued) { const q = queued; queued = null; show(q.key, q.trans); }
+      if (queued) { const q = queued; queued = null; show(q.key, q.trans, q.bg); }
+      else if (cur && cur.key) layerBg(cur.el, lastBg);
     };
     if (mode === 'cut') { el.classList.add('in'); done(); return; }
     busy = true;
@@ -68,7 +86,8 @@
       el.style.transition = 'none'; el.classList.add('in');
       if (ANIM_IN[mode]) el.classList.add('tr', 'tr-' + mode); else { scenesEl.insertBefore(el, old.el); }   // 접기: 새 장면이 아래, 옛 장면이 접히며 사라짐
       if (OLD_OUT[mode]) { old.el.style.setProperty('--d', d + 'ms'); old.el.style.transition = 'none'; old.el.classList.add('tro-' + mode); }
-      if (mode === 'white' || mode === 'glitch') flashFx(mode, d);
+      if (OVERLAY[mode]) flashFx(mode, d);
+      if (mode === 'quake') { scenesEl.style.setProperty('--d', d + 'ms'); scenesEl.classList.remove('quake'); void scenesEl.offsetWidth; scenesEl.classList.add('quake'); setTimeout(() => scenesEl.classList.remove('quake'), d + 50); }
     } else if (mode === 'black') {
       old.el.style.setProperty('--d', (d / 2) + 'ms'); old.el.classList.add('out');
       el.style.setProperty('--d', (d / 2) + 'ms');
@@ -82,7 +101,6 @@
   /* ---------- 배경 효과: 연기 양 · 파티클 양 · 덧씌우는 빛 효과 ---------- */
   const SMOKE = ['cloud', 'fogA', 'fogB', 'fogM', 'fogF', 'plume', 'steam', 'mist', 'spindrift', 'haze', 'fog', 'fA', 'fB', 'ground', 'ground2'];
   const SMOKE_SEL = SMOKE.map((c) => '.' + c).join(',');
-  let smokeK = 1, partK = 1;
   // 연기 레이어의 진하기: 100% 이하는 filter opacity, 100% 초과는 같은 연기를 다른 박자로 한 겹 더
   function setSmoke(layer, k) {
     const host = layer && layer.querySelector('.host'); const root = host && host.shadowRoot; if (!root) return;
@@ -107,25 +125,25 @@
       }
     });
   }
-  const fxEl = document.createElement('div'); fxEl.id = 'fxLayer'; scenesEl.after(fxEl);
-  let fxSig = '';
-  function applyBg(bg) {
-    bg = bg || {};
-    const sk = Math.max(0, Math.min(2, (bg.smoke == null ? 100 : +bg.smoke) / 100));
-    if (sk !== smokeK) { smokeK = sk; scenesEl.querySelectorAll('.scene').forEach((l) => setSmoke(l, sk)); }
-    const pk = Math.max(0, Math.min(2, (bg.particles == null ? 100 : +bg.particles) / 100));
-    if (pk !== partK) { partK = pk; if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); } }
+  // 한 장면 레이어에 배경 효과 적용 (연기는 바로, 파티클 양이 바뀌면 그 장면을 다시 그림)
+  function layerBg(el, bg, first) {
+    if (!el || !bg) return;
+    const pk = kOf(bg.particles, 100);
+    if (!first && pk !== el._pk && cur && cur.el === el && !busy) { const k = cur.key; el.remove(); cur = null; show(k, 'cut', bg); return; }
+    const sk = kOf(bg.smoke, 100);
+    if (el._sk !== sk) { el._sk = sk; setSmoke(el, sk); }
+    const fxl = el.querySelector('.fxl'); if (!fxl) return;
     const tone = ((S.bgTones || []).find((t) => t.id === bg.tone) || { hex: '#ffd08a' }).hex;
-    fxEl.style.setProperty('--fxc', tone);
-    fxEl.style.setProperty('--ev', Math.max(3, +bg.every || 14) + 's');
-    fxEl.style.setProperty('--amt', String(Math.max(0, Math.min(1, (bg.amt == null ? 60 : +bg.amt) / 100))));
+    fxl.style.setProperty('--fxc', tone);
+    fxl.style.setProperty('--ev', Math.max(3, +bg.every || 14) + 's');
+    fxl.style.setProperty('--amt', String(Math.max(0, Math.min(1, (bg.amt == null ? 60 : +bg.amt) / 100))));
     const on = Object.keys(bg.fx || {}).filter((k) => bg.fx[k]).sort();
     const sig = on.join(',');
-    if (sig === fxSig) return;
-    fxSig = sig;
-    const have = new Set([...fxEl.children].map((n) => n.dataset.fx));
-    [...fxEl.children].forEach((n) => { if (on.indexOf(n.dataset.fx) < 0) { n.classList.add('bye'); setTimeout(() => n.remove(), 900); } });
-    on.forEach((k) => { if (!have.has(k)) fxEl.appendChild(makeFx(k)); });
+    if (sig === fxl._sig) return;
+    fxl._sig = sig;
+    const have = new Set([...fxl.children].map((n) => n.dataset.fx));
+    [...fxl.children].forEach((n) => { if (on.indexOf(n.dataset.fx) < 0) { n.classList.add('bye'); setTimeout(() => n.remove(), 900); } });
+    on.forEach((k) => { if (!have.has(k)) fxl.appendChild(makeFx(k)); });
   }
   function makeFx(k) {
     const el = document.createElement('div'); el.className = 'bfx bfx-' + k; el.dataset.fx = k;
@@ -136,7 +154,11 @@
   }
   function flashFx(mode, d) {
     const f = document.createElement('div'); f.className = 'trflash trflash-' + mode; f.style.setProperty('--d', d + 'ms');
-    fxEl.after(f); setTimeout(() => f.remove(), d + 100);
+    const rnd = (i, k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+    if (mode === 'smoke') for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + ((i % 20) * 370 - 100 + rnd(i, 1) * 300).toFixed(0) + 'px;top:' + (i < 20 ? 250 + rnd(i, 2) * 300 : 650 + rnd(i, 2) * 400).toFixed(0) + 'px;--s:' + (900 + rnd(i, 3) * 800).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.18 * d).toFixed(0) + 'ms;--g:' + (70 + rnd(i, 5) * 60).toFixed(0); f.appendChild(p); }
+    if (mode === 'siren') { const a = document.createElement('i'); a.className = 'sa'; const b = document.createElement('i'); b.className = 'sb'; f.appendChild(a); f.appendChild(b); }
+    if (mode === 'burn') for (let i = 0; i < 30; i++) { const p = document.createElement('i'); p.style.cssText = 'left:' + (i * 240 - 200 + rnd(i, 1) * 120).toFixed(0) + 'px;--h:' + (500 + rnd(i, 2) * 900).toFixed(0) + 'px;--w:' + (300 + rnd(i, 3) * 260).toFixed(0) + 'px;--dl:' + (rnd(i, 4) * 0.15 * d).toFixed(0) + 'ms'; f.appendChild(p); }
+    scenesEl.after(f); setTimeout(() => f.remove(), d + 100);
   }
 
   /* ---------- 실시간 텍스트 ---------- */
@@ -248,9 +270,8 @@
       quality = qv;
       if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); }
     }
-    applyBg(state.bgfx);
     const tk = (state.section | 0) + '-' + (state.step | 0);
-    show(wantKey, (state.transMap && state.transMap[tk]) || state.trans);
+    show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));
     applyText(state.text);
   }
 

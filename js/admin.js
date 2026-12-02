@@ -459,7 +459,15 @@
 
   /* ---------- 배경 효과 ---------- */
   const BGD = { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' };
-  const bg = () => Object.assign({}, BGD, state.bgfx || {}, { fx: Object.assign({}, (state.bgfx || {}).fx || {}) });
+  // 편집 범위: 'scene' = 지금 장면 전용(state.bgfxMap['섹션-스텝']) · 'all' = 모든 장면 공통(state.bgfx)
+  let bxScope = localStorage.getItem('backwall:bxScope') || 'scene';
+  const gbg = () => Object.assign({}, BGD, state.bgfx || {}, { fx: Object.assign({}, (state.bgfx || {}).fx || {}) });
+  const bxKey = () => offKey(target());
+  const ownBg = () => (state.bgfxMap || {})[bxKey()];
+  const sceneOk = () => !!stepOf(target()).scene;
+  const scopeNow = () => (bxScope === 'scene' && sceneOk() ? 'scene' : 'all');
+  const bg = () => { if (scopeNow() === 'all') return gbg(); const o = ownBg(); return o ? Object.assign({}, gbg(), o, { fx: Object.assign({}, o.fx || {}) }) : gbg(); };
+  const bgPatch = (nb) => scopeNow() === 'all' ? { bgfx: nb } : { bgfxMap: Object.assign({}, state.bgfxMap || {}, { [bxKey()]: Object.assign({}, nb, { fx: nb.fx || {} }) }) };
   const hasBgx = !!$('#bgx');
   if (hasBgx) {
     $('#bxFx').innerHTML = (S.bgEffects || []).map((f) => '<button data-v="' + f.id + '" title="' + esc(f.desc) + '">' + esc(f.name) + '</button>').join('');
@@ -469,7 +477,7 @@
       if (locked || !state) return;
       Object.assign(bxPend, patch);
       clearTimeout(bxT);
-      const run = () => { bxLast = Date.now(); const nb = Object.assign(bg(), bxPend); bxPend = {}; sync.update({ build: S.build, bgfx: nb }); };
+      const run = () => { bxLast = Date.now(); const nb = Object.assign(bg(), bxPend); bxPend = {}; sync.update(Object.assign({ build: S.build }, bgPatch(nb))); };
       if (now || Date.now() - bxLast > 150) run(); else bxT = setTimeout(run, 150);
     };
     [['#bxSmoke', 'smoke'], ['#bxEvery', 'every'], ['#bxAmt', 'amt']].forEach(([sel, k]) => {
@@ -480,14 +488,28 @@
     $('#bxFx').addEventListener('click', (e) => {
       const b = e.target.closest('[data-v]'); if (!b || locked) return;
       const fx = bg().fx; fx[b.dataset.v] = !fx[b.dataset.v]; if (!fx[b.dataset.v]) delete fx[b.dataset.v];
-      send({ bgfx: Object.assign(bg(), { fx }) }, (fx[b.dataset.v] ? '효과 켬 ▶ ' : '효과 끔 ▶ ') + b.textContent);
+      send(bgPatch(Object.assign(bg(), { fx })), (fx[b.dataset.v] ? '효과 켬 ▶ ' : '효과 끔 ▶ ') + b.textContent);
     });
-    $('#bxTone').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || locked) return; send({ bgfx: Object.assign(bg(), { tone: b.dataset.v }) }, '빛 색 ▶ ' + b.textContent); });
-    $('#bxReset').onclick = () => { if (locked) return; send({ bgfx: Object.assign({}, BGD) }, '배경 효과 초기화'); };
+    $('#bxTone').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || locked) return; send(bgPatch(Object.assign(bg(), { tone: b.dataset.v })), '빛 색 ▶ ' + b.textContent); });
+    $('#bxReset').onclick = () => {
+      if (locked) return;
+      if (scopeNow() === 'scene') { if (!ownBg()) { toast('이 장면은 이미 공통 설정을 쓰고 있어요'); return; } const m = Object.assign({}, state.bgfxMap || {}); delete m[bxKey()]; send({ bgfxMap: m }, '이 장면 → 공통 설정으로'); }
+      else { if (!confirm('공통 배경 효과를 처음 값으로 되돌릴까요? (장면 전용 설정은 그대로)')) return; send({ bgfx: Object.assign({}, BGD) }, '공통 배경 효과 초기화'); }
+    };
+    $('#bxScope').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (!b) return; if (b.dataset.sc === 'scene' && !sceneOk()) { toast('검은 화면에는 장면 전용 효과를 줄 수 없어요'); return; } bxScope = b.dataset.sc; localStorage.setItem('backwall:bxScope', bxScope); render(); });
+    $('#bxCopyAll').onclick = () => {
+      if (locked || !confirm('지금 보이는 설정을 모든 장면에 똑같이 적용할까요?\n(장면 전용 설정은 모두 지워지고 공통 설정 하나로 맞춰져요)')) return;
+      send({ bgfx: Object.assign(bg(), { fx: bg().fx || {} }), bgfxMap: {} }, '배경 효과 → 모든 장면 동일');
+    };
   }
   function renderBgx() {
     if (!hasBgx) return;
-    const b = bg();
+    const b = bg(), sc = scopeNow(), own = ownBg(), cnt = Object.keys(state.bgfxMap || {}).length;
+    $('#bxScope').querySelectorAll('[data-sc]').forEach((x) => x.classList.toggle('on', x.dataset.sc === sc));
+    $('#bxScope').querySelector('[data-sc="scene"]').disabled = !sceneOk();
+    $('#bxWho').innerHTML = sc === 'scene' ? '<b>' + esc(stepOf(target()).label) + '</b> ' + (own ? '<em class="own">이 장면 전용 설정</em>' : '<em>공통 설정 사용 중 — 바꾸면 이 장면 전용이 돼요</em>') : '<b>모든 장면 공통</b> <em>' + (cnt ? '전용 설정이 있는 ' + cnt + '개 장면은 그 설정이 우선' : '전용 설정 없음') + '</em>';
+    $('#bxReset').textContent = sc === 'scene' ? '공통으로 되돌리기' : '공통 초기화';
+    $('#bxReset').disabled = sc === 'scene' && !own;
     [['#bxSmoke', 'smoke'], ['#bxPart', 'particles'], ['#bxEvery', 'every'], ['#bxAmt', 'amt']].forEach(([sel, k]) => { if (document.activeElement !== $(sel)) { $(sel).value = b[k]; $(sel + 'V').textContent = b[k]; } });
     $('#bxFx').querySelectorAll('button').forEach((x) => x.classList.toggle('on', !!b.fx[x.dataset.v]));
     $('#bxTone').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === b.tone));

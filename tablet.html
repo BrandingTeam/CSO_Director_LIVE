@@ -2,123 +2,32 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BACKWALL — 태블릿 콘솔</title>
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#060708">
+<title>BACKWALL — 발표자 리모컨</title>
 <link rel="icon" href="assets/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-<script>var t=Date.now();document.write('<link rel="stylesheet" href="css/admin.css?t='+t+'"><link rel="stylesheet" href="css/tablet.css?t='+t+'">');</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<script>document.write('<link rel="stylesheet" href="css/tablet.css?t='+Date.now()+'">');</script>
 </head>
-<body class="tab">
-<div id="rotate"><b>가로로 돌려주세요</b><small>태블릿 콘솔은 가로 화면 전용이에요</small></div>
+<body>
+<div id="rotate"><b>가로로 돌려주세요</b><small>발표자 리모컨은 가로 화면 전용이에요</small></div>
 <div id="app">
   <header>
-    <div class="brand"><img src="assets/icon.png" alt=""><div><b>BACKWALL</b><span>태블릿 콘솔</span></div></div>
-    <div class="stats">
-      <div class="pill" id="pConn"><i></i><span>연결 중…</span></div>
-      <div class="pill" id="pLed"><i></i><span>LED 확인 중</span></div>
-      <div class="pill dim" id="pRoom"><span></span></div>
-      <div class="pill dim" id="pAt"><span>—</span></div>
-      <div class="pill" id="pWrite"><i></i><span>쓰기 확인 중</span></div>
-      <div class="pill dim" id="pVer"><span></span></div>
-    </div>
-    <div class="seg" id="modeSeg" role="group" aria-label="송출 방식">
-      <button data-m="instant" class="on">즉시 송출</button>
-      <button data-m="cue">큐 → 송출</button>
-    </div>
+    <div class="brand"><img src="assets/icon.png" alt=""><b>BACKWALL</b></div>
+    <div class="cur"><small>지금 LED</small><b id="curName">—</b><i id="curBlack" hidden>블랙아웃 중</i></div>
+    <div class="conn" id="conn"><i></i><span>연결 중…</span></div>
   </header>
-  <div id="banner" hidden></div>
-  <div class="tgrid">
-    <nav class="secs" id="secs" aria-label="섹션"></nav>
-    <div class="tcenter">
-      <section class="preview">
-    <div class="pv-wrap">
-      <iframe id="pv" title="LED 미리보기" tabindex="-1"></iframe>
-      <div class="pv-off" id="pvOff"></div>
-      <div class="pv-seam"></div>
-      <div class="pv-badge" id="pvBadge">ON AIR</div>
-    </div>
-    <div class="pv-meta"><span>◀ 좌면 6960</span><button id="pvToggle" class="pvt" type="button">미리보기 끄기</button><span>우면 6960 ▶</span></div>
-  </section>
-      <main id="main" class="steps-wrap">
-        <div class="now" id="now"></div>
-        <div class="steps" id="steps"></div>
-      </main>
-    </div>
-    <aside class="tright">
-      <div class="ttabs" id="ttabs" role="tablist">
-        <button data-tab="text" class="on">실시간 텍스트</button>
-        <button data-tab="bg">배경 효과</button>
-        <button data-tab="fx">방송 설정</button>
-      </div>
-      <section class="txp" id="txp">
-    <div class="txp-head"><b>실시간 텍스트</b><span id="txNow">화면에 표시 중인 텍스트 없음</span></div>
-    <div class="txp-edit" id="txEditing"></div>
-    <div class="txp-presets" id="txPresets"></div>
-    <div class="modal" id="saveModal" hidden><div class="mbox"><div class="mh"><b>어느 장면에 넣을까요?</b><button type="button" class="mx" id="saveClose">닫기</button></div><div class="mlist" id="saveList"></div></div></div>
-    <div class="txp-body">
-      <label class="txp-input"><span>문구 (Enter = 줄바꿈)</span><textarea id="txMsg" rows="2" placeholder="LED에 띄울 문구를 입력하세요"></textarea></label>
-      <div class="txp-opts">
-        <div class="opt"><span>모션</span><div class="chips" id="txStyle"></div></div>
-        <div class="opt"><span>위치</span><div class="chips" id="txPos"><button data-v="L">좌면</button><button data-v="C">중앙</button><button data-v="R">우면</button></div></div>
-        <div class="opt"><span>색</span><div class="chips" id="txColor"></div><label class="pick" title="원하는 색 직접 고르기"><input type="color" id="txColorPick" value="#ffffff"><span>직접 선택</span></label></div>
-        <div class="opt"><span>크기</span><input type="range" id="txFs" min="60" max="700" step="10"><output id="txFsV">200</output><small class="u">px</small></div>
-        <div class="opt"><span>자간</span><input type="range" id="txLs" min="-10" max="60" step="1"><output id="txLsV">2</output><small class="u">%</small></div>
-        <div class="opt"><span>투명</span><input type="range" id="txOp" min="10" max="100" step="5"><output id="txOpV">100</output><small class="u">%</small></div>
-        <div class="opt"><span>글로우</span><input type="range" id="txGk" min="0" max="250" step="10"><output id="txGkV">100</output><small class="u">%</small></div>
-        <div class="opt"><span>합성</span><div class="chips" id="txBlend"><button data-v="normal">기본</button><button data-v="overlay">오버레이</button><button data-v="screen">스크린</button><button data-v="multiply">멀티플라이</button></div></div>
-        <div class="opt"><span>테두리</span><input type="range" id="txSw" min="0" max="30" step="1"><output id="txSwV">0</output><small class="u">px</small></div>
-        <div class="opt"><span>선 색</span><div class="chips" id="txSc"></div><label class="pick" title="원하는 색 직접 고르기"><input type="color" id="txScPick" value="#000000"><span>직접 선택</span></label></div>
-        <div class="opt"><span>선 투명</span><input type="range" id="txSo" min="0" max="100" step="5"><output id="txSoV">100</output><small class="u">%</small></div>
-        <div class="opt"><span>유지</span><div class="chips" id="txHold"><button data-v="5">5초</button><button data-v="10">10초</button><button data-v="20">20초</button><button data-v="0">지울 때까지</button></div></div>
-      </div>
-    </div>
-    <div class="txp-actions">
-      <button class="fxb ed" id="txUpdate" type="button" disabled>✎ 수정 저장</button>
-      <button class="fxb" id="txRestore" type="button" hidden>기본값으로</button>
-      <button class="fxb" id="txSave" type="button">＋ 새 프리셋 저장 (장면 선택)</button>
-      <button class="fxb" id="txClear" type="button">텍스트 지우기</button>
-      <button class="txgo" id="txGo" type="button"><b>텍스트 송출</b><small>Ctrl + Enter</small></button>
-    </div>
-  </section>
-      <section class="fx" hidden>
-    <label class="fog">밝기 <input type="range" id="bright" min="0" max="100" step="5"><output id="brightv">100</output></label>
-    <div class="seg" id="qSeg" role="group" aria-label="성능 모드" title="LED 렉이 있으면 가볍게"><button data-q="high">고화질</button><button data-q="balanced" class="on">균형</button><button data-q="light">가볍게</button></div>
-    <div class="lbl">기본 전환 <small>장면별 전환은 장면 사이 점선 박스에서</small></div>
-    <div class="seg" id="transSeg" role="group" aria-label="전환 방식"></div>
-    <div class="lbl">텍스트 박스 관리</div>
-    <div class="fx-grp txm"><button class="fxb" id="bxHideAll" type="button">기본 문구 모두 삭제</button><button class="fxb" id="bxHidden" type="button" disabled>삭제한 기본 문구 되돌리기</button></div>
-    <div class="lbl">화면</div>
-    <div class="fx-grp">
-      <button class="fxb tog" id="bGuide">정렬 가이드</button>
-      <button class="fxb tog" id="bLock">🔒 잠금</button>
-      <button class="fxb" id="bReset">상태 초기화</button>
-    </div>
-  </section>
-      <section class="bgx" id="bgx" hidden>
-    <div class="bgx-h"><b>배경 효과</b><span>모든 장면에 바로 반영 · 꺼진 효과는 부하 없음</span><button class="fxb" id="bxReset" type="button">초기화</button></div>
-    <div class="opt"><span>연기 양</span><input type="range" id="bxSmoke" min="0" max="200" step="10"><output id="bxSmokeV">100</output><small class="u">%</small></div>
-    <div class="opt"><span>파티클</span><input type="range" id="bxPart" min="0" max="200" step="10"><output id="bxPartV">100</output><small class="u">% · 손을 떼면 반영</small></div>
-    <div class="opt"><span>추가 효과</span><div class="chips" id="bxFx"></div></div>
-    <div class="opt"><span>주기</span><input type="range" id="bxEvery" min="4" max="60" step="1"><output id="bxEveryV">14</output><small class="u">초 · 햇빛/번개/펄스</small></div>
-    <div class="opt"><span>강도</span><input type="range" id="bxAmt" min="10" max="100" step="5"><output id="bxAmtV">60</output><small class="u">%</small></div>
-    <div class="opt"><span>빛 색</span><div class="chips" id="bxTone"></div></div>
-  </section>
-    </aside>
-  </div>
-  <footer id="bar">
-    <button class="nav prev" id="bPrev"><small>이전</small><span id="lPrev">—</span></button>
-    <button class="fxb tog blk" id="bBlack"><b>블랙아웃</b><small>B</small></button>
-    <button class="live" id="bLive" hidden><b>LIVE</b><small>큐를 송출</small></button>
-    <button class="nav next" id="bNext"><small>다음</small><span id="lNext">—</span></button>
+  <main id="grid" aria-label="장면"></main>
+  <footer>
+    <button class="nav prev" id="bPrev"><small>◀ 이전</small><span id="lPrev">—</span></button>
+    <button class="nav next" id="bNext"><small>다음 ▶</small><span id="lNext">—</span></button>
   </footer>
+  <div id="msg" hidden></div>
 </div>
 <script>
-(function(){var t=Date.now();document.write('<script src="js/config.js?t='+t+'"><\/script>');document.write('<script src="js/content.js?t='+t+'"><\/script>');document.write('<script src="js/sync.js?t='+t+'"><\/script>');document.write('<script src="js/admin.js?t='+t+'"><\/script>');document.write('<script src="js/tablet.js?t='+t+'"><\/script>');})();
+(function(){var t=Date.now();['config','content','sync','tablet'].forEach(function(n){document.write('<script src="js/'+n+'.js?t='+t+'"><\/script>');});})();
 </script>
 </body>
 </html>

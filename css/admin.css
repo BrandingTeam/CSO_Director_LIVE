@@ -253,3 +253,13 @@ body.locked #qSeg { opacity: .4; pointer-events: none; }
 .bgx .opt > span { width: 64px; }
 body.locked .bgx { opacity: .4; pointer-events: none; }
 .tbox .del[data-hide], .pre .x[data-hide] { opacity: .7; }
+.tri-glow { background: radial-gradient(circle, #fff 10%, #ffd08a 35%, #555 70%); } .tri-siren { background: linear-gradient(90deg, #ff2a1a 0 30%, #555 30% 70%, #ff2a1a 70%); }
+.tri-smoke { background: radial-gradient(circle at 30% 50%, #bbb 0 25%, transparent 45%), radial-gradient(circle at 70% 40%, #999 0 25%, transparent 45%), #555; } .tri-quake { background: linear-gradient(90deg, #555 45%, var(--teal) 55%); transform: rotate(-6deg); }
+.tri-static { background: repeating-linear-gradient(0deg, #ddd 0 2px, #333 2px 4px); } .tri-burn { background: linear-gradient(0deg, #ff5a10, #ffb340 40%, #555 80%); }
+
+.bgx-h { flex-wrap: wrap; align-items: center; }
+.bgx-h .seg { padding: 3px; } .bgx-h .seg button { padding: 8px 14px; font-size: 13px; }
+.bgx-h .seg button:disabled { opacity: .35; }
+.bgx-h #bxCopyAll { margin-left: auto; }
+.bgx-who { font-size: 13px; color: var(--dim); padding: 8px 12px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--line); }
+.bgx-who b { color: var(--ink); margin-right: 8px; } .bgx-who em { font-style: normal; } .bgx-who em.own { color: var(--warn); font-weight: 700; }
