@@ -1,4 +1,4 @@
-edit<!doctype html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -95,11 +95,11 @@ edit<!doctype html>
   </section>
 
   <section class="lay" id="lay">
-    <div class="lay-h"><b>화면 배치</b><span>한 면만 쓰면 다른 면은 검게 비워요 · 사계절은 한 면 전용 이미지로 바뀜 · 바로 반영</span></div>
+    <div class="lay-h"><b>화면 배치</b><span>한 면은 여백 없이 잘린 7680×2160 화면으로 송출 · 사계절·에픽무기는 한 면 전용 배치 · 바로 반영</span></div>
     <div class="lay-body">
-      <div class="lymap" id="lyMap"><div class="fc l"><span>왼쪽 면</span></div><div class="fc r"><span>오른쪽 면</span></div><i class="obj" id="lyObj"></i><i class="person"></i></div>
+      <div class="lymap" id="lyMap"><div class="fc l"><span>왼쪽 면</span></div><div class="fc r"><span>오른쪽 면</span></div><div class="fc o"><span>한 면 7680×2160</span></div><i class="obj" id="lyObj"></i><i class="person"></i></div>
       <div class="lay-ctl">
-        <div class="opt"><span>사용 면</span><div class="seg" id="lyFace"><button data-f="both" type="button">양면 (ㄱ자 전체)</button><button data-f="L" type="button">왼쪽 면만</button><button data-f="R" type="button">오른쪽 면만</button></div></div>
+        <div class="opt"><span>사용 면</span><div class="seg" id="lyFace"><button data-f="both" type="button">양면 ㄱ자 (13920×2160)</button><button data-f="one" type="button">한 면 (7680×2160)</button></div></div>
         <div class="opt"><span>장면 이동</span><button class="fxb lyb" data-ly="-10" type="button">◀ 왼쪽</button><input type="range" id="lyPan" min="-100" max="100" step="1"><button class="fxb lyb" data-ly="10" type="button">오른쪽 ▶</button><output id="lyPanV">가운데</output><button class="fxb lyb" id="lyZero" type="button">가운데로</button></div>
         <div class="opt"><span>적용</span><div class="seg" id="lyScope"><button data-sc="scene" type="button">이 장면만</button><button data-sc="all" type="button">모든 장면 기본</button></div><small class="lywho" id="lyWho"></small></div>
       </div>

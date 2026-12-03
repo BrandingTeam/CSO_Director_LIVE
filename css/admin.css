@@ -332,3 +332,9 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 body.locked .lay { opacity: .4; pointer-events: none; }
 @media (max-width: 900px) { .lay-body { grid-template-columns: 1fr; } }
 .lymap .fc { align-items: flex-start; justify-content: flex-start; padding: 5px 8px; }
+
+.lymap .fc.o { display: none; grid-column: 1 / -1; }
+.lymap.one .fc.l, .lymap.one .fc.r { display: none; }
+.lymap.one .fc.o { display: flex; }
+.lymap.one { max-width: 240px; }
+.pv-wrap.one { aspect-ratio: 7680 / 2160; max-width: 56%; margin: 0 auto; }

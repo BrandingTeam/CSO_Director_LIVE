@@ -10,39 +10,34 @@
   document.body.classList.toggle('pv', PREVIEW);
 
   const stage = $('#stage'), scenesEl = $('#scenes');
-  /* ---------- 화면 배치: 사용 면(양면/왼쪽/오른쪽) · 장면 좌우 이동 ---------- */
+  /* ---------- 화면 배치: 양면(6960×1080 = 13920×2160) / 한 면(3840×1080 = 7680×2160) · 장면 좌우 이동 ---------- */
+  const ONE_W = 3840;                                   // 한 면 출력 폭 (실제 7680px)
   let LAY = { face: 'both', shift: 0 };
+  const stageW = () => (LAY.face === 'one' ? ONE_W : 6960);
   function fit() {
-    const W = innerWidth, H = innerHeight, f = LAY.face;
-    let k, x;
-    if (f !== 'both' && params.get('fit') === 'face') {
-      // led.html?fit=face 로 열면 쓰는 면만 창에 꽉 채움 (송출 출력을 한 면 크기로 바꾼 경우에만)
-      k = Math.min(W / 3480, H / 1080); x = (W - 3480 * k) / 2 - (f === 'R' ? 3480 * k : 0);
-    } else { k = Math.min(W / 6960, H / 1080); x = (W - 6960 * k) / 2; }
-    stage.style.transform = 'translate(' + x + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
-    // 안 쓰는 면은 검게
-    stage.style.clipPath = f === 'L' ? 'inset(0 3480px 0 0)' : f === 'R' ? 'inset(0 0 0 3480px)' : '';
+    const W = innerWidth, H = innerHeight, SW = stageW();
+    const k = Math.min(W / SW, H / 1080);
+    stage.style.transform = 'translate(' + ((W - SW * k) / 2) + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
   }
+  addEventListener('resize', fit); fit();
   function layoutOf(state) {
     const L = state.layout || {};
-    const face = L.face === 'L' || L.face === 'R' ? L.face : 'both';
+    const face = L.face && L.face !== 'both' ? 'one' : 'both';     // 예전 값(L/R)도 한 면으로
     const tk = (state.section | 0) + '-' + (state.step | 0);
     const pm = L.panMap || {};
     let p = pm[tk] != null ? +pm[tk] : (+L.pan || 0);
     p = Math.max(-100, Math.min(100, p || 0));
-    return { face, shift: p / 100 * (face === 'both' ? 1200 : 1740) };
+    return { face, shift: p / 100 * (face === 'both' ? 1200 : (6960 - ONE_W) / 2) };
   }
-  // 장면 레이어 위치: 한 면 모드는 장면 가운데를 그 면 가운데로 옮긴 뒤 좌우 이동, 양면 모드는 이동한 만큼 살짝 확대해서 빈 곳이 안 생기게
+  // 장면 레이어 위치: 한 면은 장면 가운데를 화면 가운데에 두고 좌우 이동(잘린 버전), 양면은 이동한 만큼 살짝 확대해 빈 곳 방지
   function posLayer(el, lay, instant) {
     if (!el) return;
-    const base = lay.face === 'L' ? -1740 : lay.face === 'R' ? 1740 : 0;
-    // 양면: 이동한 만큼 확대해 빈 곳 방지 · 한 면 전용 장면(사계절 한 면 이미지)도 그 면 폭만큼만 있어서 같은 방식
-    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : el._narrow ? 1 + Math.abs(lay.shift) / 1740 : 1;
+    const base = lay.face === 'one' ? (ONE_W - 6960) / 2 : 0;
+    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : el._narrow ? 1 + Math.abs(lay.shift) / (ONE_W / 2) : 1;
     const tf = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
     el._lay = lay.face + ':' + lay.shift;
     el.querySelectorAll(':scope > .host, :scope > .fxl').forEach((n) => { if (instant) n.style.transition = 'none'; n.style.transform = tf; if (instant) { void n.offsetWidth; n.style.transition = ''; } });
   }
-  addEventListener('resize', fit); fit();
 
   const DUR = { fade: 1400, black: 1800, cut: 0 };
   (S.transitions || []).forEach((t) => { DUR[t.id] = t.d; });
@@ -317,7 +312,7 @@
     }
     const faceChanged = lay.face !== LAY.face;
     LAY = lay;
-    document.body.classList.toggle('face-L', lay.face === 'L'); document.body.classList.toggle('face-R', lay.face === 'R');
+    document.body.classList.toggle('face1', lay.face === 'one');
     if (faceChanged) fit();
     const tk = (state.section | 0) + '-' + (state.step | 0);
     show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));

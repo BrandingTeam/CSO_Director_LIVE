@@ -512,7 +512,7 @@
 
   /* ---------- 화면 배치: 사용 면 · 장면 좌우 이동 ---------- */
   let lyScope = localStorage.getItem('backwall:lyScope') || 'scene';
-  const layO = () => { const L = state.layout || {}; return { face: L.face === 'L' || L.face === 'R' ? L.face : 'both', pan: +L.pan || 0, panMap: Object.assign({}, L.panMap || {}) }; };
+  const layO = () => { const L = state.layout || {}; return { face: L.face && L.face !== 'both' ? 'one' : 'both', pan: +L.pan || 0, panMap: Object.assign({}, L.panMap || {}) }; };
   const lyKey = () => offKey(target());
   const lySc = () => (lyScope === 'scene' && stepOf(target()).scene ? 'scene' : 'all');
   const panNow = () => { const L = layO(); return lySc() === 'scene' && L.panMap[lyKey()] != null ? +L.panMap[lyKey()] : L.pan; };
@@ -540,10 +540,9 @@
     const sc = e.target.closest('[data-sc]'); if (sc && sc.closest('#lyScope')) { lyScope = sc.dataset.sc; localStorage.setItem('backwall:lyScope', lyScope); render(); }
   });
   function renderLayMap(v) {
-    const L = layO(); const shift = v / 100 * (L.face === 'both' ? 1200 : 1740);
-    const cx = L.face === 'L' ? 1740 + shift : L.face === 'R' ? 5220 + shift : 3480 + shift;   // 메인 오브젝트(장면 가운데)가 보이는 위치
-    $('#lyObj').style.left = (cx / 6960 * 100).toFixed(2) + '%';
-    document.querySelector('#lyMap .person').style.left = (L.face === 'L' ? 25 : L.face === 'R' ? 75 : 50) + '%';
+    const L = layO();
+    const pct = L.face === 'one' ? 50 + (v / 100 * 1560) / 3840 * 100 : 50 + (v / 100 * 1200) / 6960 * 100;   // 메인 오브젝트(장면 가운데)가 보이는 위치
+    $('#lyObj').style.left = pct.toFixed(2) + '%';
   }
   function renderLay() {
     if (!$('#lay')) return;
@@ -553,7 +552,8 @@
     if (document.activeElement !== $('#lyPan')) { $('#lyPan').value = v; $('#lyPanV').textContent = panLabel(v); }
     const own = L.panMap[lyKey()] != null;
     $('#lyWho').innerHTML = sc === 'scene' ? '<b>' + esc(stepOf(target()).label) + '</b> ' + (own ? '이 장면 전용 위치 <button type="button" class="lnk" id="lyUseAll">기본 위치 따르기</button>' : '기본 위치 사용 중 — 움직이면 이 장면 전용이 돼요') : '전용 위치가 없는 모든 장면에 적용';
-    $('#lyMap').classList.toggle('fL', L.face === 'L'); $('#lyMap').classList.toggle('fR', L.face === 'R');
+    $('#lyMap').classList.toggle('one', L.face === 'one');
+    document.querySelector('.pv-wrap').classList.toggle('one', L.face === 'one');
     renderLayMap(+$('#lyPan').value);
   }
 

@@ -1,5 +1,5 @@
 /* 한 면 전용 에픽무기 장면 — 원래 Zodiac 장면에서 배경은 그대로(잘려도 OK) 두고,
-   왼쪽(파랑) 활+캐릭터, 오른쪽(빨강) 활+캐릭터 묶음을 0.8배로 줄여 가운데로 모은다. 화살도 두 캐릭터 사이에 맞춤. */
+   왼쪽(파랑) 활+캐릭터, 오른쪽(빨강) 활+캐릭터 묶음을 0.85배로 줄여 가운데로 모은다. 화살도 두 캐릭터 사이에 맞춤. */
 (function () {
   const S = window.BW_SCENES || {}; const src = S.Zodiac; if (!src) return;
   const lines = src.split('\n');
@@ -11,9 +11,9 @@
   const ringL = lines[iRingL], ringR = lines[iRingR];
   const head = lines.slice(0, iBlue).filter((_, i) => i !== iRingL && i !== iRingR);
   const out = head
-    .concat(wrap('translateX(470px) scale(.8)', '2219px 1080px', [ringL].concat(lines.slice(iBlue, iRed))))
-    .concat(wrap('translateX(-490px) scale(.8)', '4881px 1080px', [ringR].concat(lines.slice(iRed, iArrow))))
-    .concat(wrap('translateX(1632px) scale(.528, .8)', '0px 1080px', lines.slice(iArrow, iParts)))
+    .concat(wrap('translateX(420px) scale(.85)', '2219px 1080px', [ringL].concat(lines.slice(iBlue, iRed))))
+    .concat(wrap('translateX(-433px) scale(.85)', '4881px 1080px', [ringR].concat(lines.slice(iRed, iArrow))))
+    .concat(wrap('translateX(1516px) scale(.561, .85)', '0px 1080px', lines.slice(iArrow, iParts)))
     .concat(lines.slice(iParts));
   S.ZodiacOne = out.join('\n');
 })();
