@@ -15,8 +15,8 @@
   function fit() {
     const W = innerWidth, H = innerHeight, f = LAY.face;
     let k, x;
-    if (f !== 'both' && W / H < 4.8) {
-      // 창이 한 면 비율(3480:1080 ≈ 3.2:1)이면 그 면만 창에 꽉 채움
+    if (f !== 'both' && params.get('fit') === 'face') {
+      // led.html?fit=face 로 열면 쓰는 면만 창에 꽉 채움 (송출 출력을 한 면 크기로 바꾼 경우에만)
       k = Math.min(W / 3480, H / 1080); x = (W - 3480 * k) / 2 - (f === 'R' ? 3480 * k : 0);
     } else { k = Math.min(W / 6960, H / 1080); x = (W - 6960 * k) / 2; }
     stage.style.transform = 'translate(' + x + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
@@ -36,7 +36,8 @@
   function posLayer(el, lay, instant) {
     if (!el) return;
     const base = lay.face === 'L' ? -1740 : lay.face === 'R' ? 1740 : 0;
-    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : 1;
+    // 양면: 이동한 만큼 확대해 빈 곳 방지 · 한 면 전용 장면(사계절 한 면 이미지)도 그 면 폭만큼만 있어서 같은 방식
+    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : el._narrow ? 1 + Math.abs(lay.shift) / 1740 : 1;
     const tf = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
     el._lay = lay.face + ':' + lay.shift;
     el.querySelectorAll(':scope > .host, :scope > .fxl').forEach((n) => { if (instant) n.style.transition = 'none'; n.style.transform = tf; if (instant) { void n.offsetWidth; n.style.transition = ''; } });
@@ -85,6 +86,7 @@
     if (key) { try { const r = BWPlayer.mount(key, host, props); r.querySelectorAll('[style*="--dens"]').forEach((n) => n.style.setProperty('--dens', String(base.density))); } catch (e) { console.error(e); } }
     // 배경 덧씌움 효과는 장면 레이어 안에 → 전환할 때 장면과 함께 가려지고 함께 나타남
     const fxl = document.createElement('div'); fxl.className = 'fxl'; el.appendChild(fxl);
+    el._narrow = key === 'SeasonsOne';
     posLayer(el, LAY, true);
     if (key) layerBg(el, bg, true);
     return el;
@@ -306,13 +308,13 @@
     $('#blackout').classList.toggle('on', !!state.blackout);
     const b = state.bright == null ? 100 : state.bright;
     $('#dim').style.opacity = String(Math.max(0, Math.min(1, 1 - b / 100)));
-    wantKey = st.scene || null;
+    const lay = layoutOf(state);
+    wantKey = (lay.face !== 'both' && st.oneFace) ? st.oneFace : (st.scene || null);   // 한 면만 쓸 때 전용 장면이 있으면 그걸로
     const qv = QUALITY[state.quality] ? state.quality : quality;
     if (qv !== quality) {                        // 성능 모드가 바뀌면 지금 장면을 새 설정으로 다시 그림
       quality = qv;
       if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); }
     }
-    const lay = layoutOf(state);
     const faceChanged = lay.face !== LAY.face;
     LAY = lay;
     document.body.classList.toggle('face-L', lay.face === 'L'); document.body.classList.toggle('face-R', lay.face === 'R');

@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-23',
+  build: 'bw-24',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -101,8 +101,8 @@ window.SHOWCASE = {
       { label: '01 인트로', scene: 'Main', texts: [{ t: 'THE NIGHT BEGINS', style: 'cinematic', pos: 'L', color: 'mint', size: 'L' }, { t: '깨어난 거인', style: 'impact', pos: 'L', color: 'white', size: 'L' }], note: '달빛 아래 거대 좀비 · 연기 · 번개' }
     ]},
     { label: '2026-2027', steps: [
-      { label: '02 2026 사계절', scene: 'Seasons', texts: [{ t: '2026', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'ONE YEAR JOURNEY', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '봄 → 여름 → 가을 → 겨울 · 꽃잎/햇살/낙엽/눈' },
-      { label: '02 2027 사계절 (쨍한 버전)', scene: 'Seasons-74fm', texts: [{ t: '2027', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'NEW SEASON', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '채도를 올린 버전' }
+      { label: '02 2026 사계절', scene: 'Seasons', oneFace: 'SeasonsOne', texts: [{ t: '2026', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'ONE YEAR JOURNEY', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '봄 → 여름 → 가을 → 겨울 · 꽃잎/햇살/낙엽/눈' },
+      { label: '02 2027 사계절 (쨍한 버전)', scene: 'Seasons-74fm', oneFace: 'SeasonsOne', texts: [{ t: '2027', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'NEW SEASON', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '채도를 올린 버전' }
     ]},
     { label: '시즌별 방향성', steps: [
       { label: '03 바이오 랩', scene: 'Lab', texts: [{ t: '시즌별 방향성', style: 'type', pos: 'L', color: 'mint', size: 'M' }, { t: 'PROJECT EVOLVE', style: 'neon', pos: 'L', color: 'mint', size: 'L' }], note: '수조 기포 · 불꽃 · 천장 물방울' }
