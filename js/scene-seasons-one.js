@@ -16,8 +16,8 @@
 @keyframes ray{0%{opacity:.25;transform:rotate(var(--r)) scaleX(.8)}100%{opacity:.85;transform:rotate(calc(var(--r) + 6deg)) scaleX(1.15)}}
 .sun{left:3060px;top:-40px;width:520px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,210,.55),rgba(255,230,160,.15) 60%,transparent);mix-blend-mode:screen;animation:pulse calc(7s / var(--spd)) ease-in-out infinite alternate}
 /* 물결 반짝임 */
-.water{left:2000px;top:680px;width:2900px;height:340px;background:repeating-linear-gradient(0deg,rgba(255,240,210,0) 0 9px,rgba(255,236,200,.10) 9px 11px,rgba(255,240,210,0) 11px 22px);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);animation:wv calc(6s / var(--spd)) linear infinite}
-@keyframes wv{to{background-position:0 44px}}
+.water{left:2000px;top:680px;width:2900px;height:340px;background:url(assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0/1400px 100% repeat-x;opacity:.22;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);animation:wv calc(40s / var(--spd)) linear infinite}
+@keyframes wv{to{background-position:1400px 0}}
 .fog{left:1800px;top:540px;width:3360px;height:420px;background:url(assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0/1800px 100% repeat-x;opacity:.22;mix-blend-mode:screen;animation:fg calc(80s / var(--spd)) linear infinite}
 @keyframes fg{to{background-position:-1800px 0}}
 /* 등불 */
