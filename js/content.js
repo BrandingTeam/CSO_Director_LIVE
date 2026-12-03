@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-24',
+  build: 'bw-25',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -111,7 +111,7 @@ window.SHOWCASE = {
       { label: '04 봉쇄구역', scene: 'Quarantine', texts: [{ t: 'QUARANTINE ZONE', style: 'glitch', pos: 'C', color: 'mint', size: 'L' }, { t: '접근 금지', style: 'impact', pos: 'L', color: 'red', size: 'L' }], note: '10초마다 문 이음매 방전 · 연기' }
     ]},
     { label: '에픽무기', steps: [
-      { label: '05 조디악 / 조디아클', scene: 'Zodiac', texts: [{ t: 'ZODIAC', style: 'wipe', pos: 'L', color: 'blue', size: 'L' }, { t: 'ZODIACLE', style: 'wipe', pos: 'R', color: 'red', size: 'L' }, { t: '에픽 무기 공개', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '활 회전 · 캐릭터 포즈 전환 · 빛 화살' }
+      { label: '05 조디악 / 조디아클', scene: 'Zodiac', oneFace: 'ZodiacOne', texts: [{ t: 'ZODIAC', style: 'wipe', pos: 'L', color: 'blue', size: 'L' }, { t: 'ZODIACLE', style: 'wipe', pos: 'R', color: 'red', size: 'L' }, { t: '에픽 무기 공개', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '활 회전 · 캐릭터 포즈 전환 · 빛 화살' }
     ]},
     { label: '붉은 양의 해', steps: [
       { label: '06 블러드문', scene: 'BloodMoon', texts: [{ t: '붉은 양의 해', style: 'cinematic', pos: 'L', color: 'red', size: 'L' }, { t: 'BLOOD MOON', style: 'impact', pos: 'R', color: 'red', size: 'L' }], note: '붉은 달 · 검은 연기 · 타는 잿더미' }
