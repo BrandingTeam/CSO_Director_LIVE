@@ -500,10 +500,12 @@
       TRS.map((t) => '<button data-trv="' + t.id + '" class="' + (own === t.id ? 'on' : '') + '"><i class="tri tri-' + t.id + '"></i><b>' + esc(t.name) + '</b><small>' + esc(t.desc || '') + (t.d ? ' · ' + (t.d / 1000) + '초' : '') + '</small></button>').join('');
     trModal.hidden = false;
   }
+  trModal.querySelector('.mh').insertAdjacentHTML('afterend', '<div class="trall"><label><input type="checkbox" id="trAll"> 고른 전환을 <b>모든 구간</b>에 적용 (따로 정한 구간 초기화)</label></div>');
   trModal.addEventListener('click', (e) => {
     if (e.target === trModal || e.target.closest('[data-trx]')) { trModal.hidden = true; return; }
     const b = e.target.closest('[data-trv]'); if (!b || !trTarget) return;
     const m = Object.assign({}, state.transMap || {}); const k = offKey(trTarget);
+    if ($('#trAll').checked) { $('#trAll').checked = false; trModal.hidden = true; if (b.dataset.trv) send({ trans: b.dataset.trv, transMap: {} }, '모든 구간 전환 ▶ ' + trName(b.dataset.trv)); else send({ transMap: {} }, '모든 구간 → 기본 전환'); return; }
     if (b.dataset.trv) m[k] = b.dataset.trv; else delete m[k];
     send({ transMap: m }, '전환 ▶ ' + stepOf(trTarget).label + ' : ' + (b.dataset.trv ? trName(b.dataset.trv) : '기본'));
     trModal.hidden = true;
@@ -541,7 +543,7 @@
   });
   function renderLayMap(v) {
     const L = layO();
-    const pct = L.face === 'one' ? 50 + (v / 100 * 1560) / 3840 * 100 : 50 + (v / 100 * 1200) / 6960 * 100;   // 메인 오브젝트(장면 가운데)가 보이는 위치
+    const pct = L.face === 'one' ? 50 + (v / 100 * 1800) / 3360 * 100 : 50 + (v / 100 * 1200) / 6960 * 100;   // 메인 오브젝트(장면 가운데)가 보이는 위치
     $('#lyObj').style.left = pct.toFixed(2) + '%';
   }
   function renderLay() {
@@ -702,7 +704,13 @@
   });
   $('#bright').addEventListener('change', (e) => sync.update({ bright: +e.target.value }));
   $('#qSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b || locked) return; send({ quality: b.dataset.q }, '성능: ' + b.textContent); });
-  $('#transSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-tr]'); if (!b || locked) return; send({ trans: b.dataset.tr }, '전환: ' + b.textContent); });
+  $('#transSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tr]'); if (!b || locked) return;
+    const n = Object.keys(state.transMap || {}).length;
+    // 장면 사이 점선 박스에서 따로 정한 전환이 남아 있으면, 기본 전환을 바꿔도 그 구간은 예전 전환(예: 줌 인)으로 나가므로 같이 바꿀지 물어봄
+    if (n && confirm('장면 사이 점선 박스에서 따로 정한 전환이 ' + n + '개 있어요.\n그 구간들도 모두 "' + b.textContent + '"(으)로 바꿀까요?\n\n[취소] = 따로 정한 구간은 그대로 두고 기본 전환만 변경')) { send({ trans: b.dataset.tr, transMap: {} }, '전환: ' + b.textContent + ' (모든 구간)'); return; }
+    send({ trans: b.dataset.tr }, '전환: ' + b.textContent);
+  });
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'TEXTAREA' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); txSend(); return; }
     if (locked || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;

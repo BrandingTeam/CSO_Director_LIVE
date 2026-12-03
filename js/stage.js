@@ -10,8 +10,8 @@
   document.body.classList.toggle('pv', PREVIEW);
 
   const stage = $('#stage'), scenesEl = $('#scenes');
-  /* ---------- 화면 배치: 양면(6960×1080 = 13920×2160) / 한 면(3840×1080 = 7680×2160) · 장면 좌우 이동 ---------- */
-  const ONE_W = 3840;                                   // 한 면 출력 폭 (실제 7680px)
+  /* ---------- 화면 배치: 양면(6960×1080 = 13920×2160) / 한 면(3360×1080 = 6720×2160) · 장면 좌우 이동 ---------- */
+  const ONE_W = 3360;                                   // 한 면 출력 폭 (실제 6720px)
   let LAY = { face: 'both', shift: 0 };
   const stageW = () => (LAY.face === 'one' ? ONE_W : 6960);
   function fit() {

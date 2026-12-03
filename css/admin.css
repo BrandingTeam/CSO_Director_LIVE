@@ -337,4 +337,6 @@ body.locked .lay { opacity: .4; pointer-events: none; }
 .lymap.one .fc.l, .lymap.one .fc.r { display: none; }
 .lymap.one .fc.o { display: flex; }
 .lymap.one { max-width: 240px; }
-.pv-wrap.one { aspect-ratio: 7680 / 2160; max-width: 56%; margin: 0 auto; }
+.pv-wrap.one { aspect-ratio: 6720 / 2160; max-width: 50%; margin: 0 auto; }
+
+.trall { margin: -4px 0 12px; font-size: 13px; color: var(--dim); } .trall label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .trall input { width: 18px; height: 18px; accent-color: var(--teal); } .trall b { color: var(--ink); }

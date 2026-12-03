@@ -1,5 +1,5 @@
 /* 한 면 전용 사계절 장면 (왼쪽/오른쪽 면만 쓸 때 02 사계절 대신 재생)
-   이미지 한 장(assets/seasons_one.webp)을 한 면(3840×1080 = 실제 7680×2160)에 꽉 채우고
+   이미지 한 장(assets/seasons_one.webp)을 한 면(3360×1080 = 실제 6720×2160)에 꽉 채우고
    벚꽃잎 · 햇살 · 단풍잎 · 눈 · 물결 · 등불 효과를 얹는다. */
 (window.BW_SCENES = window.BW_SCENES || {}).SeasonsOne = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>Seasons One Face</title></head>
@@ -9,16 +9,16 @@
 <style>
 .L{position:absolute;pointer-events:none}
 .wrap{position:absolute;left:0;top:0;width:6960px;height:1080px;overflow:hidden;background:#000}
-.img{left:1560px;top:-100px;width:3840px;height:1280px;background:url(assets/seasons_one.webp) 50% 50%/cover no-repeat;transform-origin:44% 40%;animation:kb calc(46s / var(--spd)) ease-in-out infinite alternate}
+.img{left:1800px;top:-20px;width:3360px;height:1120px;background:url(assets/seasons_one.webp) 50% 50%/cover no-repeat;transform-origin:44% 40%;animation:kb calc(46s / var(--spd)) ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.045)}}
 /* 햇살 */
-.ray{left:3240px;top:-80px;width:260px;height:900px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,236,180,.18) 55%,transparent);mix-blend-mode:screen;filter:blur(18px);animation:ray calc(9s / var(--spd)) ease-in-out infinite alternate}
+.ray{left:3270px;top:-50px;width:260px;height:900px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,236,180,.18) 55%,transparent);mix-blend-mode:screen;filter:blur(18px);animation:ray calc(9s / var(--spd)) ease-in-out infinite alternate}
 @keyframes ray{0%{opacity:.25;transform:rotate(var(--r)) scaleX(.8)}100%{opacity:.85;transform:rotate(calc(var(--r) + 6deg)) scaleX(1.15)}}
-.sun{left:3030px;top:-90px;width:520px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,210,.55),rgba(255,230,160,.15) 60%,transparent);mix-blend-mode:screen;animation:pulse calc(7s / var(--spd)) ease-in-out infinite alternate}
+.sun{left:3060px;top:-40px;width:520px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,210,.55),rgba(255,230,160,.15) 60%,transparent);mix-blend-mode:screen;animation:pulse calc(7s / var(--spd)) ease-in-out infinite alternate}
 /* 물결 반짝임 */
-.water{left:1790px;top:700px;width:3300px;height:370px;background:repeating-linear-gradient(0deg,rgba(255,240,210,0) 0 9px,rgba(255,236,200,.10) 9px 11px,rgba(255,240,210,0) 11px 22px);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);animation:wv calc(6s / var(--spd)) linear infinite}
+.water{left:2000px;top:680px;width:2900px;height:340px;background:repeating-linear-gradient(0deg,rgba(255,240,210,0) 0 9px,rgba(255,236,200,.10) 9px 11px,rgba(255,240,210,0) 11px 22px);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);mask-image:radial-gradient(60% 70% at 45% 40%,#000,transparent 80%);animation:wv calc(6s / var(--spd)) linear infinite}
 @keyframes wv{to{background-position:0 44px}}
-.fog{left:1560px;top:560px;width:3840px;height:440px;background:url(assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0/1800px 100% repeat-x;opacity:.22;mix-blend-mode:screen;animation:fg calc(80s / var(--spd)) linear infinite}
+.fog{left:1800px;top:540px;width:3360px;height:420px;background:url(assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0/1800px 100% repeat-x;opacity:.22;mix-blend-mode:screen;animation:fg calc(80s / var(--spd)) linear infinite}
 @keyframes fg{to{background-position:-1800px 0}}
 /* 등불 */
 .lamp{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,110,.75),rgba(255,160,60,.22) 50%,transparent);mix-blend-mode:screen;animation:pulse calc(3.2s / var(--spd)) ease-in-out infinite alternate}
@@ -30,15 +30,15 @@
 .mt{border-radius:50%;background:#fff3c8;box-shadow:0 0 12px #ffd27a;mix-blend-mode:screen;animation:float ease-in-out infinite}
 @keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 @keyframes float{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(var(--dx),-60px);opacity:1}}
-.vig{left:1560px;top:0;width:3840px;height:1080px;background:radial-gradient(130% 140% at 50% 45%,transparent 55%,rgba(0,0,0,.45))}
+.vig{left:1800px;top:0;width:3360px;height:1080px;background:radial-gradient(130% 140% at 50% 45%,transparent 55%,rgba(0,0,0,.45))}
 </style>
 </helmet>
 <div class="wrap" style="--spd: {{speed}}">
   <div class="L img"></div>
   <div class="L sun"></div>
-  <div class="L ray" style="--r:-18deg;left:3200px"></div>
-  <div class="L ray" style="--r:-30deg;left:3290px;width:180px;animation-delay:-3s"></div>
-  <div class="L ray" style="--r:-8deg;left:3350px;width:140px;animation-delay:-6s"></div>
+  <div class="L ray" style="--r:-18deg;left:3230px"></div>
+  <div class="L ray" style="--r:-30deg;left:3310px;width:180px;animation-delay:-3s"></div>
+  <div class="L ray" style="--r:-8deg;left:3370px;width:140px;animation-delay:-6s"></div>
   <div class="L fog"></div>
   <div class="L water"></div>
   <sc-for list="{{lamps}}" as="p"><div class="L lamp" style="{{p}}"></div></sc-for>
@@ -54,7 +54,7 @@ class Component extends DCLogic {
   build(d) {
     let seed = 20261;
     const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const X = (u) => Math.round(1560 + u * 3840), Y = (v) => Math.round(-100 + v * 1280);
+    const X = (u) => Math.round(1800 + u * 3360), Y = (v) => Math.round(-20 + v * 1120);
     const mk = (n, f) => { const a = []; for (let i = 0; i < Math.max(1, Math.round(n * d)); i++) a.push(f()); return a; };
     const fall = (u0, u1, v0, v1, s0, s1, dx0, dx1, dy0, dy1, t0, t1, hw) => {
       const t = t0 + r() * (t1 - t0), s = s0 + r() * (s1 - s0);
