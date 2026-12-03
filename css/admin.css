@@ -309,3 +309,26 @@ body.locked .bgx { opacity: .4; pointer-events: none; }
 .nmsec:first-child .mv [data-mv="-1"], .nmsec:last-child .mv [data-mv="1"] { opacity: .25; pointer-events: none; }
 .nmsec.moved { animation: nmMoved .6s ease; }
 @keyframes nmMoved { from { border-color: var(--teal); background: rgba(76,194,202,.15); } }
+
+/* 화면 배치 */
+.lay { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.lay-h { display: flex; align-items: baseline; gap: 12px; } .lay-h b { font-size: 18px; } .lay-h span { font-size: 12px; color: var(--dim); }
+.lay-body { display: grid; grid-template-columns: minmax(260px, 420px) 1fr; gap: 18px; align-items: center; }
+.lay-ctl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lay .opt > span { width: 64px; }
+.lay .seg button { padding: 10px 14px; font-size: 14px; }
+.lay .lyb { min-height: 42px; padding: 6px 12px; font-size: 13px; }
+.lay #lyPan { flex: 1; max-width: none; accent-color: var(--warn); height: 36px; }
+.lay #lyPanV { width: 84px; text-align: center; color: var(--warn); font-weight: 700; }
+.lywho { font-size: 12px; color: var(--dim); } .lywho b { color: var(--ink); margin-right: 6px; }
+.lnk { margin-left: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; color: var(--teal-hi); }
+.lymap { position: relative; height: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 8px; overflow: hidden; background: #000; outline: 1px solid var(--line); }
+.lymap .fc { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 11px; color: #9fd9dc; background: linear-gradient(180deg, rgba(76,194,202,.25), rgba(76,194,202,.08)); transition: background .3s, color .3s; }
+.lymap .fc.l { border-right: 1px dashed rgba(255, 230, 0, .6); }
+.lymap.fL .fc.r, .lymap.fR .fc.l { background: repeating-linear-gradient(135deg, #0a0a0a 0 6px, #141414 6px 12px); color: #444; }
+.lymap .obj { position: absolute; top: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 14px var(--warn); transition: left .5s cubic-bezier(.3, 0, .2, 1); }
+.lymap .obj::after { content: '메인'; position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--warn); white-space: nowrap; }
+.lymap .person { position: absolute; left: 50%; bottom: 0; width: 10px; height: 26px; margin-left: -5px; border-radius: 5px 5px 0 0; background: #fff; opacity: .55; }
+body.locked .lay { opacity: .4; pointer-events: none; }
+@media (max-width: 900px) { .lay-body { grid-template-columns: 1fr; } }
+.lymap .fc { align-items: flex-start; justify-content: flex-start; padding: 5px 8px; }

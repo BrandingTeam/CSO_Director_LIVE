@@ -191,7 +191,7 @@
     document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
     $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
     renderStats();
-    renderPresets(); renderTextNow(); renderEditing(); renderBgx();
+    renderPresets(); renderTextNow(); renderEditing(); renderBgx(); renderLay();
   }
 
   function renderStats() {
@@ -509,6 +509,53 @@
     trModal.hidden = true;
   });
   $('#transSeg').innerHTML = TRS.map((t) => '<button data-tr="' + t.id + '">' + esc(t.name) + '</button>').join('');
+
+  /* ---------- 화면 배치: 사용 면 · 장면 좌우 이동 ---------- */
+  let lyScope = localStorage.getItem('backwall:lyScope') || 'scene';
+  const layO = () => { const L = state.layout || {}; return { face: L.face === 'L' || L.face === 'R' ? L.face : 'both', pan: +L.pan || 0, panMap: Object.assign({}, L.panMap || {}) }; };
+  const lyKey = () => offKey(target());
+  const lySc = () => (lyScope === 'scene' && stepOf(target()).scene ? 'scene' : 'all');
+  const panNow = () => { const L = layO(); return lySc() === 'scene' && L.panMap[lyKey()] != null ? +L.panMap[lyKey()] : L.pan; };
+  function setPan(v, quiet) {
+    if (locked || !state) return;
+    v = Math.max(-100, Math.min(100, Math.round(v)));
+    const L = layO();
+    if (lySc() === 'scene') L.panMap[lyKey()] = v; else L.pan = v;
+    const patch = { build: S.build, layout: L };
+    if (quiet) sync.update(patch); else send({ layout: L }, '장면 이동 ▶ ' + panLabel(v));
+  }
+  const panLabel = (v) => (v === 0 ? '가운데' : (v < 0 ? '왼쪽 ' : '오른쪽 ') + Math.abs(v) + '%');
+  let lyT = 0, lyLast = 0;
+  $('#lyPan').addEventListener('input', (e) => {
+    $('#lyPanV').textContent = panLabel(+e.target.value); renderLayMap(+e.target.value);
+    clearTimeout(lyT); const run = () => { lyLast = Date.now(); setPan(+e.target.value, true); };
+    if (Date.now() - lyLast > 120) run(); else lyT = setTimeout(run, 120);
+  });
+  $('#lay').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-f]');
+    if (f) { if (locked) return; const L = layO(); L.face = f.dataset.f; send({ layout: L }, '사용 면 ▶ ' + f.textContent); return; }
+    const b = e.target.closest('[data-ly]'); if (b) { setPan(panNow() + +b.dataset.ly); return; }
+    if (e.target.closest('#lyZero')) { setPan(0); return; }
+    if (e.target.closest('#lyUseAll')) { const L = layO(); delete L.panMap[lyKey()]; send({ layout: L }, '이 장면 → 기본 위치'); return; }
+    const sc = e.target.closest('[data-sc]'); if (sc && sc.closest('#lyScope')) { lyScope = sc.dataset.sc; localStorage.setItem('backwall:lyScope', lyScope); render(); }
+  });
+  function renderLayMap(v) {
+    const L = layO(); const shift = v / 100 * (L.face === 'both' ? 1200 : 1740);
+    const cx = L.face === 'L' ? 1740 + shift : L.face === 'R' ? 5220 + shift : 3480 + shift;   // 메인 오브젝트(장면 가운데)가 보이는 위치
+    $('#lyObj').style.left = (cx / 6960 * 100).toFixed(2) + '%';
+    document.querySelector('#lyMap .person').style.left = (L.face === 'L' ? 25 : L.face === 'R' ? 75 : 50) + '%';
+  }
+  function renderLay() {
+    if (!$('#lay')) return;
+    const L = layO(), sc = lySc(), v = panNow();
+    $('#lyFace').querySelectorAll('[data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === L.face));
+    $('#lyScope').querySelectorAll('[data-sc]').forEach((b) => b.classList.toggle('on', b.dataset.sc === sc));
+    if (document.activeElement !== $('#lyPan')) { $('#lyPan').value = v; $('#lyPanV').textContent = panLabel(v); }
+    const own = L.panMap[lyKey()] != null;
+    $('#lyWho').innerHTML = sc === 'scene' ? '<b>' + esc(stepOf(target()).label) + '</b> ' + (own ? '이 장면 전용 위치 <button type="button" class="lnk" id="lyUseAll">기본 위치 따르기</button>' : '기본 위치 사용 중 — 움직이면 이 장면 전용이 돼요') : '전용 위치가 없는 모든 장면에 적용';
+    $('#lyMap').classList.toggle('fL', L.face === 'L'); $('#lyMap').classList.toggle('fR', L.face === 'R');
+    renderLayMap(+$('#lyPan').value);
+  }
 
   /* ---------- 배경 효과 ---------- */
   const BGD = { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' };

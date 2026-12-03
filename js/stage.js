@@ -10,9 +10,36 @@
   document.body.classList.toggle('pv', PREVIEW);
 
   const stage = $('#stage'), scenesEl = $('#scenes');
+  /* ---------- 화면 배치: 사용 면(양면/왼쪽/오른쪽) · 장면 좌우 이동 ---------- */
+  let LAY = { face: 'both', shift: 0 };
   function fit() {
-    const k = Math.min(innerWidth / 6960, innerHeight / 1080);
-    stage.style.transform = 'translate(' + ((innerWidth - 6960 * k) / 2) + 'px,' + ((innerHeight - 1080 * k) / 2) + 'px) scale(' + k + ')';
+    const W = innerWidth, H = innerHeight, f = LAY.face;
+    let k, x;
+    if (f !== 'both' && W / H < 4.8) {
+      // 창이 한 면 비율(3480:1080 ≈ 3.2:1)이면 그 면만 창에 꽉 채움
+      k = Math.min(W / 3480, H / 1080); x = (W - 3480 * k) / 2 - (f === 'R' ? 3480 * k : 0);
+    } else { k = Math.min(W / 6960, H / 1080); x = (W - 6960 * k) / 2; }
+    stage.style.transform = 'translate(' + x + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
+    // 안 쓰는 면은 검게
+    stage.style.clipPath = f === 'L' ? 'inset(0 3480px 0 0)' : f === 'R' ? 'inset(0 0 0 3480px)' : '';
+  }
+  function layoutOf(state) {
+    const L = state.layout || {};
+    const face = L.face === 'L' || L.face === 'R' ? L.face : 'both';
+    const tk = (state.section | 0) + '-' + (state.step | 0);
+    const pm = L.panMap || {};
+    let p = pm[tk] != null ? +pm[tk] : (+L.pan || 0);
+    p = Math.max(-100, Math.min(100, p || 0));
+    return { face, shift: p / 100 * (face === 'both' ? 1200 : 1740) };
+  }
+  // 장면 레이어 위치: 한 면 모드는 장면 가운데를 그 면 가운데로 옮긴 뒤 좌우 이동, 양면 모드는 이동한 만큼 살짝 확대해서 빈 곳이 안 생기게
+  function posLayer(el, lay, instant) {
+    if (!el) return;
+    const base = lay.face === 'L' ? -1740 : lay.face === 'R' ? 1740 : 0;
+    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : 1;
+    const tf = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+    el._lay = lay.face + ':' + lay.shift;
+    el.querySelectorAll(':scope > .host, :scope > .fxl').forEach((n) => { if (instant) n.style.transition = 'none'; n.style.transform = tf; if (instant) { void n.offsetWidth; n.style.transition = ''; } });
   }
   addEventListener('resize', fit); fit();
 
@@ -58,6 +85,7 @@
     if (key) { try { const r = BWPlayer.mount(key, host, props); r.querySelectorAll('[style*="--dens"]').forEach((n) => n.style.setProperty('--dens', String(base.density))); } catch (e) { console.error(e); } }
     // 배경 덧씌움 효과는 장면 레이어 안에 → 전환할 때 장면과 함께 가려지고 함께 나타남
     const fxl = document.createElement('div'); fxl.className = 'fxl'; el.appendChild(fxl);
+    posLayer(el, LAY, true);
     if (key) layerBg(el, bg, true);
     return el;
   }
@@ -284,8 +312,14 @@
       quality = qv;
       if (cur && !busy) { const k = cur.key; cur.el.remove(); cur = null; show(k, 'cut'); }
     }
+    const lay = layoutOf(state);
+    const faceChanged = lay.face !== LAY.face;
+    LAY = lay;
+    document.body.classList.toggle('face-L', lay.face === 'L'); document.body.classList.toggle('face-R', lay.face === 'R');
+    if (faceChanged) fit();
     const tk = (state.section | 0) + '-' + (state.step | 0);
     show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));
+    if (cur && cur.el._lay !== lay.face + ':' + lay.shift) posLayer(cur.el, lay, faceChanged);
     applyAuto(state);
   }
   // 자동 텍스트 포함: 지금 떠야 할 텍스트를 계산하고, 다음 자동 텍스트 시각에 다시 계산
