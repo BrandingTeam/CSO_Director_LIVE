@@ -17,12 +17,12 @@
     { id: 'miho', oap: '영상', sec: '2026년 회고', type: 'video', title: '시즌 27 미드나잇 미호 영상', src: 'assets/miho_1.mp4', segs: [{ src: 'assets/miho_1.mp4', from: 0, len: 149.1 }, { src: 'assets/miho_2.mp4', from: 0, len: 149.1 }], poster: 'assets/miho_poster.webp', len: 298.2, f: { label: '시즌 27 · 미드나잇 시티' } },
     { id: 'season', oap: '#5', sec: '2026년 회고', type: 'schedule', title: '시즌 27·28 일정 조정', f: { head: '시즌 일정 조정 안내', s1: '시즌 27 미드나잇 시티', from: '2월 18일', to: '3월 18일', note1: '시즌 콘텐츠 · 시즌 상점 보상 교환 기간도 함께 연장', note2: '시즌 28은 평소보다 짧은 기간으로 운영됩니다' } },
     { id: 'c2', oap: '#7', sec: '2026년 회고', type: 'coupon', title: '쿠폰 #2', items: [['anti', '안티 강화재료 상자', 3]], f: { no: 'COUPON #2', code: '카서여러분환영합니다', reward: '', note: COUPON_END } },
-    { id: 'play', oap: '#8', sec: '2026년 회고', type: 'stat3', title: '총 플레이 시간', f: { head: '2026년 카스온라인 총 플레이 시간', v1: '63,147,337', u1: '시간', v2: '2,631,139', u2: '일', v3: '7,209', u3: '년', sub: '' } },
-    { id: 'modes', oap: '#9', sec: '2026년 회고', type: 'rank', title: '한국 인기 모드 TOP 3', f: { head: '2026년 한국 인기 모드 TOP 3', n1: '좀비 클래식', n2: '좀비 시나리오', n3: '좀비 히어로', p1: '', p2: '', p3: '' } },
-    { id: 'zk', oap: '#10', sec: '2026년 회고', type: 'versus', title: '좀비 킬 · 감염 횟수', f: { head: '2026년 좀비 킬 & 감염 횟수', l1: '좀비 처치', v1: '464,342,008', l2: '인간 감염', v2: '376,346,585', sub: '' } },
-    { id: 'classes', oap: '#11', sec: '2026년 회고', type: 'duo', title: '좀비 · 초월 클래스 1위', imgs: ['zombie', 'eric'], favs: ['anemone', 'litshuka'], f: { head: '2026년 가장 많이 선택된 클래스', l1: '좀비 클래스 1위', n1: '노멀 좀비', l2: '초월 클래스 1위', n2: '불사신 에릭', fl1: '디렉터 최애', fn1: '알파카 아네모네', fl2: '해달 최애', fn2: '길잡이 리트슈카' } },
-    { id: 'weapons', oap: '#12', sec: '2026년 회고', type: 'grid4', title: '많이 사용된 무기', imgs: ['frostviper', 'musket', 'brionac', 'lycaon'], f: { head: '2026년 가장 많이 사용된 무기', c1: '주무기', w1: '프로스트 바이퍼', c2: '보조무기', w2: '화승총', c3: '근접무기', w3: '브류나크', c4: '투척무기', w4: '리카온', sub: '' } },
-    { id: 'maps', oap: '#13', sec: '2026년 회고', type: 'stat1', title: '스튜디오 맵 제작 수', f: { head: '2026년 스튜디오 맵 제작 수', v: '57,143', u: '맵', sub: '창의적인 맵을 만들어주신 제작자 여러분 감사합니다' } },
+    { id: 'play', oap: '#8', sec: '2026년 회고', type: 'clock', title: '총 플레이 시간 (시계)', f: { head: '2026년 카스온라인 총 플레이 시간', v1: '63,147,337', u1: '시간', v2: '2,631,139', u2: '일', v3: '7,209', u3: '년', sub: '' } },
+    { id: 'modes', oap: '#9', sec: '2026년 회고', type: 'rank', steps: 3, title: '한국 인기 모드 TOP 3 · 퀴즈 (3위부터 공개)', f: { head: '2026년 한국 인기 모드 TOP 3', quiz: '1위는 과연 어떤 모드일까요?', n1: '좀비 클래식', n2: '좀비 시나리오', n3: '좀비 히어로', p1: '', p2: '', p3: '' } },
+    { id: 'zk', oap: '#10', sec: '2026년 회고', type: 'versus', steps: 1, imgs: ['human', 'heavy'], title: '좀비 처치 vs 인간 감염 · 퀴즈', f: { head: '2026년 좀비 처치 vs 인간 감염', quiz: '어느 쪽이 더 많았을까요?', l1: '좀비 처치', s1: '인간이 좀비를 물리친 횟수', v1: '464,342,008', l2: '인간 감염', s2: '좀비가 인간을 감염시킨 횟수', v2: '376,346,585', win: '인간 승리!' } },
+    { id: 'classes', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '좀비 · 초월 클래스 1위 (카드 공개)', imgs: ['zombie', 'eric'], favs: ['anemone', 'litshuka'], f: { head: '2026년 가장 많이 선택된 클래스', l1: '좀비 클래스 1위', n1: '노멀 좀비', l2: '초월 클래스 1위', n2: '불사신 에릭', fl1: '디렉터 최애', fn1: '알파카 아네모네', fl2: '해달 최애', fn2: '길잡이 리트슈카' } },
+    { id: 'weapons', oap: '#12', sec: '2026년 회고', type: 'grid4', steps: 4, title: '많이 사용된 무기 (카드 공개)', imgs: ['frostviper', 'musket', 'brionac', 'lycaon'], f: { head: '2026년 가장 많이 사용된 무기', c1: '주무기', w1: '프로스트 바이퍼', c2: '보조무기', w2: '화승총', c3: '근접무기', w3: '브류나크', c4: '투척무기', w4: '리카온', sub: '' } },
+    { id: 'maps', oap: '#13', sec: '2026년 회고', type: 'maps', title: '스튜디오 맵 제작 수 (망치)', f: { head: '2026년 스튜디오 맵 제작 수', v: '57,143', u: '맵', sub: '창의적인 맵을 만들어주신 제작자 여러분 감사합니다' } },
     { id: 'medals', oap: '#14', sec: '2026년 회고', type: 'medals', title: '5년 / 10년 특별 훈장', imgs: ['medal5', 'medal10'], f: { head: '오랜 시간 함께해주신 카서 여러분께', m1: '5', m2: '10', sub: '1월 7일 점검 이후 플레이 기간에 따라 자동 지급' } },
     // ---------- 2027년 로드맵 ----------
     { id: 'c3', oap: '#15', sec: '2027년 로드맵', type: 'coupon', title: '쿠폰 #3', items: [['gear', '각성 기어', 10], ['modlo', '일반 개조 재료', 5], ['modhi', '고급 개조 재료', 5]], f: { no: 'COUPON #3', code: '올해도카스온라인과', reward: '', note: COUPON_END } },
@@ -71,6 +71,9 @@
 
   /* ---------- 스타일 (1920×1080 카드) ---------- */
   const CSS = `
+@font-face{font-family:'GmarketSans';font-weight:300;font-display:block;src:url(assets/fonts/GmarketSansLight.woff2) format('woff2')}
+@font-face{font-family:'GmarketSans';font-weight:500;font-display:block;src:url(assets/fonts/GmarketSansMedium.woff2) format('woff2')}
+@font-face{font-family:'GmarketSans';font-weight:700;font-display:block;src:url(assets/fonts/GmarketSansBold.woff2) format('woff2')}
 .cq{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#f4e6c8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;
  background:radial-gradient(90% 80% at 50% 38%,#3a1a10 0%,#1a0b07 55%,#0b0504 100%)}
 .cq::before{content:'';position:absolute;inset:34px;border:2px solid rgba(217,179,108,.55);border-radius:10px;pointer-events:none}
@@ -186,7 +189,7 @@
 .cq .stat.wide .u{font-size:70px}
 .cq .stat .lab{margin:0}
 .cq .vsb{width:720px;max-width:none;flex:none}
-.cq .body.duo{gap:22px}
+.cq .body.duo{gap:22px;top:120px}
 .cq .card.ch{width:600px;padding:26px 30px}
 .cq .card.ch img{height:420px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
 .cq .favs{display:flex;gap:40px}
@@ -201,24 +204,129 @@
 .cq .mimg b small{font-family:'Noto Sans KR',sans-serif;font-size:40px;margin-left:10px;color:#e8d3a8}
 /* 하단 LED 쿠폰 (1920×540, 아래쪽은 가려지므로 위쪽에) */
 .cqb{position:absolute;left:0;top:0;width:1920px;height:540px;overflow:hidden;color:#f4e6c8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:linear-gradient(180deg,rgba(26,11,7,.96) 0%,rgba(26,11,7,.92) 64%,rgba(26,11,7,.55) 100%)}
-.cqb .row{position:absolute;left:40px;right:40px;top:26px;height:250px;display:flex;align-items:center;gap:30px;border-radius:22px;background:linear-gradient(135deg,#f6e7c4,#e2c48a);color:#3b1a0c;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
-.cqb .row .l{width:230px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6}
+.cqb .row{position:absolute;left:24px;right:24px;top:12px;height:290px;display:flex;align-items:center;gap:30px;border-radius:22px;background:linear-gradient(135deg,#f6e7c4,#e2c48a);color:#3b1a0c;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+.cqb .row .l{width:250px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6}
 .cqb .row .l small{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.3em}
-.cqb .row .l b{font-family:'Bebas Neue',sans-serif;font-size:100px;line-height:.9}
+.cqb .row .l b{font-family:'Bebas Neue',sans-serif;font-size:120px;line-height:.9}
 .cqb .row .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.cqb .row .c .lab{font-size:24px;letter-spacing:.2em;color:#7a1020;font-weight:700}
+.cqb .row .c .lab{font-family:'GmarketSans',sans-serif;font-weight:500;font-size:26px;letter-spacing:.2em;color:#7a1020;font-weight:700}
 .cqb .row .c .code{font-weight:900;line-height:1.05;white-space:nowrap}
 .cqb .row .c .rew{font-size:30px;color:#5a2a14;font-weight:700}
 .cqb .row .its{display:flex;gap:14px;padding-right:30px}
 .cqb .row .it{display:flex;flex-direction:column;align-items:center;gap:2px}
-.cqb .row .it img{height:110px;width:auto;max-width:200px;object-fit:contain}
-.cqb .row .it span{font-family:'Bebas Neue',sans-serif;font-size:40px;color:#7a1020;line-height:1}
-.cqb .note{position:absolute;left:0;right:0;top:292px;text-align:center;font-size:30px;color:#e2c48a}
-.cqb .row.two{height:140px;top:20px}.cqb .row.two+.row.two{top:176px}
+.cqb .row .it img{height:130px;width:auto;max-width:200px;object-fit:contain}
+.cqb .row .it span{font-family:'Bebas Neue',sans-serif;font-size:48px;color:#7a1020;line-height:1}
+.cqb .note{position:absolute;left:0;right:0;top:316px;text-align:center;font-size:30px;color:#e2c48a;font-weight:500}
+.cqb .row{animation:cqbIn 1s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cqbIn{from{opacity:0;transform:translateY(-80px) scale(.9)}to{opacity:1;transform:none}}
+.cqb .row::before{content:'';position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 4px #ffe2a6;animation:cqbGlow 2s ease-in-out infinite alternate;pointer-events:none}@keyframes cqbGlow{from{opacity:.2}to{opacity:1}}
+.cqb .row.two{height:146px;top:10px}.cqb .row.two+.row.two{top:166px}
 .cqb .row.two .l b{font-size:70px}.cqb .row.two .l small{font-size:22px}
-.cqb.two .note{top:330px}
+.cqb.two .note{top:322px}
 .cqb .shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);transform:translateX(-100%);animation:cqShine 4.5s ease-in-out 1s infinite;pointer-events:none}
 .cqb .in{animation:cqIn .9s cubic-bezier(.2,.7,.2,1) both}
+/* ===== 지마켓 산스 ===== */
+.cq,.cqb{font-family:'GmarketSans','Noto Sans KR',sans-serif}
+.cq h2,.cq .nm,.cq .code,.cq .qt,.cq .t,.cq .mn,.cq .sl b,.cq .wn,.cqb .code{font-family:'GmarketSans','Noto Sans KR',sans-serif;font-weight:700;letter-spacing:-.01em}
+.cq .kick,.cq .top{font-family:'GmarketSans',sans-serif;font-weight:500}
+.cq .kick{font-size:34px;letter-spacing:.32em}
+.cq .sub,.cq .lab,.cq .note,.cq .rew,.cq .item b,.cq .qw,.cq .tm,.cq .ql span,.cq .fav b,.cq .fav small,.cq .sl small{font-family:'GmarketSans',sans-serif;font-weight:500}
+.cq .note{font-weight:300}
+/* ===== 카드 뒤집기 ===== */
+.cq .flip{perspective:1800px}
+.cq .flip .fl{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.25,.8,.25,1)}
+.cq .flip.rv .fl{transform:rotateY(180deg)}
+.cq .flip.rv{animation:cqPop 1.1s ease both}
+@keyframes cqPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.cq .face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.cq .face.back{background:radial-gradient(80% 60% at 50% 40%,#8a1426,#4a0812 70%,#2a0408);border:3px solid #d9b36c;box-shadow:inset 0 0 0 10px #2a0408,inset 0 0 0 12px rgba(217,179,108,.6),0 24px 60px rgba(0,0,0,.6)}
+.cq .face.back .lat{position:absolute;inset:22px;border-radius:16px;background:repeating-linear-gradient(45deg,rgba(217,179,108,.10) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(217,179,108,.10) 0 2px,transparent 2px 26px);-webkit-mask:radial-gradient(70% 55% at 50% 50%,transparent 40%,#000 75%);mask:radial-gradient(70% 55% at 50% 50%,transparent 40%,#000 75%)}
+.cq .face.back::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,235,190,.25) 50%,transparent 65%);transform:translateX(-120%);animation:cqShine 5s ease-in-out infinite}
+.cq .clogo{position:relative;width:78%;max-width:440px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.cq .face.back .qm{position:relative;font-family:'Bebas Neue',sans-serif;font-size:170px;line-height:.85;color:#ffe2a6;text-shadow:0 0 40px rgba(255,190,90,.6);animation:cqQ 2.2s ease-in-out infinite}
+@keyframes cqQ{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.cq .face.back .bl{position:relative;font-family:'GmarketSans',sans-serif;font-weight:500;font-size:30px;color:#e9c98a;letter-spacing:.1em}
+.cq .face.back .rk.b{position:relative;font-family:'Bebas Neue',sans-serif;font-size:64px;color:#e9c98a}
+.cq .face.front{transform:rotateY(180deg);background:linear-gradient(170deg,#3d1d10,#1c0c07);border:3px solid #d9b36c;box-shadow:0 0 60px rgba(255,190,90,.35),0 24px 60px rgba(0,0,0,.6)}
+/* 모드 TOP3 (포디움) */
+.cq .quizq{color:#ffe2a6}
+.cq.done .quizq{opacity:.0;transition:opacity .6s}
+.cq .podium{display:flex;align-items:flex-end;gap:44px;margin-top:6px}
+.cq .flip.mode{width:440px}
+.cq .flip.mode.r1{height:560px}.cq .flip.mode.r2{height:490px}.cq .flip.mode.r3{height:440px}
+.cq .mode .rk{font-family:'Bebas Neue',sans-serif;font-size:150px;line-height:.85;color:#ffe2a6;text-shadow:0 0 40px rgba(255,190,90,.5)}
+.cq .mode .rk small{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:44px;margin-left:6px}
+.cq .mode .mn{font-size:54px;text-align:center;line-height:1.2;padding:0 20px}
+.cq .mode.r1 .face.front{background:linear-gradient(170deg,#7a5418,#2a1606);box-shadow:0 0 90px rgba(255,200,90,.6)}
+/* 클래스 · 무기 카드 */
+.cq .flip.cls{width:540px;height:510px}
+.cq .flip.cls .cimg{height:320px;display:flex;align-items:flex-end;justify-content:center}
+.cq .flip.cls .cimg img{max-height:320px;max-width:480px;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
+.cq .flip.cls .nm{font-size:56px}
+.cq .flip.wpn{width:390px;height:520px}
+.cq .flip.wpn .wimg{height:250px}.cq .flip.wpn .wimg img{max-height:250px;max-width:340px}
+.cq .flip.wpn .nm{font-size:46px;white-space:nowrap}
+.cq .flip.wpn .clogo{width:86%}
+.cq .flip.wpn .face.back .qm{font-size:130px}
+.cq .favs{opacity:0;transform:translateY(20px);transition:opacity .8s .9s,transform .8s .9s}.cq .favs.rv{opacity:1;transform:none}
+/* 시계 (총 플레이 시간) */
+.cq .clockb{gap:22px}
+.cq .clock{width:330px;height:330px;animation:cqClock 4.2s cubic-bezier(.5,0,.3,1) both;filter:drop-shadow(0 0 40px rgba(255,190,90,.35))}
+@keyframes cqClock{0%{transform:scale(1.6) translateY(120px);opacity:0}12%{opacity:1}70%{transform:scale(1.6) translateY(120px)}100%{transform:scale(1) translateY(0)}}
+.cq .clock .cf{fill:#1e0d07;stroke:#d9b36c;stroke-width:5}.cq .clock .cr{fill:none;stroke:rgba(217,179,108,.35);stroke-width:1.5}
+.cq .clock .tk{stroke:rgba(217,179,108,.55);stroke-width:1.5}.cq .clock .tk5{stroke:#ffe2a6;stroke-width:4;stroke-linecap:round}
+.cq .clock .hh{stroke:#f4e6c8;stroke-width:7;stroke-linecap:round}.cq .clock .mh{stroke:#f4e6c8;stroke-width:5;stroke-linecap:round}
+.cq .clock .sh line{stroke:#e0524f;stroke-width:2.5;stroke-linecap:round}.cq .clock .sh circle{fill:#e0524f}.cq .clock .cc{fill:#ffe2a6}
+.cq .clock .sh{animation:cqSec 3s cubic-bezier(.45,0,.55,1) .2s both}
+.cq .clock .mh{transform-origin:0 0;animation:cqMin 3s cubic-bezier(.45,0,.55,1) .2s both}
+@keyframes cqSec{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes cqMin{from{transform:rotate(0)}to{transform:rotate(6deg)}}
+.cq .ptime{display:flex;align-items:baseline;gap:22px}
+.cq .ptime .num{color:#ffe2a6}
+.cq .ptime .u{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:72px;color:#e8d3a8}
+.cq .psub{display:flex;gap:26px;align-items:baseline;font-family:'GmarketSans',sans-serif;font-weight:500;font-size:40px;color:#c9a46a}
+.cq .psub b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:70px;color:#f4e6c8;margin-right:8px}
+.cq .psub i{font-style:normal;opacity:.5}
+/* 좀비 처치 vs 인간 감염 */
+.cq .vsbody{gap:18px;top:120px}
+.cq .arena{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:40px;width:1700px;height:700px}
+.cq .side{position:relative;width:700px;height:700px;display:flex;align-items:flex-end;justify-content:center}
+.cq .who{position:relative;z-index:2;max-height:560px;max-width:520px;object-fit:contain;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .2s,filter 1.2s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))}
+.cq .sd1 .who{margin-left:120px}.cq .sd2 .who{margin-right:120px}
+.cq.done .win .who{transform:scale(1.18);filter:drop-shadow(0 0 60px rgba(255,200,100,.65)) drop-shadow(0 20px 40px rgba(0,0,0,.7))}
+.cq.done .lose .who{transform:scale(.92);filter:grayscale(.5) brightness(.65)}
+.cq .stack{position:absolute;bottom:90px;width:120px;display:flex;flex-direction:column-reverse;gap:4px;z-index:1}
+.cq .sd1 .stack{left:10px}.cq .sd2 .stack{right:10px}
+.cq .stack i{display:block;height:12px;border-radius:3px;opacity:0;transform:scaleX(.2)}
+.cq .s1 i{background:linear-gradient(90deg,#d9b36c,#ffe9b8);box-shadow:0 0 10px rgba(255,210,120,.5)}
+.cq .s2 i{background:linear-gradient(90deg,#5e9b3f,#a6e07a);box-shadow:0 0 10px rgba(140,220,100,.5)}
+.cq.done .stack i{animation:cqStack .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--k) * 70ms + .3s)}
+@keyframes cqStack{from{opacity:0;transform:scaleX(.2) translateY(-30px)}to{opacity:1;transform:none}}
+.cq .sl{position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.cq .sl b{font-size:48px;color:#fbf0d8;text-shadow:0 3px 12px #000}
+.cq .sl small{font-size:24px;color:#c9a46a}
+.cq .sv{font-family:'Bebas Neue',sans-serif;font-size:66px;color:#ffe2a6;max-height:0;opacity:0;transition:all .8s 2.2s}
+.cq .sv.rv{max-height:80px;opacity:1}
+.cq .vmid{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:20px;z-index:4;width:380px;text-align:center}
+.cq .vmid .vsx{font-family:'Bebas Neue',sans-serif;font-size:150px;line-height:.8;color:#e0524f;text-shadow:0 0 40px rgba(224,82,79,.6)}
+.cq .vmid .qz{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:40px;color:#ffe2a6;line-height:1.3;opacity:0;transition:opacity .5s}
+.cq .vmid .qz.rv{opacity:1;animation:cqQ 2.2s ease-in-out infinite}
+.cq .vmid .wn{font-size:60px;color:#ffe2a6;text-shadow:0 0 30px rgba(255,190,90,.7);opacity:0;transform:scale(.5);transition:all .7s cubic-bezier(.3,1.6,.5,1) 2.4s}
+.cq .vmid .wn.rv{opacity:1;transform:none}
+/* 망치 (스튜디오 맵) */
+.cq .mapsb{gap:18px}
+.cq .forge{position:relative;width:520px;height:250px;margin-top:40px}
+.cq .hammer{position:absolute;left:170px;top:-10px;width:200px;height:200px;transform-origin:62% 92%;animation:cqHam .62s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes cqHam{0%{transform:rotate(-38deg)}55%{transform:rotate(14deg)}62%{transform:rotate(10deg)}100%{transform:rotate(-38deg)}}
+.cq .anvil{position:absolute;left:120px;top:176px;width:280px;height:50px;border-radius:10px 10px 4px 4px;background:linear-gradient(#5b5f66,#2a2d33);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cq .anvil::after{content:'';position:absolute;left:100px;top:50px;width:80px;height:40px;background:#2a2d33}
+.cq .sparks{position:absolute;left:250px;top:170px}
+.cq .sparks i{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffd27a;box-shadow:0 0 12px #ffb340;opacity:0;animation:cqSpark .62s ease-out infinite;animation-delay:.32s}
+@keyframes cqSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.3)}}
+.cq .blocks{position:absolute;bottom:4px;width:216px;display:flex;flex-wrap:wrap-reverse;gap:8px;pointer-events:none}.cq .blocks.p0{left:-250px;flex-direction:row-reverse}.cq .blocks.p1{right:-250px}
+.cq .blocks i{width:46px;height:46px;border-radius:6px;background:linear-gradient(135deg,#d9b36c,#8a5a22);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);opacity:0;animation:cqBlock .45s cubic-bezier(.3,1.6,.5,1) both}
+.cq .blocks i:nth-child(3n){background:linear-gradient(135deg,#7a1020,#4a0812)}.cq .blocks i:nth-child(4n){background:linear-gradient(135deg,#3f6f8f,#1f3a4f)}
+@keyframes cqBlock{from{opacity:0;transform:translateY(-120px) scale(.6)}to{opacity:.9;transform:none}}
+.cqwide .cq{width:100%}.cqwide .cq video{object-fit:contain}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -232,6 +340,13 @@
   const items = (cue, size) => (cue.items || []).map((it, i) => '<div class="item in d' + Math.min(5, i + 2) + '"><img src="' + IMG(it[0]) + '" alt=""><b>' + esc(it[1]) + '</b><span>× ' + it[2] + '</span></div>').join('');
   const numSpan = (v, cls) => '<span class="num' + (cls ? ' ' + cls : '') + '"' + (isNum(v) ? ' data-count="' + esc(String(v).replace(/,/g, '')) + '"' : '') + '>' + esc(v) + '</span>';
   const top = (cue) => '<div class="top"><span>COUNTER-STRIKE ONLINE · DIRECTOR LIVE</span><i>' + esc(cue.sec) + '</i></div>';
+  const LOGO = '<img class="clogo" src="' + IMG('cso_logo') + '" alt="">';
+  // 카드: 뒷면(카스온라인 로고) → 클릭(공개) 하면 뒤집혀서 앞면
+  const flip = (k, front, back, cls) => '<div class="flip ' + (cls || '') + '" data-s="' + k + '"><div class="fl"><div class="face back">' + (back || '') + '<div class="lat"></div>' + LOGO + '<b class="qm">?</b></div><div class="face front">' + front + '</div></div></div>';
+  // 시계 (초침 한 바퀴)
+  const CLOCK = '<svg class="clock" viewBox="-100 -100 200 200"><circle r="92" class="cf"/><circle r="84" class="cr"/>' + Array.from({ length: 60 }, (_, i) => '<line class="' + (i % 5 ? 'tk' : 'tk5') + '" x1="0" y1="' + (i % 5 ? -78 : -72) + '" x2="0" y2="-84" transform="rotate(' + i * 6 + ')"/>').join('') + '<line class="hh" x1="0" y1="8" x2="0" y2="-40" transform="rotate(300)"/><line class="mh" x1="0" y1="10" x2="0" y2="-62"/><g class="sh"><line x1="0" y1="16" x2="0" y2="-76"/><circle r="5"/></g><circle r="3" class="cc"/></svg>';
+  // 망치 + 블록
+  const HAMMER = '<div class="forge"><svg class="hammer" viewBox="0 0 200 200"><rect x="92" y="60" width="16" height="130" rx="6" fill="#7a4a24"/><rect x="92" y="60" width="16" height="130" rx="6" fill="url(#hw)" opacity=".5"/><rect x="40" y="22" width="120" height="50" rx="8" fill="#9aa3ad"/><rect x="40" y="22" width="120" height="14" rx="6" fill="#c9d0d7"/><rect x="150" y="26" width="18" height="42" rx="4" fill="#6c757e"/><defs><linearGradient id="hw"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg><div class="anvil"></div><div class="sparks">' + Array.from({ length: 10 }, (_, i) => '<i style="--a:' + (i * 36 - 90) + 'deg;--d:' + (60 + (i % 3) * 30) + 'px"></i>').join('') + '</div>' + [0, 1].map((p) => '<div class="blocks p' + p + '">' + Array.from({ length: 14 }, (_, i) => '<i style="animation-delay:' + (0.8 + i * 0.32 + p * 0.16).toFixed(2) + 's"></i>').join('') + '</div>').join('') + '</div>';
   const ALL_COUPONS = () => CUES.filter((c) => c.type === 'coupon' || c.type === 'coupon2');
 
   function html(cue, f, edits) {
@@ -242,12 +357,18 @@
       case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '') + '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div></div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
       case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agenda">' + [1, 2, 3, 4].map((i) => '<div class="it in d' + (i + 1) + '"><span class="no">0' + i + '</span><div><div class="t">' + esc(f['i' + i]) + '</div><div class="tm">' + esc(f['t' + i]) + '</div></div></div>').join('') + '</div></div>';
       case 'schedule': return T + '<div class="body"><div class="kick in">NOTICE</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2">' + esc(f.s1) + ' 종료일 변경</div><div class="sched in d3"><span class="old">' + esc(f.from) + '</span><span class="arr">→</span><span class="new">' + esc(f.to) + '</span></div><div class="rule in d4"></div><div class="sub in d4">' + esc(f.note1) + '</div><div class="note in d5">' + esc(f.note2) + '</div></div>';
-      case 'stat3': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="stat wide in d2">' + numFit(f.v1, 1300, 260) + '<span class="u">' + esc(f.u1) + '</span></div><div class="stats">' + [2, 3].map((i) => '<div class="stat in d' + (i + 1) + '"><span class="lab">= 약</span>' + numFit(f['v' + i], 560, 150) + '<span class="u">' + esc(f['u' + i]) + '</span></div>').join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
+      case 'clock': return T + '<div class="body clockb">' + CLOCK + '<div class="kick in" style="animation-delay:3.1s">2026 RECAP</div><h2 class="in" style="animation-delay:3.2s">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:3.6s">' + numFit(f.v1, 1150, 250).replace('<span class="num"', '<span class="num" data-delay="3600"') + '<span class="u">' + esc(f.u1) + '</span></div><div class="psub in" style="animation-delay:4.4s">' + [2, 3].map((i) => '<span><b>' + esc(f['v' + i]) + '</b>' + esc(f['u' + i]) + '</span>').join('<i>·</i>') + '</div></div>';
+      case 'maps': return T + '<div class="body mapsb">' + HAMMER + '<div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:1.2s">' + numFit(f.v, 900, 250).replace('<span class="num"', '<span class="num" data-delay="1200"') + '<span class="u">' + esc(f.u) + '</span></div><div class="sub in" style="animation-delay:1.8s">' + esc(f.sub) + '</div></div>';
       case 'stat1': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="stats in d2"><div class="stat big1">' + numFit(f.v, 1100, 330) + '<span class="u">' + esc(f.u) + '</span></div></div><div class="sub in d3">' + esc(f.sub) + '</div></div>';
-      case 'rank': return T + '<div class="body"><div class="kick in">2026 RECAP · TOP 3</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="rank">' + [1, 2, 3].map((i) => '<div class="row in d' + (i + 1) + (i === 1 ? ' first' : '') + '"><span class="pos">' + i + '</span><span class="nm">' + esc(f['n' + i]) + '</span><span class="pc">' + esc(f['p' + i] || '') + '</span></div>').join('') + '</div></div>';
-      case 'versus': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="vs"><div class="stat vsb in d2"><span class="lab">' + esc(f.l1) + '</span>' + numFit(f.v1, 640, 170) + '</div><span class="vsx in d3">VS</span><div class="stat vsb in d4"><span class="lab">' + esc(f.l2) + '</span>' + numFit(f.v2, 640, 170) + '</div></div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
-      case 'duo': return T + '<div class="body duo"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards">' + [1, 2].map((i) => '<div class="card ch in d' + (i + 1) + '">' + (cue.imgs ? '<img src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '<div class="slot">클래스 이미지</div>') + '<div class="lab">' + esc(f['l' + i]) + '</div><div class="nm">' + esc(f['n' + i]) + '</div></div>').join('') + '</div>' + (cue.favs ? '<div class="favs in d4">' + [1, 2].map((i) => '<div class="fav"><img src="' + IMG(cue.favs[i - 1]) + '" alt=""><div><small>' + esc(f['fl' + i]) + '</small><b>' + esc(f['fn' + i]) + '</b></div></div>').join('') + '</div>' : '') + '</div>';
-      case 'grid4': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards g4">' + [1, 2, 3, 4].map((i) => '<div class="card in d' + (i + 1) + '">' + (cue.imgs ? '<div class="wimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '<div class="ic">0' + i + '</div>') + '<div class="lab">' + esc(f['c' + i]) + '</div><div class="nm">' + esc(f['w' + i]) + '</div></div>').join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
+      case 'rank': { const ord = [2, 1, 3]; return T + '<div class="body"><div class="kick in">2026 RECAP · QUIZ</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2 quizq">' + esc(f.quiz || '') + '</div><div class="podium">' + ord.map((r) => flip(4 - r, '<span class="rk">' + r + '<small>위</small></span><span class="mn">' + esc(f['n' + r]) + '</span>' + (f['p' + r] ? '<span class="mp">' + esc(f['p' + r]) + '</span>' : ''), '<span class="rk b">' + r + '<small>위</small></span>', 'mode r' + r + ' in d' + (r + 2))).join('') + '</div></div>'; }
+      case 'versus': {
+        const a = +String(f.v1).replace(/\D/g, '') || 0, b = +String(f.v2).replace(/\D/g, '') || 0, mx = Math.max(a, b, 1), N = 34;
+        const col = (v, i) => { const n = Math.max(1, Math.round(v / mx * N)); return '<div class="stack s' + i + '">' + Array.from({ length: n }, (_, k) => '<i style="--k:' + k + '"></i>').join('') + '</div>'; };
+        const side = (i, v) => '<div class="side sd' + i + ((i === 1 ? a >= b : b > a) ? ' win' : ' lose') + '">' + col(v, i) + (cue.imgs ? '<img class="who" src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<div class="sl"><b>' + esc(f['l' + i]) + '</b><small>' + esc(f['s' + i]) + '</small><span class="sv" data-s="1">' + esc(f['v' + i]) + '</span></div></div>';
+        return T + '<div class="body vsbody"><div class="kick in">2026 RECAP · QUIZ</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="arena in d2">' + side(1, a) + '<div class="vmid"><span class="vsx">VS</span><span class="qz" data-s="-1">' + esc(f.quiz || '') + '</span><span class="wn" data-s="1">' + esc(f.win || '') + '</span></div>' + side(2, b) + '</div></div>';
+      }
+      case 'duo': return T + '<div class="body duo"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards">' + [1, 2].map((i) => flip(i, (cue.imgs ? '<div class="cimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['l' + i]) + '</div><div class="nm">' + esc(f['n' + i]) + '</div>', '<span class="bl">' + esc(f['l' + i]) + '</span>', 'cls in d' + (i + 1))).join('') + '</div>' + (cue.favs ? '<div class="favs" data-s="2">' + [1, 2].map((i) => '<div class="fav"><img src="' + IMG(cue.favs[i - 1]) + '" alt=""><div><small>' + esc(f['fl' + i]) + '</small><b>' + esc(f['fn' + i]) + '</b></div></div>').join('') + '</div>' : '') + '</div>';
+      case 'grid4': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards g4">' + [1, 2, 3, 4].map((i) => flip(i, (cue.imgs ? '<div class="wimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['c' + i]) + '</div><div class="nm">' + esc(f['w' + i]) + '</div>', '<span class="bl">' + esc(f['c' + i]) + '</span>', 'wpn in d' + (i + 1))).join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
       case 'medals': return T + '<div class="body"><div class="kick in">SPECIAL MEDAL</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards" style="gap:200px">' + [1, 2].map((i) => '<div class="mimg in d' + (i + 1) + '">' + (cue.imgs ? '<img src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<b>' + esc(f['m' + i]) + '<small>주년 훈장</small></b></div>').join('') + '</div><div class="sub in d4">' + esc(f.sub) + '</div></div>';
       case 'qa': {
         const qs = CUES.filter((c) => c.type === 'qa'), k = qs.indexOf(cue);
@@ -269,9 +390,9 @@
   function countUp(root) {
     root.querySelectorAll('[data-count]').forEach((el) => {
       const target = +el.dataset.count; if (!isFinite(target)) return;
-      const dec = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now(), D = 1600;
+      const dec = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now() + (+el.dataset.delay || 0), D = 1800;
       const fmt = (v) => v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-      const step = (t) => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(target * e); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
+      const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(target * e); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     });
   }
@@ -326,11 +447,11 @@
     const no = (v) => esc((v || '').replace(/^\D*/, '#'));
     if (cue.type === 'coupon') {
       const its = (cue.items || []).map((it) => '<div class="it"><img src="' + IMG(it[0]) + '" alt=""><span>× ' + it[2] + '</span></div>').join('');
-      const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 250 : 140), 0);
-      const w = 1840 - 230 - 60 - iw;
-      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, w, 96) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div><div class="note in">' + esc(f.note) + '</div>';
+      const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 290 : 170), 0);
+      const w = 1872 - 250 - 70 - iw;
+      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div><div class="note in">' + esc(f.note) + '</div>';
     }
-    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1000, 72) + 'px">' + esc(f['code' + i]) + '</div></div><div class="c" style="flex:none;padding-right:40px"><div class="rew">' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '<div class="note in">' + esc(f.note) + '</div>';
+    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div><div class="c" style="flex:none;padding-right:40px"><div class="rew">' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '<div class="note in">' + esc(f.note) + '</div>';
   }
   function mountBottom(host) {
     ensureCss();
@@ -366,6 +487,7 @@
       const f = fieldsOf(cue, state.cueEdits);
       const isVid = cue.type === 'video' || cue.type === 'timer';
       const key = cue.id + '|' + cs.n + (isVid ? '' : '|' + JSON.stringify(f));
+      const stepNow = Math.max(0, Math.min(cue.steps || 0, +cs.step || 0));
       if (key !== curKey) {
         const keepPlayer = isVid && cur && cur.dataset.id === cue.id && player;   // 같은 영상의 재생/정지만 바뀐 경우 화면은 그대로
         if (!keepPlayer) {
@@ -384,9 +506,17 @@
         curKey = key;
       }
       if (player) player.set(cue, cs);
+      if (cur && !isVid) applyStep(cur, stepNow);
       return true;
     }
     return { show };
+  }
+  // 클릭 공개 단계: data-s="k" 는 단계 k 부터 보임(.rv), data-s="-1" 은 공개 전에만 보임
+  function applyStep(el, step) {
+    if (el._step === step) return; el._step = step;
+    el.dataset.step = step;
+    el.querySelectorAll('[data-s]').forEach((e) => { const k = +e.dataset.s; e.classList.toggle('rv', k < 0 ? step === 0 : step >= k); });
+    el.classList.toggle('done', step > 0);
   }
 
   window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, mountBottom, segsOf, totalLen, POSTER_TIMER };

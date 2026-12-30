@@ -418,3 +418,18 @@ body.locked .outs { opacity: .4; pointer-events: none; }
 .cq-it .e:hover{opacity:1;background:rgba(255,255,255,.1)}
 .cqfields{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin:8px 0}
 @media (max-width:900px){.cuep-body{grid-template-columns:1fr}}
+.cq-step{margin-top:8px;padding:12px 14px;border-radius:10px;border:1px solid rgba(217,179,108,.5);background:rgba(217,179,108,.08)}
+.cq-step b{display:block;font-size:15px;color:#e9c98a}.cq-step small{font-size:12px;opacity:.7}
+.cq-step .vb{display:flex;gap:8px;margin-top:8px}
+.cq-step button{padding:10px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cq-step button.go{background:#d9b36c;color:#2a1408;font-weight:800;border-color:#d9b36c;flex:1}
+.cq-step button:disabled{opacity:.35;cursor:default}
+.cq-media{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px dashed rgba(127,179,255,.45);background:rgba(127,179,255,.05)}
+.md-h b{font-size:14px;color:#9cc4ff;margin-right:8px}.md-h small{font-size:12px;opacity:.7}
+.md-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.md-row b{min-width:110px}
+.md-row span{padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.15);opacity:.55;font-size:12px}
+.md-row span.ok{opacity:1;border-color:#6fcf97;color:#6fcf97}
+.md-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.md-act span{opacity:.7}
+.md-act label.fxb{cursor:pointer}.md-act label.fxb.on{border-color:#6fcf97;color:#6fcf97}

@@ -326,17 +326,18 @@
   }
 
   /* ---------- 메인 LED 왼쪽 TV 화면: 방송 큐(인포그래픽·쿠폰·영상)를 OAP 와 똑같이 ---------- */
-  const TV = { x: 2082, y: 190, w: 872, h: 458 };            // 라운지 이미지의 TV 화면 (무대 좌표)
+  const TV = { x: 1384, y: 126, w: 1614, h: 774 };            // 라운지 이미지의 TV 화면 (무대 좌표)
   const tvLayer = document.createElement('div'); tvLayer.id = 'tvLayer';
   tvLayer.style.cssText = 'transform-origin:3480px 540px;transition:transform 1s cubic-bezier(.3,0,.2,1),opacity .8s ease;opacity:0';
   scenesEl.after(tvLayer);
   let tvView = null;
   if (HALF !== 'R' && window.BWCues) {                       // 오른쪽 절반 화면에는 TV 가 없으니 그리지 않음
-    const k = Math.min(TV.w / 1920, TV.h / 1080);
+    const k = TV.h / 1080, HW = Math.round(TV.w / k);   // TV가 16:9보다 넓어서, 화면을 TV 비율(가로로 넓게)로 그림
     const box = document.createElement('div');
     box.style.cssText = 'position:absolute;left:' + TV.x + 'px;top:' + TV.y + 'px;width:' + TV.w + 'px;height:' + TV.h + 'px;overflow:hidden;background:#000';
     const host = document.createElement('div');
-    host.style.cssText = 'position:absolute;left:' + ((TV.w - 1920 * k) / 2).toFixed(1) + 'px;top:' + ((TV.h - 1080 * k) / 2).toFixed(1) + 'px;width:1920px;height:1080px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')';
+    host.className = 'cqwide';
+    host.style.cssText = 'position:absolute;left:0;top:0;width:' + HW + 'px;height:1080px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')';
     const glare = document.createElement('div');
     glare.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,transparent 30%,transparent 70%,rgba(255,255,255,.04) 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.6)';
     box.appendChild(host); box.appendChild(glare); tvLayer.appendChild(box);

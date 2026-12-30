@@ -66,6 +66,6 @@
   // 창이 닫혀 있어도 화면에 영상 파일을 끌어다 놓으면 창이 열림
   window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); if (!box || box.hidden) toggle(true); } });
   window.addEventListener('drop', (e) => e.preventDefault());
-  window.BWMedia = { url: (id) => urls[id] || null, open: () => toggle(true), SLOTS };
+  window.BWMedia = { url: (id) => urls[id] || null, open: () => toggle(true), list: () => Object.keys(urls), meta: () => meta, put, del, SLOTS };
   load();
 })();

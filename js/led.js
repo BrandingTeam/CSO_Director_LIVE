@@ -18,9 +18,11 @@
         if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); return; }
       }
       draw(s);
-      if (s.rev !== lastRev) { lastRev = s.rev; sync.ack({ rev: s.rev, section: s.section, step: s.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0 }); }
+      // 관리자에서 '영상 넣기 창 열기'를 누르면 이 LED 화면에 창을 띄움
+      if (s.mediaPanel && window.BWMedia) { if (window.__mp === undefined) window.__mp = s.mediaPanel; else if (s.mediaPanel !== window.__mp) { window.__mp = s.mediaPanel; BWMedia.open(); } }
+      if (s.rev !== lastRev) { lastRev = s.rev; sync.ack({ rev: s.rev, section: s.section, step: s.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0, media: (window.BWMedia && BWMedia.list()) || [] }); }
     });
-    setInterval(() => sync.ack({ rev: sync.state.rev, section: sync.state.section, step: sync.state.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0 }), 2500);
+    setInterval(() => sync.ack({ rev: sync.state.rev, section: sync.state.section, step: sync.state.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0, media: (window.BWMedia && BWMedia.list()) || [] }), 2500);
     window.__sync = sync;
   });
 })();

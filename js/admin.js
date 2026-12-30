@@ -571,10 +571,19 @@
     if (locked) return;
     const cue = CQ.find(id); if (!cue) return;
     const isVid = cue.type === 'video' || cue.type === 'timer';
-    const cs = Object.assign({ id, n: ((cueNow() || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now() }, cue.type === 'timer' ? { mins: cqMins } : {}, extra || {});
+    const cs = Object.assign({ id, n: ((cueNow() || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now(), step: 0 }, cue.type === 'timer' ? { mins: cqMins } : {}, extra || {});
     send({ cue: cs }, '큐 ▶ ' + cue.oap + ' ' + cue.title);
   }
+  // 클릭 공개(퀴즈 · 카드)가 있는 큐는 "다음 큐"가 먼저 한 장씩 공개
+  function cueStep(d) {
+    const c = cueNow(); const cue = c && CQ.find(c.id); if (!cue || !cue.steps || locked) return false;
+    const st = Math.max(0, Math.min(cue.steps, (+c.step || 0) + d));
+    if (st === (+c.step || 0)) return false;
+    send({ cue: Object.assign({}, c, { step: st }) }, cue.title + ' ▶ ' + (st ? st + '/' + cue.steps + ' 공개' : '처음으로'));
+    return true;
+  }
   function cueMove(d) {
+    if (d > 0 && cueStep(1)) return;
     const c = cueNow(); let i = c ? CQ.CUES.findIndex((x) => x.id === c.id) : -1;
     i = Math.max(0, Math.min(CQ.CUES.length - 1, i + d));
     cueGo(CQ.CUES[i].id);
@@ -609,6 +618,10 @@
     $('#cqPvTag').textContent = cue ? cue.oap + ' · ' + cue.title : '대기 — 큐 없음';
     $('#cqPv').classList.toggle('live', !!has);
     let ctl = '';
+    if (cue && cue.steps) {
+      const st = +cs.step || 0;
+      ctl += '<div class="cq-step"><b>' + (st >= cue.steps ? '모두 공개됨' : (st + 1) + '번째 공개 대기') + '</b><small>' + st + ' / ' + cue.steps + ' · "다음 큐"도 한 장씩 공개해요</small><div class="vb"><button type="button" class="go" data-cqs="1"' + (st >= cue.steps ? ' disabled' : '') + '>공개 ▶</button><button type="button" data-cqs="-1"' + (st ? '' : ' disabled') + '>◀ 되돌리기</button></div></div>';
+    }
     if (cue && (cue.type === 'timer' || cue.type === 'video')) {
       const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs));
       ctl += '<div class="oc-vid"><div class="vt"><b id="cqTime">' + (len ? mmss(len - p) : mmss(p)) + '</b><small>' + (len ? '남은 시간' : '재생 시간') + ' · ' + (cs.play === 'play' ? '재생 중' : '일시정지') + '</small></div><div class="vb"><button type="button" data-cqc="restart">▶ 처음부터</button>' + (cs.play === 'play' ? '<button type="button" data-cqc="pause">❚❚ 일시정지</button>' : '<button type="button" data-cqc="resume">▶ 계속</button>') + '<button type="button" data-cqc="stop">■ 정지</button></div></div>';
@@ -616,6 +629,22 @@
     ctl += '<div class="cq-mins"><span>카운트다운 길이</span>' + [10, 15, 30].map((m) => '<button type="button" data-cqm="' + m + '" class="' + (((cue && cue.type === 'timer' && cs.mins) || cqMins) === m ? 'on' : '') + '">' + m + '분</button>').join('') + '</div>';
     $('#cqCtl').innerHTML = ctl;
   }
+  // ---------- 현장 영상 파일 (각 LED PC 브라우저에 저장) ----------
+  const MEDIA_NM = { roadmap: '로드맵', miho: '미호', timer15: '15분 타이머', timer30: '30분 타이머' };
+  function renderMedia() {
+    const box = document.getElementById('cqMedia'); if (!box) return;
+    const leds = presence.filter((x) => (x.out || 'main') === 'main' || x.out === 'oap');
+    const nm = (x) => (x.out === 'oap' ? 'OAP' : '메인 LED' + (x.half ? (x.half === 'L' ? ' 왼쪽' : ' 오른쪽') : ''));
+    const rows = leds.length ? leds.map((x) => '<div class="md-row"><b>' + nm(x) + '</b>' + Object.keys(MEDIA_NM).map((k) => '<span class="' + ((x.media || []).indexOf(k) >= 0 ? 'ok' : '') + '">' + MEDIA_NM[k] + '</span>').join('') + '</div>').join('') : '<div class="md-row"><small>연결된 LED 화면이 없어요</small></div>';
+    const me = window.BWMedia ? BWMedia.list() : [];
+    box.innerHTML = '<div class="md-h"><b>현장 영상 파일</b><small>사이트에 올리지 않고 현장 폴더의 영상을 바로 틀어요. 영상을 트는 PC마다 따로 저장돼요. 초록색 = 그 화면에 파일 있음 · 없으면 사이트에 올린 영상 재생</small></div>' + rows +
+      '<div class="md-act"><button type="button" class="fxb" id="mdOpen">LED 화면에 「영상 넣기」 창 띄우기</button><span>→ 각 LED PC에서 파일을 고르거나 끌어다 놓기 (LED 화면에서 M키로도 열려요)</span></div>' +
+      '<div class="md-act"><span>이 관리자 PC에 넣기 (같은 PC·같은 브라우저에서 LED 화면을 띄울 때)</span>' + Object.keys(MEDIA_NM).map((k) => '<label class="fxb' + (me.indexOf(k) >= 0 ? ' on' : '') + '">' + MEDIA_NM[k] + (me.indexOf(k) >= 0 ? ' ✔' : '') + '<input type="file" accept="video/*" data-md="' + k + '" hidden></label>').join('') + '</div>';
+  }
+  document.addEventListener('click', (e) => { if (e.target.id === 'mdOpen') { send({ mediaPanel: (state.mediaPanel || 0) + 1 }, 'LED 화면에 영상 넣기 창 띄움'); toast('각 LED 화면에 「영상 넣기」 창이 떴어요'); } });
+  document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.md; if (k && e.target.files[0] && window.BWMedia) BWMedia.put(k, e.target.files[0]); });
+  window.addEventListener('bwmedia', () => renderMedia());
+  setInterval(renderMedia, 3000);
   setInterval(() => { const el = document.getElementById('cqTime'); const cs = state && cueNow(); if (el && cs) { const cue = CQ.find(cs.id); const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs)); el.textContent = len ? mmss(len - p) : mmss(p); } }, 500);
   if ($('#cuep') && CQ) {
     $('#cqList').addEventListener('click', (e) => {
@@ -627,6 +656,7 @@
     });
     $('#cqCtl').addEventListener('click', (e) => {
       const c = e.target.closest('[data-cqc]'); if (c) { cueCtl(c.dataset.cqc); return; }
+      const st = e.target.closest('[data-cqs]'); if (st) { cueStep(+st.dataset.cqs); return; }
       const m = e.target.closest('[data-cqm]'); if (m) { cqMins = +m.dataset.cqm; const cs = cueNow(); if (cs && cs.id === 'timer') cueGo('timer', { mins: cqMins, n: (cs.n || 0) + 1 }); else { renderCues(); toast(cqMins + '분 카운트다운 — #1 카운트다운 큐를 누르면 시작'); } }
     });
     $('#cqNext').onclick = () => cueMove(1);
@@ -660,7 +690,7 @@
   const VIEWS = S.views || [];
   const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'curtain', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'cue', bright: 100 }, o.oap || {}) }; };
   // 뷰 썸네일: 메인 이미지에서 그 사각형만 잘라 보여줌 (가벼운 정지 화면)
-  const viewThumb = (v) => { if (v && v.kind === 'cue') return 'background:#1a0b07 url(assets/oap_timer_poster.webp) 50% 50%/cover no-repeat'; if (v && (v.kind === 'image' || v.kind === 'video')) return 'background:#000 url(' + (v.poster || v.src) + ') 50% 50%/cover no-repeat'; if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main3.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
+  const viewThumb = (v) => { if (v && v.kind === 'cue') return 'background:#1a0b07 url(assets/oap_timer_poster.webp) 50% 50%/cover no-repeat'; if (v && (v.kind === 'image' || v.kind === 'video')) return 'background:#000 url(' + (v.poster || v.src) + ') 50% 50%/cover no-repeat'; if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main4.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
   const outUrl = (k) => { const q = new URLSearchParams(location.search); q.delete('pv'); q.set('out', k); return 'led.html?' + q.toString(); };
   const halfCnt = () => { const m = presence.filter((x) => (x.out || 'main') === 'main'); const L = m.filter((x) => x.half === 'L').length, R = m.filter((x) => x.half === 'R').length, F = m.length - L - R; return '전체 ' + F + ' · 왼쪽 ' + L + ' · 오른쪽 ' + R; };
   // OAP 영상 재생 상태 → 남은 시간 표시
@@ -682,7 +712,7 @@
       const on = k === 'main' ? !state.blackout : o.on !== false;
       const n = cnt(k);
       const v = k === 'main' ? null : VIEWS.find((x) => x.id === o.view);
-      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main3.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
+      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main4.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
       return '<div class="oc' + (on ? ' on' : ' off') + '" data-out="' + k + '">' +
         '<div class="oc-top"><div><b>' + esc(c.label || k) + '</b><small>' + esc(c.sub || '') + '</small></div><span class="oc-st ' + (n ? 'ok' : 'bad') + '"><i></i>' + (n ? n + '대 연결' : '연결 없음') + '</span></div>' +
         '<div class="oc-pv' + (k === 'main' ? ' wide' : '') + '" style="' + thumb + '"><span>' + (on ? (k === 'main' ? 'ON AIR' : esc(v ? v.name : '')) : 'OFF') + '</span></div>' +
