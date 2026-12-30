@@ -45,6 +45,16 @@
     <div class="outs-grid" id="outsGrid"></div>
   </section>
 
+  <section class="cuep" id="cuep">
+    <div class="cuep-h"><b>방송 큐 · TV + OAP</b><span>누르면 메인 LED 왼쪽 TV와 OAP LED에 동시에 나와요 · 큐시트 순서</span>
+      <div class="cuep-btns"><button type="button" class="fxb" id="cqPrev">◀ 이전 큐</button><button type="button" class="fxb cq-next" id="cqNext">다음 큐 ▶</button><button type="button" class="fxb" id="cqClear">화면 내리기</button><button type="button" class="fxb tog" id="cqTv">TV 표시</button></div></div>
+    <div class="cuep-body">
+      <div class="cuep-now"><div class="cuep-pv" id="cqPv"><div class="cuep-pvh" id="cqPvHost"></div><span id="cqPvTag">대기</span></div><div class="cuep-ctl" id="cqCtl"></div></div>
+      <div class="cuep-list" id="cqList"></div>
+    </div>
+    <div class="modal" id="cqModal" hidden><div class="mbox"><div class="mh"><b id="cqMTitle">큐 내용 고치기</b><button type="button" class="mx" id="cqMClose">닫기</button></div><p class="nmhelp">고친 내용은 서버에 저장되고, 화면에 떠 있으면 바로 바뀌어요. 비우면 기본값으로 돌아가요.</p><div class="cqfields" id="cqFields"></div><div class="nmact"><button type="button" class="fxb" id="cqMReset">기본값으로</button><button type="button" class="txgo" id="cqMSave"><b>저장</b></button></div></div></div>
+  </section>
+
   <main id="main">
     <nav class="secs" id="secs" aria-label="섹션"></nav>
     <div class="steps-wrap">
@@ -129,7 +139,7 @@
   </footer>
 </div>
 <script>
-(function(){var t=Date.now();document.write('<script src="js/config.js?t='+t+'"><\/script>');document.write('<script src="js/content.js?t='+t+'"><\/script>');document.write('<script src="js/autotext.js?t='+t+'"><\/script>');document.write('<script src="js/sync.js?t='+t+'"><\/script>');document.write('<script src="js/admin.js?t='+t+'"><\/script>');})();
+(function(){var t=Date.now();document.write('<script src="js/config.js?t='+t+'"><\/script>');document.write('<script src="js/content.js?t='+t+'"><\/script>');document.write('<script src="js/autotext.js?t='+t+'"><\/script>');document.write('<script src="js/sync.js?t='+t+'"><\/script>');document.write('<script src="js/cues.js?t='+t+'"><\/script>');document.write('<script src="js/admin.js?t='+t+'"><\/script>');})();
 </script>
 </body>
 </html>

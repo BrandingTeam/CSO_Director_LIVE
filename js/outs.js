@@ -15,7 +15,7 @@
   const CW = cfg.w, CH = cfg.h;                                  // 콘텐츠 전체 크기
   const U = OUT === 'bottom' && cfg.unitW ? (+params.get('u') || 0) : 0;   // 하단 몇 번째 LED만 (0 = 전체)
   const W = U ? cfg.unitW : CW, H = CH;                          // 이 화면이 실제로 그리는 크기
-  const DEF_VIEW = OUT === 'bottom' ? 'curtain' : 'timer';
+  const DEF_VIEW = OUT === 'bottom' ? 'curtain' : 'cue';
   const $ = (s) => document.querySelector(s);
   document.body.classList.add('out-' + OUT); if (PREVIEW) document.body.classList.add('pv');
   const stage = $('#stage');
@@ -67,7 +67,14 @@
   vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000';
   vidBox.appendChild(vid);
 
-  const show = (box) => [viewBox, imgBox, vidBox].forEach((b) => { b.style.opacity = b === box ? '1' : '0'; });
+  // ④ 방송 큐 (메인 LED TV 와 같은 화면)
+  const cueBox = layer(4);
+  const cueHost = document.createElement('div');
+  cueHost.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(' + Math.max(CW / 1920, CH / 1080) + ')';
+  cueBox.appendChild(cueHost);
+  const cueView = window.BWCues ? BWCues.mount(cueHost, { posterOnly: PREVIEW }) : null;
+  const IDLE = 'city';      // 큐가 없을 때 보여줄 라운지 화면
+  const show = (box) => [viewBox, imgBox, vidBox, cueBox].forEach((b) => { b.style.opacity = b === box ? '1' : '0'; });
   let curView = null, vidState = null;
   function setView(v, state) {
     curView = v.id;
@@ -117,8 +124,15 @@
     const q = QUAL[state.quality] ? state.quality : 'balanced';
     if (mounted && q !== quality) mountLounge(q);
     const views = S.views || [];
-    const v = views.find((x) => x.id === (o.view || DEF_VIEW) && (!x.outs || x.outs.indexOf(OUT) >= 0)) || views.find((x) => x.id === DEF_VIEW);
-    if (v.id !== curView) setView(v, state);
+    let v = views.find((x) => x.id === (o.view || DEF_VIEW) && (!x.outs || x.outs.indexOf(OUT) >= 0)) || views.find((x) => x.id === DEF_VIEW);
+    if (v.kind === 'cue') {
+      const has = cueView && cueView.show(state);
+      if (has) { if (curView !== 'cue') { stopVideo(); show(cueBox); curView = 'cue'; } }
+      else { v = views.find((x) => x.id === IDLE); if (curView !== v.id) setView(v, state); }
+    } else {
+      if (cueView) cueView.show({});
+      if (v.id !== curView) setView(v, state);
+    }
     if (v.kind === 'video') syncVideo(o.video);
     $('#blackout').classList.toggle('on', o.on === false);
     const b = o.bright == null ? 100 : o.bright;

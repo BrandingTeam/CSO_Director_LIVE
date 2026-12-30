@@ -223,7 +223,7 @@
     if (mode === 'glow') for (let i = 0; i < 5; i++) { const x = document.createElement('i'); x.style.cssText = 'left:' + (i * 1500 - 800 + rnd(i, 1) * 500).toFixed(0) + 'px;--dl:' + (i * 0.06 * d).toFixed(0) + 'ms;--h:' + (rnd(i, 2) * 60 - 30).toFixed(0) + 'deg'; f.appendChild(x); }
     if (mode === 'streak') for (let i = 0; i < 22; i++) { const x = document.createElement('i'); x.style.cssText = 'top:' + (60 + rnd(i, 1) * 960).toFixed(0) + 'px;--w:' + (1200 + rnd(i, 2) * 2600).toFixed(0) + 'px;--t:' + (2 + rnd(i, 3) * 10).toFixed(1) + 'px;--dl:' + (rnd(i, 4) * 0.45 * d).toFixed(0) + 'ms;--sp:' + (0.35 + rnd(i, 5) * 0.35).toFixed(2); f.appendChild(x); }
     if (mode === 'scan') { const x = document.createElement('i'); f.appendChild(x); }
-    scenesEl.after(f); setTimeout(() => f.remove(), Math.round(d * 1.3) + 200);   // 늦게 시작한 층까지 끝까지 옅어진 뒤 제거
+    (tvLayer || scenesEl).after(f); setTimeout(() => f.remove(), Math.round(d * 1.3) + 200);   // 늦게 시작한 층까지 끝까지 옅어진 뒤 제거
   }
 
   /* ---------- 실시간 텍스트 ---------- */
@@ -325,6 +325,33 @@
     if (hold) { const node = txCur; txHoldT = setTimeout(() => { txOut(node); if (txCur === node) txCur = null; }, hold - Math.min(age, hold)); }
   }
 
+  /* ---------- 메인 LED 왼쪽 TV 화면: 방송 큐(인포그래픽·쿠폰·영상)를 OAP 와 똑같이 ---------- */
+  const TV = { x: 2082, y: 190, w: 872, h: 458 };            // 라운지 이미지의 TV 화면 (무대 좌표)
+  const tvLayer = document.createElement('div'); tvLayer.id = 'tvLayer';
+  tvLayer.style.cssText = 'transform-origin:3480px 540px;transition:transform 1s cubic-bezier(.3,0,.2,1),opacity .8s ease;opacity:0';
+  scenesEl.after(tvLayer);
+  let tvView = null;
+  if (HALF !== 'R' && window.BWCues) {                       // 오른쪽 절반 화면에는 TV 가 없으니 그리지 않음
+    const k = Math.min(TV.w / 1920, TV.h / 1080);
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:' + TV.x + 'px;top:' + TV.y + 'px;width:' + TV.w + 'px;height:' + TV.h + 'px;overflow:hidden;background:#000';
+    const host = document.createElement('div');
+    host.style.cssText = 'position:absolute;left:' + ((TV.w - 1920 * k) / 2).toFixed(1) + 'px;top:' + ((TV.h - 1080 * k) / 2).toFixed(1) + 'px;width:1920px;height:1080px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')';
+    const glare = document.createElement('div');
+    glare.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,transparent 30%,transparent 70%,rgba(255,255,255,.04) 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.6)';
+    box.appendChild(host); box.appendChild(glare); tvLayer.appendChild(box);
+    tvView = BWCues.mount(host, { posterOnly: PREVIEW });
+  }
+  function applyTv(state, lay) {
+    if (!tvView) return;
+    const on = !(state.tv && state.tv.on === false) && wantKey === 'Lounge';
+    const has = on ? tvView.show(state) : tvView.show({});
+    tvLayer.style.opacity = on && has ? '1' : '0';
+    const base = lay.face === 'one' ? (ONE_W - 6960) / 2 : 0;
+    const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : 1;
+    tvLayer.style.transform = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+  }
+
   function apply(state) {
     if (!state) return;
     const st = resolveStep(state);
@@ -346,6 +373,7 @@
     const tk = (state.section | 0) + '-' + (state.step | 0);
     show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));
     if (cur && cur.el._lay !== lay.face + ':' + lay.shift) posLayer(cur.el, lay, faceChanged);
+    applyTv(state, lay);
     applyAuto(state);
   }
   // 자동 텍스트 포함: 지금 떠야 할 텍스트를 계산하고, 다음 자동 텍스트 시각에 다시 계산

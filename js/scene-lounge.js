@@ -1,5 +1,5 @@
 /* ============================================================
-   새 쇼케이스 메인 장면 — 라운지 (assets/lounge_main.webp, 6960×1080 = 실제 13920×2160)
+   새 쇼케이스 메인 장면 — 라운지 (assets/lounge_main3.webp, 6960×1080 = 실제 13920×2160)
    다운라이트 · 트로피 반짝임 · 진열장 조명 · 스탠드 · TV 반사 · 야경(창밖 불빛·항공등·비행기·구름)
    · 벽난로 불꽃/불씨 · 촛불 · 먼지 입자
    하단 데스크 LED / OAP LED 도 이 장면을 잘라서(뷰) 보여준다.
@@ -12,7 +12,7 @@
 <style>
 .L{position:absolute;pointer-events:none}
 .wrap{position:absolute;left:0;top:0;width:6960px;height:1080px;overflow:hidden;background:#050302}
-.bg{left:0;top:0;width:6960px;height:1080px;background:url(assets/lounge_main.webp) 50% 50%/cover no-repeat;transform-origin:50% 45%;animation:kb calc(70s / var(--spd)) ease-in-out infinite alternate}
+.bg{left:0;top:0;width:6960px;height:1080px;background:url(assets/lounge_main3.webp) 50% 50%/cover no-repeat;}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.012)}}
 /* 다운라이트 */
 .dlg{width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,210,.55),rgba(255,214,150,.12) 45%,transparent);mix-blend-mode:screen;animation:pulse calc(6s / var(--spd)) ease-in-out infinite alternate}
@@ -27,7 +27,7 @@
 .spk::after{transform:rotate(90deg)}
 @keyframes spark{0%,86%,100%{opacity:0;transform:scale(.3) rotate(0)}91%{opacity:1;transform:scale(1) rotate(20deg)}95%{opacity:.4;transform:scale(.7) rotate(35deg)}}
 /* TV 유리 반사 */
-.tv{left:2540px;top:184px;width:876px;height:472px;overflow:hidden}
+.tv{left:2080px;top:186px;width:876px;height:466px;overflow:hidden}
 .tv i{position:absolute;top:-200px;left:0;width:260px;height:900px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:translateX(-400px) rotate(18deg);animation:tvs calc(14s / var(--spd)) ease-in-out infinite}
 @keyframes tvs{0%,70%{transform:translateX(-400px) rotate(18deg)}100%{transform:translateX(1200px) rotate(18deg)}}
 /* 야경 */
@@ -73,7 +73,7 @@
   <div class="L bg"></div>
   <div class="L fwall" style="left:6720px;top:760px"></div>
   <sc-for list="{{shelves}}" as="p"><div class="L shelf" style="{{p}}"></div></sc-for>
-  <div class="L lamp" style="left:3572px;top:556px"></div>
+  <div class="L lamp" style="left:3112px;top:570px"></div>
   <div class="L tv"><i></i></div>
   <div class="L sky"><div class="cloud"></div><div class="plane"></div></div>
   <div class="L win">
@@ -107,11 +107,11 @@ class Component extends DCLogic {
     let seed = 7781;
     const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const n = (k) => Math.max(1, Math.round(k * d));
-    const L = [[1460, 30], [2080, 30], [2656, 30], [3298, 30], [4270, 80], [4676, 80], [5102, 80], [5522, 80], [5942, 80], [6352, 80]];
+    const L = [[1000, 30], [1620, 30], [2196, 30], [2836, 30], [3440, 80], [3870, 80], [4270, 80], [4676, 80], [5102, 80], [5522, 80], [5942, 80], [6352, 80]];
     const lights = L.map((p, i) => 'left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 0.9).toFixed(1) + 's');
     const cones = L.map((p, i) => 'left:' + p[0] + 'px;top:' + (p[1] + 10) + 'px;animation-delay:-' + (i * 1.3).toFixed(1) + 's');
-    const shelves = [[400, 40, 220, 600], [740, 40, 200, 600], [1630, 180, 240, 520], [1910, 180, 240, 520]].map((b, i) => 'left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;animation-delay:-' + (i * 1.2) + 's');
-    const S = [[500, 80], [512, 200], [820, 190], [806, 520], [1750, 270], [2026, 262], [1762, 452], [2030, 430], [1750, 622], [2000, 616], [2086, 618], [470, 470], [3560, 520], [2318, 664]];
+    const shelves = [[1180, 180, 220, 520], [1450, 180, 250, 520]].map((b, i) => 'left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;animation-delay:-' + (i * 1.2) + 's');
+    const S = [[1290, 270], [1566, 262], [1300, 452], [1570, 430], [1230, 480], [1644, 480], [1280, 620], [1536, 620], [1630, 624], [3100, 520], [2040, 650]];
     const sparks = S.map((p) => { const t = 5 + r() * 6; return 'left:' + p[0] + 'px;top:' + p[1] + 'px;--t:' + t.toFixed(1) + 's;animation-delay:-' + (r() * t).toFixed(1) + 's'; });
     const cols = ['#fff3d0', '#ffe2a0', '#ffffff', '#ffd27a'];
     const twinkles = [];
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     const embers = [];
     for (let i = 0; i < n(22); i++) { const s = 2 + r() * 4, t = 2 + r() * 2.5; embers.push('left:' + Math.round(6660 + r() * 150) + 'px;top:' + Math.round(880 + r() * 40) + 'px;--s:' + s.toFixed(1) + 'px;--dx:' + Math.round(-40 + r() * 80) + 'px;--t:' + t.toFixed(1) + 's;animation-delay:-' + (r() * t).toFixed(1) + 's'); }
     const motes = [];
-    for (let i = 0; i < n(40); i++) { const s = 2 + r() * 3, t = 8 + r() * 8; const x = r() < 0.6 ? 300 + r() * 2000 : 2400 + r() * 1500; motes.push('left:' + Math.round(x) + 'px;top:' + Math.round(150 + r() * 650) + 'px;--s:' + s.toFixed(1) + 'px;--dx:' + Math.round(-60 + r() * 120) + 'px;--t:' + t.toFixed(1) + 's;animation-delay:-' + (r() * t).toFixed(1) + 's'); }
+    for (let i = 0; i < n(40); i++) { const s = 2 + r() * 3, t = 8 + r() * 8; const x = r() < 0.6 ? 700 + r() * 1300 : 2000 + r() * 1800; motes.push('left:' + Math.round(x) + 'px;top:' + Math.round(150 + r() * 650) + 'px;--s:' + s.toFixed(1) + 'px;--dx:' + Math.round(-60 + r() * 120) + 'px;--t:' + t.toFixed(1) + 's;animation-delay:-' + (r() * t).toFixed(1) + 's'); }
     return { lights, shelves, sparks, twinkles, bwins, bstars, flakes, embers, motes };
   }
   renderVals() {

@@ -191,7 +191,7 @@
     document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
     $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
     renderStats();
-    renderPresets(); renderTextNow(); renderEditing(); renderBgx(); renderLay(); if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.br)) renderOuts();
+    renderPresets(); renderTextNow(); renderEditing(); renderBgx(); renderLay(); if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.br)) renderOuts(); renderCues();
   }
 
   function renderStats() {
@@ -560,12 +560,107 @@
     renderLayMap(+$('#lyPan').value);
   }
 
+  /* ---------- 방송 큐 (메인 LED TV + OAP) ---------- */
+  const CQ = window.BWCues;
+  const FL = { no: '번호 표시', code: '쿠폰 번호', reward: '보상 내용', note: '하단 안내', kicker: '윗줄 작은 글씨', head: '제목', big: '큰 숫자', unit: '단위', sub: '설명', period: '기간', i1: '순서 1', t1: '시간 1', i2: '순서 2', t2: '시간 2', i3: '순서 3', t3: '시간 3', i4: '순서 4', t4: '시간 4', label: '영상 이름', s1: '시즌 이름', from: '변경 전', to: '변경 후', note1: '안내 1', note2: '안내 2', v1: '숫자 1', u1: '단위 1', v2: '숫자 2', u2: '단위 2', v3: '숫자 3', u3: '단위 3', n1: '1위', n2: '2위', n3: '3위', p1: '1위 수치', p2: '2위 수치', p3: '3위 수치', l1: '왼쪽 제목', l2: '오른쪽 제목', foot: '하단 문구', c1: '분류 1', w1: '무기 1', c2: '분류 2', w2: '무기 2', c3: '분류 3', w3: '무기 3', c4: '분류 4', w4: '무기 4', v: '숫자', u: '단위', m1: '훈장 1 (년)', m2: '훈장 2 (년)', q: '질문', who: '질문 출처', no1: '쿠폰 A 번호표시', code1: '쿠폰 A', no2: '쿠폰 B 번호표시', code2: '쿠폰 B' };
+  const cueNow = () => state.cue || null;
+  const cueLen = (cue, cs) => (cue.type === 'timer' ? CQ.totalLen(CQ.TIMERS[(cs && cs.mins) || 15] || CQ.TIMERS[15]) : (cue.len || 0));
+  const cuePos = (cs) => (!cs ? 0 : cs.play === 'play' ? (+cs.pos || 0) + (Date.now() - (+cs.at || Date.now())) / 1000 : (+cs.pos || 0));
+  let cqMins = 15, cqPreview = null;
+  function cueGo(id, extra) {
+    if (locked) return;
+    const cue = CQ.find(id); if (!cue) return;
+    const isVid = cue.type === 'video' || cue.type === 'timer';
+    const cs = Object.assign({ id, n: ((cueNow() || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now() }, cue.type === 'timer' ? { mins: cqMins } : {}, extra || {});
+    send({ cue: cs }, '큐 ▶ ' + cue.oap + ' ' + cue.title);
+  }
+  function cueMove(d) {
+    const c = cueNow(); let i = c ? CQ.CUES.findIndex((x) => x.id === c.id) : -1;
+    i = Math.max(0, Math.min(CQ.CUES.length - 1, i + d));
+    cueGo(CQ.CUES[i].id);
+  }
+  function cueCtl(action) {
+    const cs = cueNow(); if (!cs || locked) return; const cue = CQ.find(cs.id); if (!cue) return;
+    const n = Object.assign({}, cs);
+    if (action === 'pause') { n.pos = cuePos(cs); n.play = 'pause'; n.at = 0; }
+    else if (action === 'resume') { n.play = 'play'; n.at = Date.now(); }
+    else if (action === 'restart') { n.pos = 0; n.play = 'play'; n.at = Date.now(); }
+    else if (action === 'stop') { n.pos = 0; n.play = 'pause'; n.at = 0; }
+    send({ cue: n }, cue.title + ' ▶ ' + ({ pause: '일시정지', resume: '계속', restart: '처음부터', stop: '정지' }[action]));
+  }
+  function renderCues() {
+    if (!$('#cqList') || !CQ) return;
+    const cs = cueNow(), curId = cs && cs.id;
+    let html = '', sec = '';
+    CQ.CUES.forEach((c) => {
+      if (c.sec !== sec) { sec = c.sec; html += '<div class="cq-sec">' + esc(sec) + '</div>'; }
+      const ed = state.cueEdits && state.cueEdits[c.id];
+      const f = CQ.fieldsOf(c, state.cueEdits);
+      const sub = c.type === 'coupon' ? f.code : c.type === 'qa' ? f.q : c.type === 'coupon2' ? f.code1 + ' · ' + f.code2 : (f.head || f.label || '');
+      html += '<button type="button" class="cq-it' + (c.id === curId ? ' on' : '') + (c.type === 'video' || c.type === 'timer' ? ' vid' : '') + '" data-cq="' + c.id + '"><span class="o">' + esc(c.oap) + '</span><span class="t"><b>' + esc(c.title) + (ed ? ' <em>수정됨</em>' : '') + '</b><small>' + esc(sub) + '</small></span>' + (Object.keys(c.f || {}).length ? '<span class="e" data-cqe="' + c.id + '" title="내용 고치기">✎</span>' : '') + '</button>';
+    });
+    $('#cqList').innerHTML = html;
+    $('#cqTv').classList.toggle('on', !(state.tv && state.tv.on === false));
+    $('#cqTv').textContent = (state.tv && state.tv.on === false) ? 'TV 표시 꺼짐' : 'TV 표시 켜짐';
+    // 지금 송출 중 미리보기
+    if (!cqPreview) { cqPreview = CQ.mount($('#cqPvHost'), { posterOnly: true }); const fitPv = () => { $('#cqPvHost').style.transform = 'scale(' + ($('#cqPv').clientWidth / 1920) + ')'; }; fitPv(); if (window.ResizeObserver) new ResizeObserver(fitPv).observe($('#cqPv')); }
+    const has = cqPreview.show(state);
+    const cue = curId ? CQ.find(curId) : null;
+    $('#cqPvTag').textContent = cue ? cue.oap + ' · ' + cue.title : '대기 — 큐 없음';
+    $('#cqPv').classList.toggle('live', !!has);
+    let ctl = '';
+    if (cue && (cue.type === 'timer' || cue.type === 'video')) {
+      const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs));
+      ctl += '<div class="oc-vid"><div class="vt"><b id="cqTime">' + (len ? mmss(len - p) : mmss(p)) + '</b><small>' + (len ? '남은 시간' : '재생 시간') + ' · ' + (cs.play === 'play' ? '재생 중' : '일시정지') + '</small></div><div class="vb"><button type="button" data-cqc="restart">▶ 처음부터</button>' + (cs.play === 'play' ? '<button type="button" data-cqc="pause">❚❚ 일시정지</button>' : '<button type="button" data-cqc="resume">▶ 계속</button>') + '<button type="button" data-cqc="stop">■ 정지</button></div></div>';
+    }
+    ctl += '<div class="cq-mins"><span>카운트다운 길이</span>' + [10, 15, 30].map((m) => '<button type="button" data-cqm="' + m + '" class="' + (((cue && cue.type === 'timer' && cs.mins) || cqMins) === m ? 'on' : '') + '">' + m + '분</button>').join('') + '</div>';
+    $('#cqCtl').innerHTML = ctl;
+  }
+  setInterval(() => { const el = document.getElementById('cqTime'); const cs = state && cueNow(); if (el && cs) { const cue = CQ.find(cs.id); const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs)); el.textContent = len ? mmss(len - p) : mmss(p); } }, 500);
+  if ($('#cuep') && CQ) {
+    $('#cqList').addEventListener('click', (e) => {
+      const ed = e.target.closest('[data-cqe]'); if (ed) { e.stopPropagation(); openCueEdit(ed.dataset.cqe); return; }
+      const b = e.target.closest('[data-cq]'); if (!b) return;
+      const cs = cueNow();
+      if (cs && cs.id === b.dataset.cq) { if (confirm('지금 나가는 큐예요. 내릴까요?')) send({ cue: null }, '큐 내림'); return; }
+      cueGo(b.dataset.cq);
+    });
+    $('#cqCtl').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-cqc]'); if (c) { cueCtl(c.dataset.cqc); return; }
+      const m = e.target.closest('[data-cqm]'); if (m) { cqMins = +m.dataset.cqm; const cs = cueNow(); if (cs && cs.id === 'timer') cueGo('timer', { mins: cqMins, n: (cs.n || 0) + 1 }); else { renderCues(); toast(cqMins + '분 카운트다운 — #1 카운트다운 큐를 누르면 시작'); } }
+    });
+    $('#cqNext').onclick = () => cueMove(1);
+    $('#cqPrev').onclick = () => cueMove(-1);
+    $('#cqClear').onclick = () => { if (cueNow()) send({ cue: null }, 'TV · OAP 큐 내림'); };
+    $('#cqTv').onclick = () => { const on = !(state.tv && state.tv.on === false); send({ tv: { on: !on } }, on ? 'TV 표시 끔' : 'TV 표시 켬'); };
+  }
+  let cqEditId = null;
+  function openCueEdit(id) {
+    if (locked) return;
+    const cue = CQ.find(id); if (!cue) return; cqEditId = id;
+    const cur = CQ.fieldsOf(cue, state.cueEdits);
+    $('#cqMTitle').textContent = cue.oap + ' · ' + cue.title;
+    $('#cqFields').innerHTML = Object.keys(cue.f).map((k) => '<label class="nmrow"><span class="no" style="width:120px;font-family:var(--sans);font-size:13px">' + esc(FL[k] || k) + '</span><input data-k="' + k + '" value="' + esc(cur[k]) + '" placeholder="' + esc(cue.f[k]) + '"></label>').join('');
+    $('#cqModal').hidden = false;
+  }
+  if ($('#cqModal')) {
+    $('#cqMClose').onclick = () => { $('#cqModal').hidden = true; };
+    $('#cqModal').addEventListener('click', (e) => { if (e.target.id === 'cqModal') $('#cqModal').hidden = true; });
+    $('#cqMReset').onclick = () => { $('#cqFields').querySelectorAll('input').forEach((i) => { i.value = i.placeholder; }); };
+    $('#cqMSave').onclick = () => {
+      const cue = CQ.find(cqEditId); if (!cue) return;
+      const d = {}; $('#cqFields').querySelectorAll('input').forEach((i) => { const v = i.value.trim(); if (v && v !== cue.f[i.dataset.k]) d[i.dataset.k] = v; });
+      const all = Object.assign({}, state.cueEdits || {}); if (Object.keys(d).length) all[cqEditId] = d; else delete all[cqEditId];
+      send({ cueEdits: all }, '큐 내용 저장 ▶ ' + cue.title); $('#cqModal').hidden = true;
+    };
+  }
+
   /* ---------- LED 출력 3종 (메인 · 하단 · OAP) ---------- */
   const OUTS = S.outputs || {};
   const VIEWS = S.views || [];
-  const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'curtain', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'timer', bright: 100 }, o.oap || {}, { video: Object.assign({ state: 'stop', pos: 0, at: 0 }, (o.oap || {}).video || {}) }) }; };
+  const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'curtain', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'cue', bright: 100 }, o.oap || {}) }; };
   // 뷰 썸네일: 메인 이미지에서 그 사각형만 잘라 보여줌 (가벼운 정지 화면)
-  const viewThumb = (v) => { if (v && (v.kind === 'image' || v.kind === 'video')) return 'background:#000 url(' + (v.poster || v.src) + ') 50% 50%/cover no-repeat'; if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
+  const viewThumb = (v) => { if (v && v.kind === 'cue') return 'background:#1a0b07 url(assets/oap_timer_poster.webp) 50% 50%/cover no-repeat'; if (v && (v.kind === 'image' || v.kind === 'video')) return 'background:#000 url(' + (v.poster || v.src) + ') 50% 50%/cover no-repeat'; if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main3.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
   const outUrl = (k) => { const q = new URLSearchParams(location.search); q.delete('pv'); q.set('out', k); return 'led.html?' + q.toString(); };
   const halfCnt = () => { const m = presence.filter((x) => (x.out || 'main') === 'main'); const L = m.filter((x) => x.half === 'L').length, R = m.filter((x) => x.half === 'R').length, F = m.length - L - R; return '전체 ' + F + ' · 왼쪽 ' + L + ' · 오른쪽 ' + R; };
   // OAP 영상 재생 상태 → 남은 시간 표시
@@ -587,7 +682,7 @@
       const on = k === 'main' ? !state.blackout : o.on !== false;
       const n = cnt(k);
       const v = k === 'main' ? null : VIEWS.find((x) => x.id === o.view);
-      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
+      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main3.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
       return '<div class="oc' + (on ? ' on' : ' off') + '" data-out="' + k + '">' +
         '<div class="oc-top"><div><b>' + esc(c.label || k) + '</b><small>' + esc(c.sub || '') + '</small></div><span class="oc-st ' + (n ? 'ok' : 'bad') + '"><i></i>' + (n ? n + '대 연결' : '연결 없음') + '</span></div>' +
         '<div class="oc-pv' + (k === 'main' ? ' wide' : '') + '" style="' + thumb + '"><span>' + (on ? (k === 'main' ? 'ON AIR' : esc(v ? v.name : '')) : 'OFF') + '</span></div>' +

@@ -39,7 +39,8 @@ a.c.t{border-color:#2a7f85}
     <div class="c2"><a class="c" data-out="main" data-half="L" href="led.html?out=main&half=L"><b>메인 LED 왼쪽 절반</b><span>6,960 × 2,160</span></a><a class="c" data-out="main" data-half="R" href="led.html?out=main&half=R"><b>메인 LED 오른쪽 절반</b><span>6,960 × 2,160</span></a></div>
     <a class="c" data-out="bottom" href="led.html?out=bottom"><b>하단 LED (데스크 앞면) · 960 × 540 × 2개</b><span>두 개를 한 화면(1,920 × 540)으로 송출할 때.</span></a>
     <div class="c2"><a class="c" data-out="bottom" data-u="1" href="led.html?out=bottom&u=1"><b>하단 LED 왼쪽 1번</b><span>960 × 540</span></a><a class="c" data-out="bottom" data-u="2" href="led.html?out=bottom&u=2"><b>하단 LED 오른쪽 2번</b><span>960 × 540</span></a></div>
-    <a class="c" data-out="oap" href="led.html?out=oap"><b>OAP LED · 1,920 × 1,080</b><span>15분 타이머 영상 · 재생/정지는 관리자에서.</span></a>
+    <a class="c" data-out="oap" href="led.html?out=oap"><b>OAP LED · 1,920 × 1,080</b><span>방송 큐(카운트다운 · 쿠폰 · 인포그래픽 · 영상)를 메인 TV와 동시에 송출.</span></a>
+    <a class="c" data-out="oap" data-audio="1" href="led.html?out=oap&audio=1"><b>OAP LED + 소리</b><span>영상 소리를 낼 PC 한 대만 · 열고 화면을 한 번 클릭하세요.</span></a>
   </div>
   <div class="m" id="info"></div>
 </main>
@@ -48,7 +49,7 @@ a.c.t{border-color:#2a7f85}
   const q = location.search;
   document.getElementById('aAdmin').href = 'admin.html' + q;
   document.getElementById('aTab').href = 'tablet.html' + q;
-  document.querySelectorAll('[data-out]').forEach(function(a){var p=new URLSearchParams(q);p.set('out',a.dataset.out);if(a.dataset.half)p.set('half',a.dataset.half);if(a.dataset.u)p.set('u',a.dataset.u);a.href='led.html?'+p.toString();});
+  document.querySelectorAll('[data-out]').forEach(function(a){var p=new URLSearchParams(q);p.set('out',a.dataset.out);if(a.dataset.half)p.set('half',a.dataset.half);if(a.dataset.u)p.set('u',a.dataset.u);if(a.dataset.audio)p.set('audio','1');a.href='led.html?'+p.toString();});
   document.getElementById('info').innerHTML = '방: <code>' + Sync.room + '</code> · 연결 방식: <code>' + (Sync.mode === 'firebase' ? 'Firebase (원격)' : '로컬 테스트') + '</code> · 리허설은 주소 뒤에 <code>?room=showcase-rehearsal</code>';
 </script>
 </body>
