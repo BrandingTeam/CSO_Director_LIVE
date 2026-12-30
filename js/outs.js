@@ -32,7 +32,8 @@
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;transform:translateX(' + (U ? -(U - 1) * cfg.unitW : 0) + 'px)';
   $('#scenes').appendChild(root);
-  const layer = (z) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s ease;z-index:' + z; root.appendChild(d); return d; };
+  const LTR = 'opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease';
+  const layer = (z) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;opacity:0;transform:scale(1.08);filter:blur(10px);transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease;will-change:opacity,transform;z-index:' + z; root.appendChild(d); return d; };
   const css = document.createElement('style');
   css.textContent = '.oshine{position:absolute;overflow:hidden;mix-blend-mode:screen;pointer-events:none}' +
     '.oshine i{position:absolute;top:-50%;left:0;width:30%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-20deg);animation:oshine 9s ease-in-out infinite}' +
@@ -79,8 +80,13 @@
     const bBox = document.createElement('div'); bBox.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:540px;z-index:6;transform-origin:0 0;transform:scale(' + (CW / 1920) + ')';
     root.appendChild(bBox); bottomCue = BWCues.mountBottom(bBox);
   }
-  const IDLE = 'city';      // 큐가 없을 때 보여줄 라운지 화면
-  const show = (box) => [viewBox, imgBox, vidBox, cueBox].forEach((b) => { b.style.opacity = b === box ? '1' : '0'; });
+  const IDLE = OUT === 'oap' ? 'tv' : 'city';      // 큐가 없을 때 보여줄 라운지 화면 (OAP 는 TV 스탠드)
+  // 화면 전환: 새 화면은 살짝 크게·흐리게 → 제자리로, 이전 화면은 작아지며 흐려져 사라짐
+  const show = (box) => [viewBox, imgBox, vidBox, cueBox].forEach((b) => {
+    const on = b === box, was = b.style.opacity === '1';
+    if (on) { if (!was) { b.style.transition = 'none'; b.style.transform = 'scale(1.08)'; b.style.filter = 'blur(10px)'; void b.offsetWidth; b.style.transition = LTR; } b.style.opacity = '1'; b.style.transform = 'scale(1)'; b.style.filter = 'none'; }
+    else { b.style.opacity = '0'; if (was) { b.style.transform = 'scale(.94)'; b.style.filter = 'blur(8px)'; } }
+  });
   let curView = null, vidState = null;
   function setView(v, state) {
     curView = v.id;

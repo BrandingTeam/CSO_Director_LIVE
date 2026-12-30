@@ -651,7 +651,7 @@
       const ed = e.target.closest('[data-cqe]'); if (ed) { e.stopPropagation(); openCueEdit(ed.dataset.cqe); return; }
       const b = e.target.closest('[data-cq]'); if (!b) return;
       const cs = cueNow();
-      if (cs && cs.id === b.dataset.cq) { if (confirm('지금 나가는 큐예요. 내릴까요?')) send({ cue: null }, '큐 내림'); return; }
+      if (cs && cs.id === b.dataset.cq) { if (cueStep(1)) return; if (confirm('지금 나가는 큐예요. 내릴까요?')) send({ cue: null }, '큐 내림'); return; }   // 공개 남은 큐는 다시 누르면 한 장씩 공개
       cueGo(b.dataset.cq);
     });
     $('#cqCtl').addEventListener('click', (e) => {

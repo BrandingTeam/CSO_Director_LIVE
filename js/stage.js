@@ -340,6 +340,12 @@
     host.style.cssText = 'position:absolute;left:0;top:0;width:' + HW + 'px;height:1080px;transform-origin:0 0;transform:scale(' + k.toFixed(5) + ')';
     const glare = document.createElement('div');
     glare.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,transparent 30%,transparent 70%,rgba(255,255,255,.04) 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.6)';
+    // TV 유리 반짝임: TV 크기에 맞춰 대각선 빛이 가끔 한 번 훑고 지나감
+    const sw = document.createElement('i');
+    sw.style.cssText = 'position:absolute;top:' + (-TV.h * 0.4) + 'px;left:0;width:' + Math.round(TV.w * 0.22) + 'px;height:' + Math.round(TV.h * 1.8) + 'px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 45%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.07) 55%,transparent);animation:tvSweep 14s ease-in-out infinite;mix-blend-mode:screen';
+    const kf = document.createElement('style');
+    kf.textContent = '@keyframes tvSweep{0%,70%{transform:translateX(' + (-TV.w * 0.4) + 'px) rotate(18deg)}100%{transform:translateX(' + (TV.w * 1.3) + 'px) rotate(18deg)}}';
+    document.head.appendChild(kf); glare.style.overflow = 'hidden'; glare.appendChild(sw);
     box.appendChild(host); box.appendChild(glare); tvLayer.appendChild(box);
     tvView = BWCues.mount(host, { posterOnly: PREVIEW });
   }

@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'sc-09',
+  build: 'sc-13',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -109,12 +109,12 @@ window.SHOWCASE = {
   views: [
     { id: 'curtain', name: '커튼 로고', kind: 'image', src: 'assets/bottom_curtain.webp', outs: ['bottom'], shine: [708, 132, 506, 66] },
     { id: 'cue', name: '방송 큐 (TV와 같이)', kind: 'cue', outs: ['oap'] },
-    { id: 'city', name: '창밖 야경', rect: [4904, 160, 1392, 783] },
-    { id: 'fire', name: '벽난로', rect: [5920, 404, 1040, 585] },
-    { id: 'tv', name: 'TV 화면', rect: [1341, 35, 1700, 956] },
-    { id: 'trophy', name: '트로피 진열장', rect: [560, 140, 1000, 563] },
-    { id: 'wood', name: '우드 수납장', rect: [2300, 730, 560, 315] },
-    { id: 'black', name: '검은 화면', rect: null }
+    { id: 'city', name: '창밖 야경', rect: [4904, 160, 1392, 783], outs: ['bottom'] },
+    { id: 'fire', name: '벽난로', rect: [5920, 404, 1040, 585], outs: ['bottom'] },
+    { id: 'tv', name: 'TV 스탠드', rect: [1341, 35, 1700, 956], outs: ['oap', 'bottom'] },
+    { id: 'trophy', name: '트로피 진열장', rect: [560, 140, 1000, 563], outs: ['bottom'] },
+    { id: 'wood', name: '우드 수납장', rect: [2300, 730, 560, 315], outs: ['bottom'] },
+    { id: 'black', name: '검은 화면', rect: null, outs: ['bottom'] }
   ],
 
   sections: [

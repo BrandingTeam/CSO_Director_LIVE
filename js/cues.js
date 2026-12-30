@@ -20,7 +20,8 @@
     { id: 'play', oap: '#8', sec: '2026년 회고', type: 'clock', title: '총 플레이 시간 (시계)', f: { head: '2026년 카스온라인 총 플레이 시간', v1: '63,147,337', u1: '시간', v2: '2,631,139', u2: '일', v3: '7,209', u3: '년', sub: '' } },
     { id: 'modes', oap: '#9', sec: '2026년 회고', type: 'rank', steps: 3, title: '한국 인기 모드 TOP 3 · 퀴즈 (3위부터 공개)', f: { head: '2026년 한국 인기 모드 TOP 3', quiz: '1위는 과연 어떤 모드일까요?', n1: '좀비 클래식', n2: '좀비 시나리오', n3: '좀비 히어로', p1: '', p2: '', p3: '' } },
     { id: 'zk', oap: '#10', sec: '2026년 회고', type: 'versus', steps: 1, imgs: ['human', 'heavy'], title: '좀비 처치 vs 인간 감염 · 퀴즈', f: { head: '2026년 좀비 처치 vs 인간 감염', quiz: '어느 쪽이 더 많았을까요?', l1: '좀비 처치', s1: '인간이 좀비를 물리친 횟수', v1: '464,342,008', l2: '인간 감염', s2: '좀비가 인간을 감염시킨 횟수', v2: '376,346,585', win: '인간 승리!' } },
-    { id: 'classes', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '좀비 · 초월 클래스 1위 (카드 공개)', imgs: ['zombie', 'eric'], favs: ['anemone', 'litshuka'], f: { head: '2026년 가장 많이 선택된 클래스', l1: '좀비 클래스 1위', n1: '노멀 좀비', l2: '초월 클래스 1위', n2: '불사신 에릭', fl1: '디렉터 최애', fn1: '알파카 아네모네', fl2: '해달 최애', fn2: '길잡이 리트슈카' } },
+    { id: 'classes', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '좀비 · 초월 클래스 1위 (카드 공개)', imgs: ['zombie', 'eric'], f: { head: '2026년 가장 많이 선택된 클래스', l1: '좀비 클래스 1위', n1: '노멀 좀비', l2: '초월 클래스 1위', n2: '불사신 에릭' } },
+    { id: 'favs', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '디렉터 · 해달 최애 캐릭터 맞추기 (카드 공개)', imgs: ['anemone', 'litshuka'], f: { kick: 'QUIZ', head: '디렉터와 해달의 최애 캐릭터를 맞춰보세요!', l1: '디렉터 최애', n1: '알파카 아네모네', l2: '해달 최애', n2: '길잡이 리트슈카' } },
     { id: 'weapons', oap: '#12', sec: '2026년 회고', type: 'grid4', steps: 4, title: '많이 사용된 무기 (카드 공개)', imgs: ['frostviper', 'musket', 'brionac', 'lycaon'], f: { head: '2026년 가장 많이 사용된 무기', c1: '주무기', w1: '프로스트 바이퍼', c2: '보조무기', w2: '화승총', c3: '근접무기', w3: '브류나크', c4: '투척무기', w4: '리카온', sub: '' } },
     { id: 'maps', oap: '#13', sec: '2026년 회고', type: 'maps', title: '스튜디오 맵 제작 수 (망치)', f: { head: '2026년 스튜디오 맵 제작 수', v: '57,143', u: '맵', sub: '창의적인 맵을 만들어주신 제작자 여러분 감사합니다' } },
     { id: 'medals', oap: '#14', sec: '2026년 회고', type: 'medals', title: '5년 / 10년 특별 훈장', imgs: ['medal5', 'medal10'], f: { head: '오랜 시간 함께해주신 카서 여러분께', m1: '5', m2: '10', sub: '1월 7일 점검 이후 플레이 기간에 따라 자동 지급' } },
@@ -182,14 +183,14 @@
 .cq .item b{font-size:30px;font-weight:700;color:#f4e6c8;white-space:nowrap}
 .cq .item span{font-family:'Bebas Neue',sans-serif;font-size:64px;color:#ffe2a6;line-height:1}
 .cq .badgeRow{display:flex;align-items:center;gap:60px}
-.cq .badgeRow img{height:300px;filter:drop-shadow(0 0 40px rgba(255,200,90,.5))}
+.cq .badgeRow img{height:380px;filter:drop-shadow(0 0 40px rgba(255,200,90,.5))}
 .cq .spin{animation:cqSpin 5s ease-in-out infinite}
 @keyframes cqSpin{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
 .cq .stat.wide{max-width:none;width:1400px;flex-direction:row;justify-content:center;align-items:baseline;gap:24px;padding:30px 40px}
 .cq .stat.wide .u{font-size:70px}
 .cq .stat .lab{margin:0}
 .cq .vsb{width:720px;max-width:none;flex:none}
-.cq .body.duo{gap:22px;top:120px}
+.cq .body.duo{gap:22px;top:70px;bottom:60px}
 .cq .card.ch{width:600px;padding:26px 30px}
 .cq .card.ch img{height:420px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
 .cq .favs{display:flex;gap:40px}
@@ -203,7 +204,7 @@
 .cq .mimg b{font-family:'Bebas Neue','Noto Sans KR',sans-serif;font-size:110px;color:#ffe2a6;line-height:1}
 .cq .mimg b small{font-family:'Noto Sans KR',sans-serif;font-size:40px;margin-left:10px;color:#e8d3a8}
 /* 하단 LED 쿠폰 (1920×540, 아래쪽은 가려지므로 위쪽에) */
-.cqb{position:absolute;left:0;top:0;width:1920px;height:540px;overflow:hidden;color:#f4e6c8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:linear-gradient(180deg,rgba(26,11,7,.96) 0%,rgba(26,11,7,.92) 64%,rgba(26,11,7,.55) 100%)}
+.cqb{position:absolute;left:0;top:0;width:1920px;height:540px;overflow:hidden;color:#f4e6c8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:transparent}
 .cqb .row{position:absolute;left:24px;right:24px;top:12px;height:290px;display:flex;align-items:center;gap:30px;border-radius:22px;background:linear-gradient(135deg,#f6e7c4,#e2c48a);color:#3b1a0c;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
 .cqb .row .l{width:250px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6}
 .cqb .row .l small{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.3em}
@@ -214,12 +215,14 @@
 .cqb .row .c .rew{font-size:30px;color:#5a2a14;font-weight:700}
 .cqb .row .its{display:flex;gap:14px;padding-right:30px}
 .cqb .row .it{display:flex;flex-direction:column;align-items:center;gap:2px}
-.cqb .row .it img{height:130px;width:auto;max-width:200px;object-fit:contain}
+.cqb .row .it img{height:108px;width:auto;max-width:200px;object-fit:contain}
 .cqb .row .it span{font-family:'Bebas Neue',sans-serif;font-size:48px;color:#7a1020;line-height:1}
-.cqb .note{position:absolute;left:0;right:0;top:316px;text-align:center;font-size:30px;color:#e2c48a;font-weight:500}
+.cqb .note{position:absolute;left:50%;top:316px;transform:translateX(-50%);white-space:nowrap;padding:6px 22px;border-radius:999px;background:rgba(20,6,4,.55);text-align:center;font-size:30px;color:#f4e6c8;font-weight:500;text-shadow:0 2px 8px #000}
 .cqb .row{animation:cqbIn 1s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cqbIn{from{opacity:0;transform:translateY(-80px) scale(.9)}to{opacity:1;transform:none}}
 .cqb .row::before{content:'';position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 4px #ffe2a6;animation:cqbGlow 2s ease-in-out infinite alternate;pointer-events:none}@keyframes cqbGlow{from{opacity:.2}to{opacity:1}}
-.cqb .row.two{height:146px;top:10px}.cqb .row.two+.row.two{top:166px}
+.cqb .row.two{height:150px;top:10px}.cqb .row.two+.row.two{top:172px}
+.cqb .bn{margin-top:8px;display:inline-block;align-self:flex-start;padding:6px 16px;border-radius:8px;background:rgba(122,16,32,.12);border:1px solid rgba(122,16,32,.35);font-family:'GmarketSans',sans-serif;font-weight:500;font-size:24px;color:#7a1020;white-space:nowrap}
+.cqb .row.two .bn{align-self:flex-end;margin-top:6px;font-size:20px;padding:4px 12px}
 .cqb .row.two .l b{font-size:70px}.cqb .row.two .l small{font-size:22px}
 .cqb.two .note{top:322px}
 .cqb .shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);transform:translateX(-100%);animation:cqShine 4.5s ease-in-out 1s infinite;pointer-events:none}
@@ -258,7 +261,7 @@
 .cq .mode .mn{font-size:54px;text-align:center;line-height:1.2;padding:0 20px}
 .cq .mode.r1 .face.front{background:linear-gradient(170deg,#7a5418,#2a1606);box-shadow:0 0 90px rgba(255,200,90,.6)}
 /* 클래스 · 무기 카드 */
-.cq .flip.cls{width:540px;height:510px}
+.cq .flip.cls{width:600px;height:640px}
 .cq .flip.cls .cimg{height:320px;display:flex;align-items:flex-end;justify-content:center}
 .cq .flip.cls .cimg img{max-height:320px;max-width:480px;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
 .cq .flip.cls .nm{font-size:56px}
@@ -287,7 +290,7 @@
 .cq .psub b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:70px;color:#f4e6c8;margin-right:8px}
 .cq .psub i{font-style:normal;opacity:.5}
 /* 좀비 처치 vs 인간 감염 */
-.cq .vsbody{gap:18px;top:120px}
+.cq .vsbody{gap:10px;top:50px;bottom:30px}
 .cq .arena{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:40px;width:1700px;height:700px}
 .cq .side{position:relative;width:700px;height:700px;display:flex;align-items:flex-end;justify-content:center}
 .cq .who{position:relative;z-index:2;max-height:560px;max-width:520px;object-fit:contain;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .2s,filter 1.2s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))}
@@ -327,6 +330,34 @@
 .cq .blocks i:nth-child(3n){background:linear-gradient(135deg,#7a1020,#4a0812)}.cq .blocks i:nth-child(4n){background:linear-gradient(135deg,#3f6f8f,#1f3a4f)}
 @keyframes cqBlock{from{opacity:0;transform:translateY(-120px) scale(.6)}to{opacity:.9;transform:none}}
 .cqwide .cq{width:100%}.cqwide .cq video{object-fit:contain}
+/* 클래스 카드: 상반신까지 크게 + 하단 검정 그라데이션 위 텍스트 */
+.cq .flip.cls .face.front{justify-content:flex-end;padding:0}
+.cq .flip.cls .bust{position:absolute;left:50%;top:20px;width:100%;height:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 0}
+.cq .flip.cls .cap{position:absolute;left:0;right:0;bottom:0;padding:120px 20px 30px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 45%,#000)}
+.cq .flip.cls .cap .lab{font-size:30px;color:#d9b36c}
+.cq .flip.cls .cap .nm{font-size:60px;color:#fff;text-shadow:0 3px 12px #000}
+/* 방송 순서 (세로로 차르륵) */
+.cq .agv{display:flex;flex-direction:column;gap:18px;width:1300px}
+.cq .agv .it{display:flex;align-items:center;gap:40px;padding:22px 46px;border-radius:18px;background:linear-gradient(90deg,rgba(217,179,108,.22),rgba(255,226,166,.04));border:1px solid rgba(217,179,108,.4);text-align:left;animation:cqRoll .7s cubic-bezier(.2,.9,.3,1.2) both}
+.cq .agv .no{font-family:'Bebas Neue',sans-serif;font-size:96px;line-height:.9;color:#ffe2a6;width:110px}
+.cq .agv .t{flex:1;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:60px}
+.cq .agv .tm{font-family:'Bebas Neue',sans-serif;font-size:60px;color:#d9b36c}
+@keyframes cqRoll{from{opacity:0;transform:translateY(-60px) rotateX(70deg)}to{opacity:1;transform:none}}
+/* 처치 vs 감염: 캐릭터 크게, 승리 텍스트는 다 쌓인 뒤 두둥 */
+.cq .arena{height:790px}
+.cq .side{height:790px}
+.cq .who{max-height:650px;max-width:600px}
+.cq .sl{bottom:10px;padding:60px 0 6px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7) 50%)}
+.cq .vmid{top:34%}
+.cq .vmid .qz{font-size:34px}
+.cq .vmid .wn{transition:none;transform:scale(3);opacity:0}
+.cq .vmid .wn.rv{animation:cqSlam .55s cubic-bezier(.3,1.5,.5,1) 3.1s both}
+@keyframes cqSlam{0%{opacity:0;transform:scale(3.2)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.cq.done .arena{animation:cqShake .45s ease 3.25s both}
+@keyframes cqShake{0%,100%{transform:none}20%{transform:translate(-14px,6px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-2px)}}
+.cq .sv{transition:all .8s 3.6s}
+.cq.done .win .who{transition-delay:3.1s}
+.cq.done .lose .who{transition-delay:3.1s}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -339,7 +370,7 @@
   const codeFs = (v, w, max) => Math.round(Math.min(max, w / Math.max(1, String(v).length)));
   const items = (cue, size) => (cue.items || []).map((it, i) => '<div class="item in d' + Math.min(5, i + 2) + '"><img src="' + IMG(it[0]) + '" alt=""><b>' + esc(it[1]) + '</b><span>× ' + it[2] + '</span></div>').join('');
   const numSpan = (v, cls) => '<span class="num' + (cls ? ' ' + cls : '') + '"' + (isNum(v) ? ' data-count="' + esc(String(v).replace(/,/g, '')) + '"' : '') + '>' + esc(v) + '</span>';
-  const top = (cue) => '<div class="top"><span>COUNTER-STRIKE ONLINE · DIRECTOR LIVE</span><i>' + esc(cue.sec) + '</i></div>';
+  const top = () => '';   // 상단 'COUNTER-STRIKE ONLINE · DIRECTOR LIVE / 구간명' 줄은 표시하지 않음
   const LOGO = '<img class="clogo" src="' + IMG('cso_logo') + '" alt="">';
   // 카드: 뒷면(카스온라인 로고) → 클릭(공개) 하면 뒤집혀서 앞면
   const flip = (k, front, back, cls) => '<div class="flip ' + (cls || '') + '" data-s="' + k + '"><div class="fl"><div class="face back">' + (back || '') + '<div class="lat"></div>' + LOGO + '<b class="qm">?</b></div><div class="face front">' + front + '</div></div></div>';
@@ -354,8 +385,8 @@
     switch (cue.type) {
       case 'coupon': return T + '<div class="body"><div class="kick in">COUPON OPEN</div><div class="ticket in d1"><div class="l"><small>COUPON</small><b>' + esc((f.no || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, 1000, 92) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div><div class="shine"></div></div>' + (cue.items ? '<div class="items">' + items(cue) + '</div>' : '') + '<div class="note in d5">' + esc(f.note) + '</div></div>';
       case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f['code' + i], 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
-      case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '') + '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div></div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
-      case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agenda">' + [1, 2, 3, 4].map((i) => '<div class="it in d' + (i + 1) + '"><span class="no">0' + i + '</span><div><div class="t">' + esc(f['i' + i]) + '</div><div class="tm">' + esc(f['t' + i]) + '</div></div></div>').join('') + '</div></div>';
+      case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div>') + '</div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
+      case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agv">' + [1, 2, 3, 4].map((i) => '<div class="it" style="animation-delay:' + (0.5 + i * 0.28).toFixed(2) + 's"><span class="no">0' + i + '</span><span class="t">' + esc(f['i' + i]) + '</span><span class="tm">' + esc(f['t' + i]) + '</span></div>').join('') + '</div></div>';
       case 'schedule': return T + '<div class="body"><div class="kick in">NOTICE</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2">' + esc(f.s1) + ' 종료일 변경</div><div class="sched in d3"><span class="old">' + esc(f.from) + '</span><span class="arr">→</span><span class="new">' + esc(f.to) + '</span></div><div class="rule in d4"></div><div class="sub in d4">' + esc(f.note1) + '</div><div class="note in d5">' + esc(f.note2) + '</div></div>';
       case 'clock': return T + '<div class="body clockb">' + CLOCK + '<div class="kick in" style="animation-delay:3.1s">2026 RECAP</div><h2 class="in" style="animation-delay:3.2s">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:3.6s">' + numFit(f.v1, 1150, 250).replace('<span class="num"', '<span class="num" data-delay="3600"') + '<span class="u">' + esc(f.u1) + '</span></div><div class="psub in" style="animation-delay:4.4s">' + [2, 3].map((i) => '<span><b>' + esc(f['v' + i]) + '</b>' + esc(f['u' + i]) + '</span>').join('<i>·</i>') + '</div></div>';
       case 'maps': return T + '<div class="body mapsb">' + HAMMER + '<div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:1.2s">' + numFit(f.v, 900, 250).replace('<span class="num"', '<span class="num" data-delay="1200"') + '<span class="u">' + esc(f.u) + '</span></div><div class="sub in" style="animation-delay:1.8s">' + esc(f.sub) + '</div></div>';
@@ -367,7 +398,7 @@
         const side = (i, v) => '<div class="side sd' + i + ((i === 1 ? a >= b : b > a) ? ' win' : ' lose') + '">' + col(v, i) + (cue.imgs ? '<img class="who" src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<div class="sl"><b>' + esc(f['l' + i]) + '</b><small>' + esc(f['s' + i]) + '</small><span class="sv" data-s="1">' + esc(f['v' + i]) + '</span></div></div>';
         return T + '<div class="body vsbody"><div class="kick in">2026 RECAP · QUIZ</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="arena in d2">' + side(1, a) + '<div class="vmid"><span class="vsx">VS</span><span class="qz" data-s="-1">' + esc(f.quiz || '') + '</span><span class="wn" data-s="1">' + esc(f.win || '') + '</span></div>' + side(2, b) + '</div></div>';
       }
-      case 'duo': return T + '<div class="body duo"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards">' + [1, 2].map((i) => flip(i, (cue.imgs ? '<div class="cimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['l' + i]) + '</div><div class="nm">' + esc(f['n' + i]) + '</div>', '<span class="bl">' + esc(f['l' + i]) + '</span>', 'cls in d' + (i + 1))).join('') + '</div>' + (cue.favs ? '<div class="favs" data-s="2">' + [1, 2].map((i) => '<div class="fav"><img src="' + IMG(cue.favs[i - 1]) + '" alt=""><div><small>' + esc(f['fl' + i]) + '</small><b>' + esc(f['fn' + i]) + '</b></div></div>').join('') + '</div>' : '') + '</div>';
+      case 'duo': return T + '<div class="body duo"><div class="kick in">' + esc(f.kick || '2026 RECAP') + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards">' + [1, 2].map((i) => flip(i, (cue.imgs ? '<img class="bust" src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<div class="cap"><div class="lab">' + esc(f['l' + i]) + '</div><div class="nm">' + esc(f['n' + i]) + '</div></div>', '<span class="bl">' + esc(f['l' + i]) + '</span>', 'cls in d' + (i + 1))).join('') + '</div></div>';
       case 'grid4': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards g4">' + [1, 2, 3, 4].map((i) => flip(i, (cue.imgs ? '<div class="wimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['c' + i]) + '</div><div class="nm">' + esc(f['w' + i]) + '</div>', '<span class="bl">' + esc(f['c' + i]) + '</span>', 'wpn in d' + (i + 1))).join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
       case 'medals': return T + '<div class="body"><div class="kick in">SPECIAL MEDAL</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards" style="gap:200px">' + [1, 2].map((i) => '<div class="mimg in d' + (i + 1) + '">' + (cue.imgs ? '<img src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<b>' + esc(f['m' + i]) + '<small>주년 훈장</small></b></div>').join('') + '</div><div class="sub in d4">' + esc(f.sub) + '</div></div>';
       case 'qa': {
@@ -447,11 +478,11 @@
     const no = (v) => esc((v || '').replace(/^\D*/, '#'));
     if (cue.type === 'coupon') {
       const its = (cue.items || []).map((it) => '<div class="it"><img src="' + IMG(it[0]) + '" alt=""><span>× ' + it[2] + '</span></div>').join('');
-      const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 290 : 170), 0);
+      const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 240 : 150), 0);
       const w = 1872 - 250 - 70 - iw;
-      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div><div class="note in">' + esc(f.note) + '</div>';
+      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '<div class="bn">' + esc(f.note) + '</div></div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div>';
     }
-    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div><div class="c" style="flex:none;padding-right:40px"><div class="rew">' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '<div class="note in">' + esc(f.note) + '</div>';
+    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div><div class="c" style="flex:none;padding-right:40px;align-items:flex-end;text-align:right"><div class="rew">' + esc(f['r' + i] || '') + '</div><div class="bn">' + esc(f.note) + '</div></div><div class="shine"></div></div>').join('');
   }
   function mountBottom(host) {
     ensureCss();
@@ -519,5 +550,9 @@
     el.classList.toggle('done', step > 0);
   }
 
-  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, mountBottom, segsOf, totalLen, POSTER_TIMER };
+  // 정적 HTML (디자인 아트보드 미리보기용)
+  const markRv = (h, step) => h.replace(/class="([^"]*)" data-s="(-?\d+)"/g, (m, c, k) => 'class="' + c + (((+k < 0) ? step === 0 : step >= +k) ? ' rv' : '') + '" data-s="' + k + '"');
+  function renderStatic(id, step) { const cue = find(id); step = step || 0; return markRv('<div class="cq' + (step > 0 ? ' done' : '') + '" data-step="' + step + '"><div class="glow"></div>' + html(cue, fieldsOf(cue, {}), {}) + '</div>', step); }
+  function renderBottomStatic(id) { const cue = find(id); return '<div class="cqb' + (cue.type === 'coupon2' ? ' two' : '') + '">' + htmlBottom(cue, fieldsOf(cue, {})) + '</div>'; }
+  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
 })();

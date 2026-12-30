@@ -28,8 +28,8 @@
 @keyframes spark{0%,86%,100%{opacity:0;transform:scale(.3) rotate(0)}91%{opacity:1;transform:scale(1) rotate(20deg)}95%{opacity:.4;transform:scale(.7) rotate(35deg)}}
 /* TV 유리 반사 */
 .tv{left:1384px;top:126px;width:1614px;height:774px;overflow:hidden}
-.tv i{position:absolute;top:-200px;left:0;width:260px;height:900px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:translateX(-400px) rotate(18deg);animation:tvs calc(14s / var(--spd)) ease-in-out infinite}
-@keyframes tvs{0%,70%{transform:translateX(-400px) rotate(18deg)}100%{transform:translateX(1200px) rotate(18deg)}}
+.tv i{position:absolute;top:-300px;left:0;width:440px;height:1400px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 45%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.08) 55%,transparent);transform:translateX(-700px) rotate(18deg);animation:tvs calc(14s / var(--spd)) ease-in-out infinite}
+@keyframes tvs{0%,70%{transform:translateX(-700px) rotate(18deg)}100%{transform:translateX(2100px) rotate(18deg)}}
 /* 야경 */
 .sky{left:4240px;top:175px;width:2080px;height:440px;overflow:hidden;clip-path:path('M65 0 L288 0 L288 765 L8 765 L20 400 Z M320 0 L678 0 L678 765 L320 765 Z M705 0 L1075 0 L1075 765 L705 765 Z M1100 0 L1498 0 L1498 765 L1100 765 Z M1525 0 L1882 0 L1882 765 L1525 765 Z M1912 0 L1930 0 L2000 180 L2060 325 L2070 765 L1912 765 Z');-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
 .cloud{position:absolute;left:0;top:0;width:100%;height:100%;background:url(assets/8fb11dd4c009fd530819f16dcf1ae1fb.webp) 0 0/2200px 100% repeat-x;opacity:.10;animation:cl calc(140s / var(--spd)) linear infinite}
