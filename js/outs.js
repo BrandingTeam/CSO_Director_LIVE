@@ -73,6 +73,12 @@
   cueHost.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(' + Math.max(CW / 1920, CH / 1080) + ')';
   cueBox.appendChild(cueHost);
   const cueView = window.BWCues ? BWCues.mount(cueHost, { posterOnly: PREVIEW }) : null;
+  // ⑤ 하단 LED: 쿠폰 큐가 나가면 커튼 위에 쿠폰을 덮어서 보여줌
+  let bottomCue = null;
+  if (OUT === 'bottom' && window.BWCues) {
+    const bBox = document.createElement('div'); bBox.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:540px;z-index:6;transform-origin:0 0;transform:scale(' + (CW / 1920) + ')';
+    root.appendChild(bBox); bottomCue = BWCues.mountBottom(bBox);
+  }
   const IDLE = 'city';      // 큐가 없을 때 보여줄 라운지 화면
   const show = (box) => [viewBox, imgBox, vidBox, cueBox].forEach((b) => { b.style.opacity = b === box ? '1' : '0'; });
   let curView = null, vidState = null;
@@ -134,6 +140,7 @@
       if (v.id !== curView) setView(v, state);
     }
     if (v.kind === 'video') syncVideo(o.video);
+    if (bottomCue) bottomCue.show(state);
     $('#blackout').classList.toggle('on', o.on === false);
     const b = o.bright == null ? 100 : o.bright;
     $('#dim').style.opacity = String(Math.max(0, Math.min(1, 1 - b / 100)));

@@ -596,7 +596,7 @@
       if (c.sec !== sec) { sec = c.sec; html += '<div class="cq-sec">' + esc(sec) + '</div>'; }
       const ed = state.cueEdits && state.cueEdits[c.id];
       const f = CQ.fieldsOf(c, state.cueEdits);
-      const sub = c.type === 'coupon' ? f.code : c.type === 'qa' ? f.q : c.type === 'coupon2' ? f.code1 + ' · ' + f.code2 : (f.head || f.label || '');
+      const sub = c.type === 'coupon' ? f.code : c.type === 'qa' ? f.q : c.type === 'qalist' ? '질문 7개 한 화면에' : c.type === 'coupon2' ? f.code1 + ' · ' + f.code2 : (f.head || f.label || '');
       html += '<button type="button" class="cq-it' + (c.id === curId ? ' on' : '') + (c.type === 'video' || c.type === 'timer' ? ' vid' : '') + '" data-cq="' + c.id + '"><span class="o">' + esc(c.oap) + '</span><span class="t"><b>' + esc(c.title) + (ed ? ' <em>수정됨</em>' : '') + '</b><small>' + esc(sub) + '</small></span>' + (Object.keys(c.f || {}).length ? '<span class="e" data-cqe="' + c.id + '" title="내용 고치기">✎</span>' : '') + '</button>';
     });
     $('#cqList').innerHTML = html;
