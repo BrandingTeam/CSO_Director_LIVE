@@ -347,7 +347,7 @@
     kf.textContent = '@keyframes tvSweep{0%,70%{transform:translateX(' + (-TV.w * 0.4) + 'px) rotate(18deg)}100%{transform:translateX(' + (TV.w * 1.3) + 'px) rotate(18deg)}}';
     document.head.appendChild(kf); glare.style.overflow = 'hidden'; glare.appendChild(sw);
     box.appendChild(host); box.appendChild(glare); tvLayer.appendChild(box);
-    tvView = BWCues.mount(host, { posterOnly: PREVIEW });
+    tvView = BWCues.mount(host, { posterOnly: PREVIEW, role: 'main' });
   }
   function applyTv(state, lay) {
     if (!tvView) return;

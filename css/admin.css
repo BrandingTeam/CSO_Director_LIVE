@@ -433,3 +433,13 @@ body.locked .outs { opacity: .4; pointer-events: none; }
 .md-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
 .md-act span{opacity:.7}
 .md-act label.fxb{cursor:pointer}.md-act label.fxb.on{border-color:#6fcf97;color:#6fcf97}
+
+.noanim *{animation:none!important;opacity:1}
+.noanim .shine{display:none}
+
+.cq-audio{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(127,179,255,.4);background:rgba(127,179,255,.06);font-size:12px}
+.cq-audio>span{font-weight:700;color:#9cc4ff;margin-right:4px}
+.cq-audio button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer;font:inherit}
+.cq-audio button.on{background:#7fb3ff;color:#06203f;border-color:#7fb3ff;font-weight:700}
+.cq-audio label{display:flex;align-items:center;gap:6px;margin-left:6px}.cq-audio input{width:110px}
+.cq-audio small{flex-basis:100%;opacity:.6}

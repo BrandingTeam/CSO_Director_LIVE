@@ -73,7 +73,7 @@
   const cueHost = document.createElement('div');
   cueHost.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(' + Math.max(CW / 1920, CH / 1080) + ')';
   cueBox.appendChild(cueHost);
-  const cueView = window.BWCues ? BWCues.mount(cueHost, { posterOnly: PREVIEW }) : null;
+  const cueView = window.BWCues ? BWCues.mount(cueHost, { posterOnly: PREVIEW, role: OUT }) : null;
   // ⑤ 하단 LED: 쿠폰 큐가 나가면 커튼 위에 쿠폰을 덮어서 보여줌
   let bottomCue = null;
   if (OUT === 'bottom' && window.BWCues) {

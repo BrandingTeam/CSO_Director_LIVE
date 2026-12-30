@@ -28,12 +28,21 @@
     } catch (e) { console.warn('로컬 영상 저장소를 열 수 없어요', e); }
     if (Object.keys(urls).length) changed();
   }
+  // 같은 PC·같은 브라우저의 다른 창(관리자 ↔ LED 화면)에도 바로 전달
+  const bc = window.BroadcastChannel ? new BroadcastChannel('showcase-media') : null;
+  if (bc) bc.onmessage = (e) => { const d = e.data || {}; if (!d.id) return; setUrl(d.id, d.file || null); changed(); };
+  // 이 브라우저에서 재생 가능한 영상인지 미리 확인 (코덱 문제면 알림)
+  function probe(file) {
+    return new Promise((res) => { const v = document.createElement('video'); v.muted = true; v.preload = 'metadata'; const u = URL.createObjectURL(file); const done = (ok) => { URL.revokeObjectURL(u); res(ok); }; v.onloadedmetadata = () => done(v.videoWidth > 0 || v.duration > 0); v.onerror = () => done(false); setTimeout(() => done(true), 8000); v.src = u; });
+  }
   async function put(id, file) {
+    if (!(await probe(file))) { toast('이 영상은 브라우저에서 재생할 수 없는 형식이에요 (MP4 · H.264로 변환해서 넣어 주세요)'); return; }
     setUrl(id, file); changed();
+    if (bc) bc.postMessage({ id, file });
     try { if (!db) db = await open(); await req(tx('readwrite').put(file, id)); toast('저장됨 · ' + file.name); }
     catch (e) { toast('브라우저 저장 공간이 부족해서 이번 실행 동안만 사용돼요'); }
   }
-  async function del(id) { setUrl(id, null); changed(); try { await req(tx('readwrite').delete(id)); } catch (e) { } }
+  async function del(id) { setUrl(id, null); changed(); if (bc) bc.postMessage({ id, file: null }); try { await req(tx('readwrite').delete(id)); } catch (e) { } }
 
   /* ---------- 창 ---------- */
   let box = null;

@@ -612,7 +612,7 @@
     $('#cqTv').classList.toggle('on', !(state.tv && state.tv.on === false));
     $('#cqTv').textContent = (state.tv && state.tv.on === false) ? 'TV 표시 꺼짐' : 'TV 표시 켜짐';
     // 지금 송출 중 미리보기
-    if (!cqPreview) { cqPreview = CQ.mount($('#cqPvHost'), { posterOnly: true }); const fitPv = () => { $('#cqPvHost').style.transform = 'scale(' + ($('#cqPv').clientWidth / 1920) + ')'; }; fitPv(); if (window.ResizeObserver) new ResizeObserver(fitPv).observe($('#cqPv')); }
+    if (!cqPreview) { cqPreview = CQ.mount($('#cqPvHost'), { role: 'admin' }); /* 미리보기도 실제 영상 재생 (소리 없음) */ const fitPv = () => { $('#cqPvHost').style.transform = 'scale(' + ($('#cqPv').clientWidth / 1920) + ')'; }; fitPv(); if (window.ResizeObserver) new ResizeObserver(fitPv).observe($('#cqPv')); }
     const has = cqPreview.show(state);
     const cue = curId ? CQ.find(curId) : null;
     $('#cqPvTag').textContent = cue ? cue.oap + ' · ' + cue.title : '대기 — 큐 없음';
@@ -626,8 +626,10 @@
       const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs));
       ctl += '<div class="oc-vid"><div class="vt"><b id="cqTime">' + (len ? mmss(len - p) : mmss(p)) + '</b><small>' + (len ? '남은 시간' : '재생 시간') + ' · ' + (cs.play === 'play' ? '재생 중' : '일시정지') + '</small></div><div class="vb"><button type="button" data-cqc="restart">▶ 처음부터</button>' + (cs.play === 'play' ? '<button type="button" data-cqc="pause">❚❚ 일시정지</button>' : '<button type="button" data-cqc="resume">▶ 계속</button>') + '<button type="button" data-cqc="stop">■ 정지</button></div></div>';
     }
+    const au = Object.assign({ out: 'oap', vol: 100 }, state.audio || {});
+    ctl += '<div class="cq-audio"><span>🔊 영상 소리 나오는 곳</span>' + [['oap', 'OAP'], ['main', '메인 LED'], ['admin', '이 관리자 PC'], ['none', '끄기']].map((x) => '<button type="button" data-au="' + x[0] + '" class="' + (au.out === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '<label>볼륨 <input type="range" min="0" max="100" step="5" value="' + au.vol + '" data-auvol><output>' + au.vol + '</output></label><small>소리가 안 나오면 그 화면을 마우스로 한 번 클릭하세요 (브라우저 자동재생 정책)</small></div>';
     ctl += '<div class="cq-mins"><span>카운트다운 길이</span>' + [10, 15, 30].map((m) => '<button type="button" data-cqm="' + m + '" class="' + (((cue && cue.type === 'timer' && cs.mins) || cqMins) === m ? 'on' : '') + '">' + m + '분</button>').join('') + '</div>';
-    $('#cqCtl').innerHTML = ctl;
+    if (!(document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-auvol]'))) $('#cqCtl').innerHTML = ctl;
   }
   // ---------- 현장 영상 파일 (각 LED PC 브라우저에 저장) ----------
   const MEDIA_NM = { roadmap: '로드맵', miho: '미호', timer15: '15분 타이머', timer30: '30분 타이머' };
@@ -646,6 +648,8 @@
   window.addEventListener('bwmedia', () => renderMedia());
   setInterval(renderMedia, 3000);
   setInterval(() => { const el = document.getElementById('cqTime'); const cs = state && cueNow(); if (el && cs) { const cue = CQ.find(cs.id); const len = cueLen(cue, cs), p = Math.min(len || 1e9, cuePos(cs)); el.textContent = len ? mmss(len - p) : mmss(p); } }, 500);
+  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-auvol]')) send({ audio: Object.assign({ out: 'oap', vol: 100 }, state.audio || {}, { vol: +e.target.value }) }, '영상 볼륨 ' + e.target.value); });
+  document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('[data-auvol]')) e.target.nextElementSibling.textContent = e.target.value; });
   if ($('#cuep') && CQ) {
     $('#cqList').addEventListener('click', (e) => {
       const ed = e.target.closest('[data-cqe]'); if (ed) { e.stopPropagation(); openCueEdit(ed.dataset.cqe); return; }
@@ -657,6 +661,7 @@
     $('#cqCtl').addEventListener('click', (e) => {
       const c = e.target.closest('[data-cqc]'); if (c) { cueCtl(c.dataset.cqc); return; }
       const st = e.target.closest('[data-cqs]'); if (st) { cueStep(+st.dataset.cqs); return; }
+      const au = e.target.closest('[data-au]'); if (au) { send({ audio: Object.assign({ out: 'oap', vol: 100 }, state.audio || {}, { out: au.dataset.au }) }, '영상 소리 ▶ ' + au.textContent); return; }
       const m = e.target.closest('[data-cqm]'); if (m) { cqMins = +m.dataset.cqm; const cs = cueNow(); if (cs && cs.id === 'timer') cueGo('timer', { mins: cqMins, n: (cs.n || 0) + 1 }); else { renderCues(); toast(cqMins + '분 카운트다운 — #1 카운트다운 큐를 누르면 시작'); } }
     });
     $('#cqNext').onclick = () => cueMove(1);
@@ -725,6 +730,17 @@
           '<label class="oc-br">밝기 <input type="range" min="0" max="100" step="5" value="' + (o.bright == null ? 100 : o.bright) + '" data-br="' + k + '"><output>' + (o.bright == null ? 100 : o.bright) + '</output></label>') +
         '</div>';
     }).join('');
+    // 하단 LED 미리보기: 쿠폰 큐가 나가는 중이면 커튼 위에 쿠폰을 같이 보여줌 (LED 화면과 동일)
+    const cs = state.cue, cue = cs && window.BWCues && BWCues.find(cs.id);
+    const pv = g.querySelector('.oc[data-out="bottom"] .oc-pv');
+    if (pv && cue && (cue.type === 'coupon' || cue.type === 'coupon2') && O.bottom.on !== false) {
+      const host = document.createElement('div');
+      host.className = 'noanim';
+      host.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:540px;transform-origin:0 0;pointer-events:none;transform:scale(' + ((pv.clientWidth || 360) / 1920) + ')';
+      host.innerHTML = BWCues.renderBottomStatic(cue.id);
+      pv.style.position = 'relative'; pv.style.overflow = 'hidden'; pv.appendChild(host);
+      const tag = pv.querySelector('span'); if (tag) { tag.textContent = '커튼 + ' + cue.title; tag.style.zIndex = 2; }
+    }
   }
   if ($('#outsGrid')) {
     $('#outsGrid').addEventListener('click', (e) => {

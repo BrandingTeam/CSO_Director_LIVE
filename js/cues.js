@@ -30,7 +30,7 @@
     { id: 'roadmap', oap: '영상', sec: '2027년 로드맵', type: 'video', title: '2027 로드맵 사전 녹화 영상', src: 'assets/roadmap.mp4', poster: '', f: { label: '2027 로드맵' } },
     // ---------- 사전 접수 Q&A ----------
     { id: 'c4', oap: '#16', sec: '사전 접수 Q&A', type: 'coupon', title: '쿠폰 #4', items: [['decoder', '이벤트 해독기', 10]], f: { no: 'COUPON #4', code: '행복한한해되세요', reward: '', note: COUPON_END } },
-    { id: 'qlist', oap: '#17', sec: '사전 접수 Q&A', type: 'qalist', title: 'Q&A 질문 목록 (전체)', f: { head: '여러분이 보내주신 질문' } },
+    { id: 'qlist', oap: '#17', sec: '사전 접수 Q&A', type: 'qatitle', title: 'Q&A 타이틀', f: { kick: 'DIRECTOR LIVE', head: '사전 접수 Q&A', sub: '여러분이 보내주신 질문에 디렉터가 직접 답합니다' } },
     { id: 'q1', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 1', f: { no: 'Q1', q: '대기방에서 방장 자동 강퇴 조건을 완화해주실 수 있나요?', who: '미드나잇 행아웃 사전 접수 질문' } },
     { id: 'q2', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 2', f: { no: 'Q2', q: '펫과 날개 코스튬이 겹쳐 보이는 현상을 개선해 주셨으면 합니다.', who: '미드나잇 행아웃 사전 접수 질문' } },
     { id: 'q3', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 3', f: { no: 'Q3', q: '3D 스프레이를 끌 수 있는 옵션을 추가해 주세요.', who: '미드나잇 행아웃 사전 접수 질문' } },
@@ -47,9 +47,9 @@
   ];
   // 카운트다운 타이머: 15분 영상 + 30분 영상 앞부분(30:00→15:00)을 이어 붙여 10 / 15 / 30분을 만든다
   const TIMERS = {
-    10: [{ src: 'assets/oap_timer.mp4', from: 300, len: 601 }],
-    15: [{ src: 'assets/oap_timer.mp4', from: 0, len: 901 }],
-    30: [{ src: 'assets/timer30a.mp4', from: 0, len: 900 }, { src: 'assets/oap_timer.mp4', from: 0, len: 901 }]
+    10: [{ src: 'assets/timer15a.mp4', from: 300, len: 150 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }],
+    15: [{ src: 'assets/timer15a.mp4', from: 0, len: 450 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }],
+    30: [{ src: 'assets/timer30a.mp4', from: 0, len: 450 }, { src: 'assets/timer30b.mp4', from: 0, len: 450 }, { src: 'assets/timer15a.mp4', from: 0, len: 450 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }]
   };
   const POSTER_TIMER = 'assets/oap_timer_poster.webp';
 
@@ -332,7 +332,7 @@
 .cqwide .cq{width:100%}.cqwide .cq video{object-fit:contain}
 /* 클래스 카드: 상반신까지 크게 + 하단 검정 그라데이션 위 텍스트 */
 .cq .flip.cls .face.front{justify-content:flex-end;padding:0}
-.cq .flip.cls .bust{position:absolute;left:50%;top:20px;width:100%;height:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 0}
+.cq .flip.cls .bust{position:absolute;left:50%;top:20px;width:140%;height:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 0}
 .cq .flip.cls .cap{position:absolute;left:0;right:0;bottom:0;padding:120px 20px 30px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 45%,#000)}
 .cq .flip.cls .cap .lab{font-size:30px;color:#d9b36c}
 .cq .flip.cls .cap .nm{font-size:60px;color:#fff;text-shadow:0 3px 12px #000}
@@ -358,6 +358,29 @@
 .cq .sv{transition:all .8s 3.6s}
 .cq.done .win .who{transition-delay:3.1s}
 .cq.done .lose .who{transition-delay:3.1s}
+/* 금빛 파티클 */
+.cq .gp{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cq .gp i{position:absolute;bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff3c4 0%,#ffd27a 40%,rgba(255,190,90,0) 72%);opacity:0;animation:cqGold var(--t) linear infinite}
+@keyframes cqGold{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:.85}50%{opacity:.45}85%{opacity:.8}100%{transform:translate(var(--dx),-1150px) scale(1.1);opacity:0}}
+.cq .body{z-index:1}
+/* 큐 전환 커튼 */
+.cqcurtain{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.cqcurtain i{position:absolute;top:0;bottom:0;width:50.5%;background-image:url(assets/oap/curtain_tr.webp);background-size:200% 100%;box-shadow:0 0 60px rgba(0,0,0,.8);transition:transform .75s cubic-bezier(.65,0,.35,1)}
+.cqcurtain .l{left:0;background-position:0 50%;transform:translateX(-102%)}
+.cqcurtain .r{right:0;background-position:100% 50%;transform:translateX(102%)}
+.cqcurtain.close i{transform:translateX(0)}
+.cqcurtain.open i{transition:transform .9s cubic-bezier(.45,0,.2,1) .1s}
+.cqcurtain.open .l{transform:translateX(-102%)}.cqcurtain.open .r{transform:translateX(102%)}
+/* 퀴즈 문구 잘 보이게 */
+.cq .vmid .qz{padding:16px 26px;border-radius:16px;background:rgba(15,5,3,.88);border:2px solid #d9b36c;box-shadow:0 10px 40px rgba(0,0,0,.7);color:#ffe2a6;font-size:40px;width:auto;white-space:nowrap}
+/* Q&A 타이틀 */
+.cq .qat{gap:20px}
+.cq .qbig{display:flex;align-items:baseline;gap:20px;font-family:'Bebas Neue',sans-serif;line-height:.8;color:#ffe2a6;text-shadow:0 0 60px rgba(255,190,90,.55)}
+.cq .qbig .q1,.cq .qbig .q2{font-size:380px;animation:cqQin .9s cubic-bezier(.2,.9,.3,1.2) both}
+.cq .qbig .q1{--x:-500px}.cq .qbig .q2{--x:500px;animation-delay:.12s}
+.cq .qbig .amp{font-size:200px;color:#d9b36c;animation:cqAmp .7s cubic-bezier(.3,1.6,.5,1) .55s both}
+@keyframes cqQin{from{opacity:0;transform:translateX(var(--x)) skewX(-12deg)}to{opacity:1;transform:none}}
+@keyframes cqAmp{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -371,6 +394,8 @@
   const items = (cue, size) => (cue.items || []).map((it, i) => '<div class="item in d' + Math.min(5, i + 2) + '"><img src="' + IMG(it[0]) + '" alt=""><b>' + esc(it[1]) + '</b><span>× ' + it[2] + '</span></div>').join('');
   const numSpan = (v, cls) => '<span class="num' + (cls ? ' ' + cls : '') + '"' + (isNum(v) ? ' data-count="' + esc(String(v).replace(/,/g, '')) + '"' : '') + '>' + esc(v) + '</span>';
   const top = () => '';   // 상단 'COUNTER-STRIKE ONLINE · DIRECTOR LIVE / 구간명' 줄은 표시하지 않음
+  // 금빛 파티클 (천천히 떠오르며 반짝)
+  const GOLD = '<div class="gp">' + Array.from({ length: 34 }, (_, i) => { const r = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1; const sz = 3 + r(1) * 7, t = 9 + r(2) * 10; return '<i style="left:' + (r(3) * 100).toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--t:' + t.toFixed(1) + 's;--dx:' + Math.round(-80 + r(4) * 160) + 'px;animation-delay:-' + (r(5) * t).toFixed(1) + 's"></i>'; }).join('') + '</div>';
   const LOGO = '<img class="clogo" src="' + IMG('cso_logo') + '" alt="">';
   // 카드: 뒷면(카스온라인 로고) → 클릭(공개) 하면 뒤집혀서 앞면
   const flip = (k, front, back, cls) => '<div class="flip ' + (cls || '') + '" data-s="' + k + '"><div class="fl"><div class="face back">' + (back || '') + '<div class="lat"></div>' + LOGO + '<b class="qm">?</b></div><div class="face front">' + front + '</div></div></div>';
@@ -386,7 +411,7 @@
       case 'coupon': return T + '<div class="body"><div class="kick in">COUPON OPEN</div><div class="ticket in d1"><div class="l"><small>COUPON</small><b>' + esc((f.no || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, 1000, 92) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div><div class="shine"></div></div>' + (cue.items ? '<div class="items">' + items(cue) + '</div>' : '') + '<div class="note in d5">' + esc(f.note) + '</div></div>';
       case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f['code' + i], 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
       case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div>') + '</div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
-      case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agv">' + [1, 2, 3, 4].map((i) => '<div class="it" style="animation-delay:' + (0.5 + i * 0.28).toFixed(2) + 's"><span class="no">0' + i + '</span><span class="t">' + esc(f['i' + i]) + '</span><span class="tm">' + esc(f['t' + i]) + '</span></div>').join('') + '</div></div>';
+      case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agv">' + [1, 2, 3, 4].map((i) => '<div class="it" style="animation-delay:' + (0.5 + i * 0.28).toFixed(2) + 's"><span class="no">0' + i + '</span><span class="t">' + esc(f['i' + i]) + '</span></div>').join('') + '</div></div>';
       case 'schedule': return T + '<div class="body"><div class="kick in">NOTICE</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2">' + esc(f.s1) + ' 종료일 변경</div><div class="sched in d3"><span class="old">' + esc(f.from) + '</span><span class="arr">→</span><span class="new">' + esc(f.to) + '</span></div><div class="rule in d4"></div><div class="sub in d4">' + esc(f.note1) + '</div><div class="note in d5">' + esc(f.note2) + '</div></div>';
       case 'clock': return T + '<div class="body clockb">' + CLOCK + '<div class="kick in" style="animation-delay:3.1s">2026 RECAP</div><h2 class="in" style="animation-delay:3.2s">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:3.6s">' + numFit(f.v1, 1150, 250).replace('<span class="num"', '<span class="num" data-delay="3600"') + '<span class="u">' + esc(f.u1) + '</span></div><div class="psub in" style="animation-delay:4.4s">' + [2, 3].map((i) => '<span><b>' + esc(f['v' + i]) + '</b>' + esc(f['u' + i]) + '</span>').join('<i>·</i>') + '</div></div>';
       case 'maps': return T + '<div class="body mapsb">' + HAMMER + '<div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="ptime in" style="animation-delay:1.2s">' + numFit(f.v, 900, 250).replace('<span class="num"', '<span class="num" data-delay="1200"') + '<span class="u">' + esc(f.u) + '</span></div><div class="sub in" style="animation-delay:1.8s">' + esc(f.sub) + '</div></div>';
@@ -405,6 +430,7 @@
         const qs = CUES.filter((c) => c.type === 'qa'), k = qs.indexOf(cue);
         return T + '<div class="qbg">Q</div><div class="body"><div class="kick in">DIRECTOR Q&amp;A · QUESTION ' + (k + 1) + ' / ' + qs.length + '</div><div class="qa in d1"><div class="qn">' + esc(f.no) + '</div><div class="qbox"><div class="qt">' + esc(f.q) + '</div><div class="qw">' + esc(f.who) + '</div></div></div><div class="pips in d3">' + qs.map((c, i) => '<i class="' + (i < k ? 'done' : i === k ? 'on' : '') + '"></i>').join('') + '</div></div>';
       }
+      case 'qatitle': return T + '<div class="body qat"><div class="qbig"><span class="q1">Q</span><span class="amp">&amp;</span><span class="q2">A</span></div><div class="kick in" style="animation-delay:1.1s">' + esc(f.kick) + '</div><h2 class="in" style="animation-delay:1.25s;font-size:110px">' + esc(f.head) + '</h2><div class="rule in" style="animation-delay:1.5s;width:620px"></div><div class="sub in" style="animation-delay:1.7s">' + esc(f.sub) + '</div></div>';
       case 'qalist': {
         const qs = CUES.filter((c) => c.type === 'qa');
         return T + '<div class="body" style="top:110px;bottom:70px;gap:18px"><div class="kick in">DIRECTOR Q&amp;A</div><h2 class="in d1" style="font-size:64px">' + esc(f.head) + '</h2><div class="qlist">' + qs.map((c, i) => { const ff = fieldsOf(c, edits); return '<div class="ql in d' + Math.min(5, i + 1) + '"><b>' + esc(ff.no) + '</b><span>' + esc(ff.q) + '</span></div>'; }).join('') + '</div></div>';
@@ -434,43 +460,72 @@
        시작 / 처음부터 → 영상 맨 처음부터 재생 · 일시정지 → 그 자리에서 멈춤
        계속 → 멈춘 자리부터 이어서 · 정지 → 맨 처음으로 돌리고 멈춤
      타이머 30분처럼 파일이 2개면 첫 파일이 끝나는 순간 다음 파일로 이어서 재생 */
+  // 브라우저가 소리 자동재생을 막았을 때 화면 구석에 안내 (클릭 한 번이면 소리 켜짐)
+  function hint(on) {
+    let h = document.getElementById('bwSoundHint');
+    if (!on) { if (h) h.remove(); return; }
+    if (h) return;
+    h = document.createElement('div'); h.id = 'bwSoundHint';
+    h.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;padding:14px 26px;border-radius:12px;background:rgba(0,0,0,.85);color:#ffe2a6;font:700 22px "Noto Sans KR",sans-serif;border:2px solid #d9b36c;cursor:pointer;white-space:nowrap';
+    h.textContent = '🔇 화면을 한 번 클릭하면 영상 소리가 켜져요';
+    document.body.appendChild(h);
+  }
   function Player(box, opts) {
-    const v = document.createElement('video');
-    // 소리: 기본은 음소거(자동재생 정책). 소리를 낼 PC 한 대만 주소 끝에 &audio=1 → 화면을 한 번 클릭하면 소리 켜짐
-    const AUDIO = /[?&]audio=1/.test(location.search) && !(opts && opts.mute);
-    v.muted = !AUDIO; v.playsInline = true; v.preload = 'auto'; if (!AUDIO) v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    box.appendChild(v);
-    v.addEventListener('error', () => { if (box.querySelector('.vmiss')) return; const m = document.createElement('div'); m.className = 'vmiss'; m.innerHTML = '<span style="font-family:Bebas Neue,sans-serif;font-size:120px;letter-spacing:.1em;color:#ffe2a6">' + esc((opts && opts.label) || '') + '</span><small>영상 준비 중</small>'; box.appendChild(m); });
-    let key = null, segs = [], idx = 0, wantPlay = false;
-    const go = () => { if (!wantPlay) return; v.play().catch(() => { if (!v.muted) { v.muted = true; v.play().catch(() => { }); } }); };   // 소리 허용 전이면 음소거로라도 재생
-    if (AUDIO) { const un = () => { v.muted = false; go(); }; window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); }
-    function load(i) {
-      idx = i; const s = segs[i]; if (!s) return;
+    // 소리: 관리자 "영상 소리" 에서 고른 화면(OAP · 메인 LED · 관리자 PC) 한 곳에서만 나옴
+    const ROLE = (opts && opts.role) || ((/[?&]out=(\w+)/.exec(location.search) || [])[1] || 'main');
+    let audioOn = false, vol = 1;
+    // 영상 2개를 번갈아 써서, 파일이 나뉜 영상(타이머 등)도 끊김 없이 다음 파일로 이어짐
+    const mk = () => { const v = document.createElement('video'); v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.style.transition = 'opacity .15s'; box.appendChild(v); return v; };
+    const vs = [mk(), mk()]; let a = 0; vs[1].style.opacity = '0';
+    const cur = () => vs[a], nxt = () => vs[1 - a];
+    let key = null, segs = [], idx = 0, wantPlay = false, prepped = -1;
+    const missing = () => { if (box.querySelector('.vmiss')) return; const m = document.createElement('div'); m.className = 'vmiss'; m.innerHTML = '<span style="font-family:Bebas Neue,sans-serif;font-size:120px;letter-spacing:.1em;color:#ffe2a6">' + esc((opts && opts.label) || '') + '</span><small>영상 준비 중</small>'; box.appendChild(m); };
+    vs.forEach((v) => v.addEventListener('error', () => { if (v === cur()) missing(); }));
+    function applyAudio() { vs.forEach((v) => { v.volume = vol; v.muted = v === cur() ? !audioOn : true; }); }
+    const go = () => {
+      if (!wantPlay) return; const v = cur(); applyAudio();
+      v.play().then(() => { if (audioOn) hint(false); }).catch(() => {
+        if (!v.muted) { v.muted = true; hint(true); v.play().catch(() => { }); }          // 소리 허용 전이면 음소거로라도 재생 + 안내
+        else setTimeout(() => { if (wantPlay && v.paused) v.play().catch(() => { }); }, 800);
+      });
+    };
+    const unlock = () => { if (audioOn && cur().muted) { hint(false); go(); } };
+    window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
+    function setSrc(v, s, cb) {
       const abs = new URL(s.src, location.href).href;
-      if (v.src !== abs) {
-        v.src = s.src;
-        v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); if (s.from) { try { v.currentTime = s.from; } catch (e) { } } go(); });
-      } else { try { v.currentTime = s.from || 0; } catch (e) { } go(); }
+      if (v.src !== abs) { v.src = s.src; v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); try { v.currentTime = s.from || 0; } catch (e) { } if (cb) cb(); }); }
+      else { try { v.currentTime = s.from || 0; } catch (e) { } if (cb) cb(); }
     }
-    // 한 파일이 끝나면 다음 파일로
-    v.addEventListener('ended', () => { if (wantPlay && idx < segs.length - 1) load(idx + 1); });
-    function set(cue, cs) {
+    function load(i) { idx = i; prepped = -1; const s = segs[i]; if (!s) return; nxt().pause(); nxt().style.opacity = '0'; cur().style.opacity = '1'; setSrc(cur(), s, go); }
+    // 끝나기 몇 초 전에 다음 파일을 미리 불러두었다가, 끝나는 순간 바로 바꿈
+    vs.forEach((v) => v.addEventListener('timeupdate', () => {
+      if (v !== cur() || !wantPlay || idx >= segs.length - 1 || prepped === idx + 1) return;
+      if (isFinite(v.duration) && v.duration - v.currentTime < 5) { prepped = idx + 1; setSrc(nxt(), segs[idx + 1]); }
+    }));
+    vs.forEach((v) => v.addEventListener('ended', () => {
+      if (v !== cur() || !wantPlay || idx >= segs.length - 1) return;
+      if (prepped === idx + 1) { a = 1 - a; idx++; prepped = -1; cur().style.opacity = '1'; v.style.opacity = '0'; go(); v.pause(); }
+      else load(idx + 1);
+    }));
+    function set(cue, cs, audio) {
       cs = cs || {};
+      const on = audio ? audio.out === ROLE : false, nv = audio && audio.vol != null ? Math.max(0, Math.min(1, audio.vol / 100)) : 1;
+      if (on !== audioOn || nv !== vol) { audioOn = on; vol = nv; applyAudio(); if (!on) hint(false); else if (wantPlay) go(); }
       const k = cs.n + '|' + cs.play + '|' + cs.pos + '|' + cs.at + '|' + (cs.mins || '');
       if (k === key) return;
       const first = key === null; key = k;
       segs = segsOf(cue, cs);
       if (cs.play === 'play') {
         wantPlay = true;
-        if (!first && (+cs.pos || 0) > 0 && v.src) go();   // 계속: 멈춘 자리부터
-        else load(0);                                       // 시작 / 처음부터 (중간에 연 화면도 처음부터)
+        if (!first && (+cs.pos || 0) > 0 && cur().src) go();   // 계속: 멈춘 자리부터
+        else load(0);                                           // 시작 / 처음부터 (중간에 연 화면도 처음부터)
       } else {
-        wantPlay = false; v.pause();
-        if (!(+cs.pos > 0)) load(0);                        // 정지: 처음으로 돌려놓고 멈춤
+        wantPlay = false; vs.forEach((v) => v.pause());
+        if (!(+cs.pos > 0)) load(0);                            // 정지: 처음으로 돌려놓고 멈춤
         else if (first) load(0);
       }
     }
-    return { set, el: v };
+    return { set, el: vs[0] };
   }
 
   // 하단 LED용 쿠폰 (위쪽 290px 안에 배치)
@@ -527,16 +582,25 @@
           if (isVid) {
             if (opts.posterOnly) { el.style.background = '#000 url(' + (cue.type === 'timer' ? POSTER_TIMER : (cue.poster || '')) + ') 50% 50%/cover no-repeat'; player = null; }
             else player = Player(el, Object.assign({}, opts, { label: f.label || cue.title }));
-          } else { el.innerHTML = '<div class="glow"></div>' + html(cue, f, state.cueEdits); player = null; }
-          host.appendChild(el);
-          requestAnimationFrame(() => { el.style.opacity = '1'; });
-          if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); }
+          } else { el.innerHTML = '<div class="glow"></div>' + GOLD + html(cue, f, state.cueEdits); player = null; }
+          if (cur && !opts.noCurtain) {
+            // 큐 사이 전환: 벨벳 커튼이 가운데로 닫혔다가 열리면서 새 화면
+            const old = cur; el.style.transition = 'none'; el.style.opacity = '0'; host.appendChild(el);
+            const ct = document.createElement('div'); ct.className = 'cqcurtain'; ct.innerHTML = '<i class="l"></i><i class="r"></i>'; host.appendChild(ct);
+            requestAnimationFrame(() => ct.classList.add('close'));
+            setTimeout(() => { old.remove(); el.style.opacity = '1'; ct.classList.remove('close'); ct.classList.add('open'); }, 750);
+            setTimeout(() => ct.remove(), 1700);
+          } else {
+            host.appendChild(el);
+            requestAnimationFrame(() => { el.style.opacity = '1'; });
+            if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); }
+          }
           cur = el;
           if (!isVid) countUp(el);
         }
         curKey = key;
       }
-      if (player) player.set(cue, cs);
+      if (player) player.set(cue, cs, Object.assign({ out: 'oap', vol: 100 }, state.audio || {}));
       if (cur && !isVid) applyStep(cur, stepNow);
       return true;
     }
@@ -552,7 +616,7 @@
 
   // 정적 HTML (디자인 아트보드 미리보기용)
   const markRv = (h, step) => h.replace(/class="([^"]*)" data-s="(-?\d+)"/g, (m, c, k) => 'class="' + c + (((+k < 0) ? step === 0 : step >= +k) ? ' rv' : '') + '" data-s="' + k + '"');
-  function renderStatic(id, step) { const cue = find(id); step = step || 0; return markRv('<div class="cq' + (step > 0 ? ' done' : '') + '" data-step="' + step + '"><div class="glow"></div>' + html(cue, fieldsOf(cue, {}), {}) + '</div>', step); }
+  function renderStatic(id, step) { const cue = find(id); step = step || 0; return markRv('<div class="cq' + (step > 0 ? ' done' : '') + '" data-step="' + step + '"><div class="glow"></div>' + GOLD + html(cue, fieldsOf(cue, {}), {}) + '</div>', step); }
   function renderBottomStatic(id) { const cue = find(id); return '<div class="cqb' + (cue.type === 'coupon2' ? ' two' : '') + '">' + htmlBottom(cue, fieldsOf(cue, {})) + '</div>'; }
   window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
 })();
