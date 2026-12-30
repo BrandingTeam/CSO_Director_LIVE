@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BACKWALL SHOWCASE — 관리자</title>
+<title>SHOWCASE — 관리자</title>
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="brand"><img src="assets/icon.png" alt=""><div><b>BACKWALL</b><span>ㄱ자 LED 백월 방송 컨트롤</span></div></div>
+    <div class="brand"><img src="assets/icon.png" alt=""><div><b>SHOWCASE</b><span>메인 · 하단 · OAP LED 방송 컨트롤</span></div></div>
     <div class="stats">
       <div class="pill" id="pConn"><i></i><span>연결 중…</span></div>
       <div class="pill" id="pLed"><i></i><span>LED 확인 중</span></div>
@@ -38,6 +38,11 @@
       <div class="pv-badge" id="pvBadge">ON AIR</div>
     </div>
     <div class="pv-meta"><span>◀ 좌면 6960</span><button id="pvToggle" class="pvt" type="button">미리보기 끄기</button><span>우면 6960 ▶</span></div>
+  </section>
+
+  <section class="outs" id="outs">
+    <div class="outs-h"><b>LED 출력</b><span>세 화면을 따로 켜고 끕니다 · 각 PC에서 아래 주소를 열어두세요</span></div>
+    <div class="outs-grid" id="outsGrid"></div>
   </section>
 
   <main id="main">
@@ -95,7 +100,7 @@
   </section>
 
   <section class="lay" id="lay">
-    <div class="lay-h"><b>화면 배치</b><span>한 면은 여백 없이 잘린 6720×2160 화면으로 송출 · 사계절·에픽무기는 한 면 전용 배치 · 바로 반영</span></div>
+    <div class="lay-h"><b>화면 배치</b><span>메인 LED 장면 위치 · 한 면은 여백 없이 잘린 6720×2160 화면으로 송출 · 바로 반영</span></div>
     <div class="lay-body">
       <div class="lymap" id="lyMap"><div class="fc l"><span>왼쪽 면</span></div><div class="fc r"><span>오른쪽 면</span></div><div class="fc o"><span>한 면 6720×2160</span></div><i class="obj" id="lyObj"></i><i class="person"></i></div>
       <div class="lay-ctl">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BACKWALL SHOWCASE</title>
+<title>SHOWCASE</title>
 <link rel="icon" href="assets/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,19 +22,23 @@ a.c b{display:block;font-size:22px;margin-bottom:4px}
 a.c span{color:#9d9290;font-size:14px}
 a.c.r{border-color:#b51b1d}
 a.c.t{border-color:#2a7f85}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .m{margin-top:22px;font-size:13px;color:#9d9290}
 .m code{color:#a6f4f7}
 </style>
 </head>
 <body>
 <main>
-  <div class="wm">BACKWALL</div>
-  <h1>백월 라이브 컨트롤</h1>
-  <p>LED 송출 PC에서는 <b>LED 화면</b>을, 디렉터 태블릿에서는 <b>관리자</b>를 열어주세요. 두 화면은 같은 방(room)에서 연결됩니다.</p>
+  <div class="wm">SHOWCASE</div>
+  <h1>쇼케이스 라이브 컨트롤</h1>
+  <p>각 LED 송출 PC에서 맞는 화면을 열고, 디렉터는 <b>관리자</b>를 열어주세요. 모두 같은 방(room)에서 연결됩니다.</p>
   <div class="cards">
-    <a class="c r" id="aAdmin" href="admin.html"><b>관리자 (디렉터 리모컨)</b><span>PC·큰 화면용. 백월 장면을 넘기고 텍스트·블랙아웃·밝기·전환 방식을 조절합니다.</span></a>
-    <a class="c t" id="aTab" href="tablet.html"><b>발표자 리모컨 (태블릿 · 가로)</b><span>장면만 크게 보이는 발표자용 화면 — 누르면 바로 전환, 아래 이전/다음. 텍스트·전환·효과 설정은 관리자에서.</span></a>
-    <a class="c" id="aLed" href="led.html"><b>LED 화면 (13920 × 2160)</b><span>송출 PC에서 전체 화면(F11)으로 열어두세요.</span></a>
+    <a class="c r" id="aAdmin" href="admin.html"><b>관리자 (디렉터 리모컨)</b><span>메인 · 하단 · OAP LED를 켜고 끄고, 장면 · 텍스트 · 전환 · 효과를 조절합니다.</span></a>
+    <a class="c t" id="aTab" href="tablet.html"><b>발표자 리모컨 (태블릿 · 가로)</b><span>장면과 텍스트를 다음/이전으로 넘기는 발표자용 화면.</span></a>
+    <a class="c" data-out="main" href="led.html?out=main"><b>메인 LED (벽 전체) · 13,920 × 2,160</b><span>송출 PC에서 전체 화면(F11). 부하가 크면 아래 반반 화면을 PC 2대로 나눠 켜세요.</span></a>
+    <div class="c2"><a class="c" data-out="main" data-half="L" href="led.html?out=main&half=L"><b>메인 LED 왼쪽 절반</b><span>6,960 × 2,160</span></a><a class="c" data-out="main" data-half="R" href="led.html?out=main&half=R"><b>메인 LED 오른쪽 절반</b><span>6,960 × 2,160</span></a></div>
+    <a class="c" data-out="bottom" href="led.html?out=bottom"><b>하단 LED (데스크 앞면) · 960 × 540</b><span>데스크 앞면 LED에 연결된 PC에서 엽니다.</span></a>
+    <a class="c" data-out="oap" href="led.html?out=oap"><b>OAP LED · 1,920 × 1,080</b><span>OAP 화면에 연결된 PC에서 엽니다.</span></a>
   </div>
   <div class="m" id="info"></div>
 </main>
@@ -43,8 +47,8 @@ a.c.t{border-color:#2a7f85}
   const q = location.search;
   document.getElementById('aAdmin').href = 'admin.html' + q;
   document.getElementById('aTab').href = 'tablet.html' + q;
-  document.getElementById('aLed').href = 'led.html' + q;
-  document.getElementById('info').innerHTML = '방: <code>' + Sync.room + '</code> · 연결 방식: <code>' + (Sync.mode === 'firebase' ? 'Firebase (원격)' : '로컬 테스트') + '</code> · 리허설은 주소 뒤에 <code>?room=backwall-rehearsal</code>';
+  document.querySelectorAll('[data-out]').forEach(function(a){var p=new URLSearchParams(q);p.set('out',a.dataset.out);if(a.dataset.half)p.set('half',a.dataset.half);a.href='led.html?'+p.toString();});
+  document.getElementById('info').innerHTML = '방: <code>' + Sync.room + '</code> · 연결 방식: <code>' + (Sync.mode === 'firebase' ? 'Firebase (원격)' : '로컬 테스트') + '</code> · 리허설은 주소 뒤에 <code>?room=showcase-rehearsal</code>';
 </script>
 </body>
 </html>

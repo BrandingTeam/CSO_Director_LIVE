@@ -1,6 +1,6 @@
 {
-  "name": "BACKWALL 발표자 리모컨",
-  "short_name": "BACKWALL",
+  "name": "SHOWCASE 발표자 리모컨",
+  "short_name": "SHOWCASE",
   "start_url": "tablet.html",
   "display": "fullscreen",
   "orientation": "landscape",

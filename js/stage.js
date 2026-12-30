@@ -6,6 +6,8 @@
   const S = window.SHOWCASE;
   const params = new URLSearchParams(location.search);
   const PREVIEW = params.get('preview') === '1';
+  const OUT = params.get('out') || 'main';
+  if (OUT !== 'main') { window.BWStage = { PREVIEW, OUT, apply: null }; return; }   // 하단·OAP 출력은 js/outs.js 가 그림
   const $ = (s) => document.querySelector(s);
   document.body.classList.toggle('pv', PREVIEW);
 
@@ -14,10 +16,36 @@
   const ONE_W = 3360;                                   // 한 면 출력 폭 (실제 6720px)
   let LAY = { face: 'both', shift: 0 };
   const stageW = () => (LAY.face === 'one' ? ONE_W : 6960);
+  // 메인 LED 반반 나누기: led.html?out=main&half=L (왼쪽 6960×2160) / half=R (오른쪽 6960×2160) — PC 두 대로 나눠 송출해 부하 분산
+  const HALF = (params.get('half') || '').toUpperCase() === 'L' ? 'L' : (params.get('half') || '').toUpperCase() === 'R' ? 'R' : '';
+  if (HALF) document.body.classList.add('half', 'half-' + HALF);
   function fit() {
-    const W = innerWidth, H = innerHeight, SW = stageW();
+    const W = innerWidth, H = innerHeight;
+    if (HALF && LAY.face !== 'one') {
+      const k = Math.min(W / 3480, H / 1080);
+      stage.style.transform = 'translate(' + ((W - 3480 * k) / 2 - (HALF === 'R' ? 3480 * k : 0)) + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
+      stage.style.clipPath = HALF === 'L' ? 'inset(0 3480px 0 0)' : 'inset(0 0 0 3480px)';
+      return;
+    }
+    stage.style.clipPath = '';
+    const SW = stageW();
     const k = Math.min(W / SW, H / 1080);
     stage.style.transform = 'translate(' + ((W - SW * k) / 2) + 'px,' + ((H - 1080 * k) / 2) + 'px) scale(' + k + ')';
+  }
+  // 반반 모드: 내 쪽 화면에 안 보이는 장면 요소는 아예 꺼서(display:none) 부하를 줄임
+  function cullHalf(el, lay) {
+    if (!HALF || !el) return;
+    const host = el.querySelector(':scope > .host'); const root = host && host.shadowRoot; if (!root) return;
+    const wrap = [...root.children].find((n) => n.tagName === 'DIV'); if (!wrap) return;
+    const one = lay.face === 'one';
+    const margin = 500 + Math.abs(lay.shift) * 1.4;
+    const lo = one ? -1e9 : (HALF === 'L' ? -margin : 3480 - margin), hi = one ? 1e9 : (HALF === 'L' ? 3480 + margin : 6960 + margin);
+    [...wrap.children].forEach((n) => {
+      if (n.dataset.bwcull === '1') { n.style.display = ''; delete n.dataset.bwcull; }
+      const x0 = n.offsetLeft, x1 = x0 + n.offsetWidth;
+      if (n.offsetWidth >= 6000 || n.offsetWidth === 0 && n.offsetHeight === 0) return;     // 전체 배경 · 크기 없는 묶음은 그대로
+      if (x1 < lo || x0 > hi) { n.style.display = 'none'; n.dataset.bwcull = '1'; }
+    });
   }
   addEventListener('resize', fit); fit();
   function layoutOf(state) {
@@ -36,6 +64,7 @@
     const sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : el._narrow ? 1 + Math.abs(lay.shift) / (ONE_W / 2) : 1;
     const tf = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
     el._lay = lay.face + ':' + lay.shift;
+    cullHalf(el, lay);
     el.querySelectorAll(':scope > .host, :scope > .fxl').forEach((n) => { if (instant) n.style.transition = 'none'; n.style.transform = tf; if (instant) { void n.offsetWidth; n.style.transition = ''; } });
   }
 
@@ -328,5 +357,5 @@
     if (e.next) autoT = setTimeout(() => applyAuto(lastState), Math.max(30, e.next - Date.now() + 30));
   }
 
-  window.BWStage = { apply, PREVIEW, resolveStep };
+  window.BWStage = { apply, PREVIEW, OUT, HALF, resolveStep };
 })();

@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'bw-33',
+  build: 'sc-01',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -93,39 +93,37 @@ window.SHOWCASE = {
     { t: '잠시 후 시작합니다', style: 'cinematic', pos: 'C', color: 'white', size: 'M' },
     { t: 'THANK YOU', style: 'wipe', pos: 'C', color: 'white', size: 'L' }
   ],
+  /* ---------- LED 출력 3종 ----------
+     main   : 메인 LED (벽 전체) 13,920 × 2,160 px (17.4m × 2.7m) — 무대 6960×1080 을 2배로 출력
+     bottom : 하단 LED (데스크 앞면) 1개당 960 × 540 px
+     oap    : OAP 용 LED 1,920 × 1,080 px
+     하단·OAP 는 메인 라운지 장면의 일부(뷰)를 잘라 보여줌 — rect 는 메인 무대(6960×1080) 좌표 [x, y, 폭, 높이] (16:9) */
+  outputs: {
+    main: { label: '메인 LED', sub: '벽 전체 · 13,920 × 2,160', w: 13920, h: 2160 },
+    bottom: { label: '하단 LED', sub: '데스크 앞면 · 1개당 960 × 540', w: 960, h: 540 },
+    oap: { label: 'OAP LED', sub: '1,920 × 1,080', w: 1920, h: 1080 }
+  },
+  views: [
+    { id: 'city', name: '창밖 야경', rect: [4904, 160, 1392, 783] },
+    { id: 'fire', name: '벽난로', rect: [5920, 404, 1040, 585] },
+    { id: 'tv', name: 'TV · 스탠드', rect: [2260, 120, 1500, 844] },
+    { id: 'trophy', name: '트로피 진열장', rect: [1370, 100, 1040, 585] },
+    { id: 'lamp', name: '스탠드 조명', rect: [3200, 300, 760, 428] },
+    { id: 'wood', name: '우드 수납장', rect: [2620, 720, 560, 315] },
+    { id: 'black', name: '검은 화면', rect: null }
+  ],
+
   sections: [
     { label: '대기', steps: [
-      { label: '블랙아웃 대기', scene: null, note: 'LED가 검은 화면으로 대기합니다.' }
+      { label: '블랙아웃 대기', scene: null, note: '메인 LED가 검은 화면으로 대기합니다.' }
     ]},
-    { label: '인트로', steps: [
-      { label: '01 인트로', scene: 'Main', texts: [{ t: 'THE NIGHT BEGINS', style: 'cinematic', pos: 'L', color: 'mint', size: 'L' }, { t: '깨어난 거인', style: 'impact', pos: 'L', color: 'white', size: 'L' }], note: '달빛 아래 거대 좀비 · 연기 · 번개' }
-    ]},
-    { label: '2026-2027', steps: [
-      { label: '02 2026 사계절', scene: 'Seasons', oneFace: 'SeasonsOne', texts: [{ t: '2026', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'ONE YEAR JOURNEY', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '봄 → 여름 → 가을 → 겨울 · 꽃잎/햇살/낙엽/눈' },
-      { label: '02 2027 사계절 (쨍한 버전)', scene: 'Seasons-74fm', oneFace: 'SeasonsOne', texts: [{ t: '2027', style: 'wipe', pos: 'C', color: 'white', size: 'L' }, { t: 'NEW SEASON', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '채도를 올린 버전' }
-    ]},
-    { label: '시즌별 방향성', steps: [
-      { label: '03 바이오 랩', scene: 'Lab', texts: [{ t: '시즌별 방향성', style: 'type', pos: 'L', color: 'mint', size: 'M' }, { t: 'PROJECT EVOLVE', style: 'neon', pos: 'L', color: 'mint', size: 'L' }], note: '수조 기포 · 불꽃 · 천장 물방울' }
-    ]},
-    { label: '좀비재난구역', steps: [
-      { label: '04 봉쇄구역', scene: 'Quarantine', texts: [{ t: 'QUARANTINE ZONE', style: 'glitch', pos: 'C', color: 'mint', size: 'L' }, { t: '접근 금지', style: 'impact', pos: 'L', color: 'red', size: 'L' }], note: '10초마다 문 이음매 방전 · 연기' }
-    ]},
-    { label: '에픽무기', steps: [
-      { label: '05 조디악 / 조디아클', scene: 'Zodiac', oneFace: 'ZodiacOne', texts: [{ t: 'ZODIAC', style: 'wipe', pos: 'L', color: 'blue', size: 'L' }, { t: 'ZODIACLE', style: 'wipe', pos: 'R', color: 'red', size: 'L' }, { t: '에픽 무기 공개', style: 'cinematic', pos: 'C', color: 'gold', size: 'M' }], note: '활 회전 · 캐릭터 포즈 전환 · 빛 화살' }
-    ]},
-    { label: '붉은 양의 해', steps: [
-      { label: '06 블러드문', scene: 'BloodMoon', texts: [{ t: '붉은 양의 해', style: 'cinematic', pos: 'L', color: 'red', size: 'L' }, { t: 'BLOOD MOON', style: 'impact', pos: 'R', color: 'red', size: 'L' }], note: '붉은 달 · 검은 연기 · 타는 잿더미' }
-    ]},
-    { label: 'LIVE COMING SOON', steps: [
-      { label: '07 좀비 거리 배경', scene: 'LiveSoon', note: '글자 없는 배경 루프 — LIVE / COMING SOON 은 아래 텍스트 박스로 띄웁니다', texts: [
-        { t: 'COMING SOON', style: 'glitch', pos: 'C', color: 'mint', fs: 460, ls: 0, op: 100, gk: 70, hold: 0 },
-        { t: 'LIVE\nCOMING SOON', style: 'glitch', pos: 'C', color: 'mint', fs: 400, ls: 0, op: 100, gk: 70, hold: 0 },
-        { t: 'LIVE', style: 'neon', pos: 'C', color: 'red', fs: 300, ls: 15, op: 100, gk: 100, hold: 0 },
-        { t: '곧 시작합니다', style: 'type', pos: 'C', color: 'mint', fs: 200, ls: 0, op: 100, gk: 80, hold: 8 }
-      ]}
+    { label: '메인', steps: [
+      { label: '01 라운지 메인', scene: 'Lounge', texts: [
+        { t: 'WELCOME', style: 'cinematic', pos: 'C', color: 'gold', fs: 260, ls: 12, gk: 80 },
+        { t: 'SHOWCASE', style: 'wipe', pos: 'C', color: 'white', fs: 300, ls: 10, gk: 70 }
+      ], note: '다운라이트 · 트로피 반짝임 · 야경 · 벽난로 · 촛불' }
     ]},
     { label: '엔딩', steps: [
-      { label: '엔딩 (인트로 장면)', scene: 'Main', note: '01 장면 재사용' },
       { label: '블랙아웃 종료', scene: null }
     ]}
   ]

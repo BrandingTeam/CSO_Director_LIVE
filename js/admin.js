@@ -191,7 +191,7 @@
     document.querySelector('.pv-wrap').classList.toggle('air', !state.blackout);
     $('#modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
     renderStats();
-    renderPresets(); renderTextNow(); renderEditing(); renderBgx(); renderLay();
+    renderPresets(); renderTextNow(); renderEditing(); renderBgx(); renderLay(); if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.br)) renderOuts();
   }
 
   function renderStats() {
@@ -204,7 +204,8 @@
       const behind = presence.filter((x) => (x.rev || 0) < (state.rev || 0)).length;
       const waiting = behind && Date.now() - (state.at || 0) > 1500;
       p.className = 'pill ' + (behind ? (waiting ? 'warn' : 'ok') : 'ok');
-      p.querySelector('span').textContent = 'LED ' + presence.length + '대 · ' + (behind ? '반영 대기' : '반영 완료');
+      const cnt = (o) => presence.filter((x) => (x.out || 'main') === o).length;
+      p.querySelector('span').textContent = '메인 ' + cnt('main') + ' · 하단 ' + cnt('bottom') + ' · OAP ' + cnt('oap') + ' · ' + (behind ? '반영 대기' : '반영 완료');
       const olds = presence.filter((x) => (x.build || '') !== S.build).length;
       if (olds) { p.className = 'pill warn'; p.querySelector('span').textContent += ' · 버전 다름 ' + olds + '대 (LED에서 Ctrl+Shift+R)'; }
     }
@@ -557,6 +558,51 @@
     $('#lyMap').classList.toggle('one', L.face === 'one');
     document.querySelector('.pv-wrap').classList.toggle('one', L.face === 'one');
     renderLayMap(+$('#lyPan').value);
+  }
+
+  /* ---------- LED 출력 3종 (메인 · 하단 · OAP) ---------- */
+  const OUTS = S.outputs || {};
+  const VIEWS = S.views || [];
+  const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'wood', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'city', bright: 100 }, o.oap || {}) }; };
+  // 뷰 썸네일: 메인 이미지에서 그 사각형만 잘라 보여줌 (가벼운 정지 화면)
+  const viewThumb = (v) => { if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
+  const outUrl = (k) => { const q = new URLSearchParams(location.search); q.delete('pv'); q.set('out', k); return 'led.html?' + q.toString(); };
+  const halfCnt = () => { const m = presence.filter((x) => (x.out || 'main') === 'main'); const L = m.filter((x) => x.half === 'L').length, R = m.filter((x) => x.half === 'R').length, F = m.length - L - R; return '전체 ' + F + ' · 왼쪽 ' + L + ' · 오른쪽 ' + R; };
+  function renderOuts() {
+    const g = $('#outsGrid'); if (!g) return;
+    const O = outO();
+    const cnt = (o) => presence.filter((x) => (x.out || 'main') === o).length;
+    g.innerHTML = ['main', 'bottom', 'oap'].map((k) => {
+      const c = OUTS[k] || {}, o = O[k];
+      const on = k === 'main' ? !state.blackout : o.on !== false;
+      const n = cnt(k);
+      const v = k === 'main' ? null : VIEWS.find((x) => x.id === o.view);
+      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
+      return '<div class="oc' + (on ? ' on' : ' off') + '" data-out="' + k + '">' +
+        '<div class="oc-top"><div><b>' + esc(c.label || k) + '</b><small>' + esc(c.sub || '') + '</small></div><span class="oc-st ' + (n ? 'ok' : 'bad') + '"><i></i>' + (n ? n + '대 연결' : '연결 없음') + '</span></div>' +
+        '<div class="oc-pv' + (k === 'main' ? ' wide' : '') + '" style="' + thumb + '"><span>' + (on ? (k === 'main' ? 'ON AIR' : esc(v ? v.name : '')) : 'OFF') + '</span></div>' +
+        '<div class="oc-row"><button class="oc-pw" type="button" data-pw="' + k + '">' + (on ? '● 켜짐 — 눌러서 끄기' : '○ 꺼짐 — 눌러서 켜기') + '</button><a class="oc-link" href="' + outUrl(k) + '" target="_blank" rel="noopener">' + (k === 'main' ? '전체 화면 ↗' : '화면 열기 ↗') + '</a></div>' +
+        (k === 'main' ? '<div class="oc-row half"><span>반반 나눠 켜기 (PC 2대)</span><a class="oc-link" href="' + outUrl(k) + '&half=L" target="_blank" rel="noopener">왼쪽 절반 ↗</a><a class="oc-link" href="' + outUrl(k) + '&half=R" target="_blank" rel="noopener">오른쪽 절반 ↗</a><em>' + halfCnt() + '</em></div>' : '') +
+        (k === 'main' ? '<div class="oc-note">장면·텍스트·전환은 아래에서 조작 · 끄면 블랙아웃</div>' :
+          '<div class="oc-views">' + VIEWS.map((x) => '<button type="button" data-view="' + x.id + '" class="' + (x.id === o.view ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') + '</div>' +
+          '<label class="oc-br">밝기 <input type="range" min="0" max="100" step="5" value="' + (o.bright == null ? 100 : o.bright) + '" data-br="' + k + '"><output>' + (o.bright == null ? 100 : o.bright) + '</output></label>') +
+        '</div>';
+    }).join('');
+  }
+  if ($('#outsGrid')) {
+    $('#outsGrid').addEventListener('click', (e) => {
+      if (locked) return;
+      const pw = e.target.closest('[data-pw]');
+      if (pw) { const k = pw.dataset.pw; if (k === 'main') { send({ blackout: !state.blackout }, state.blackout ? '메인 LED 켬' : '메인 LED 끔 (블랙아웃)'); return; } const O = outO(); O[k].on = O[k].on === false; send({ outs: O }, (OUTS[k] || {}).label + (O[k].on ? ' 켬' : ' 끔')); return; }
+      const vb = e.target.closest('[data-view]');
+      if (vb) { const k = vb.closest('[data-out]').dataset.out; const O = outO(); O[k].view = vb.dataset.view; send({ outs: O }, (OUTS[k] || {}).label + ' ▶ ' + vb.textContent); }
+    });
+    let brT = 0;
+    $('#outsGrid').addEventListener('input', (e) => {
+      const r = e.target.closest('[data-br]'); if (!r || locked) return;
+      r.nextElementSibling.textContent = r.value;
+      clearTimeout(brT); brT = setTimeout(() => { const O = outO(); O[r.dataset.br].bright = +r.value; sync.update({ build: S.build, outs: O }); }, 120);
+    });
   }
 
   /* ---------- 배경 효과 ---------- */

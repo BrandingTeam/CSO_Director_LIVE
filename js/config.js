@@ -11,5 +11,5 @@ window.BACKWALL_CONFIG = {
     projectId: "nakwonbrandingteam",
     appId: "1:413758001250:web:fbff9225cae065fd4f013b"
   },
-  defaultRoom: "backwall"
+  defaultRoom: "showcase"
 };

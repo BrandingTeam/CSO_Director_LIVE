@@ -15,6 +15,7 @@
     blackout: false, bright: 100, guide: false, trans: 'fade', quality: 'balanced',
     text: { n: 0, msg: '', style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, hold: 0, at: 0 },
     presets: [], overrides: {}, disabled: {}, hiddenTexts: {}, transMap: {}, bgfxMap: {}, labels: {}, order: [], layout: { face: 'both', pan: 0, panMap: {} },
+    outs: { main: { on: true }, bottom: { on: true, view: 'wood', bright: 100 }, oap: { on: true, view: 'city', bright: 100 } },
     bgfx: { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' },
     at: 0, by: ''
   };
