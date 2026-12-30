@@ -563,11 +563,21 @@
   /* ---------- LED 출력 3종 (메인 · 하단 · OAP) ---------- */
   const OUTS = S.outputs || {};
   const VIEWS = S.views || [];
-  const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'wood', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'city', bright: 100 }, o.oap || {}) }; };
+  const outO = () => { const o = state.outs || {}; return { main: Object.assign({ on: true }, o.main || {}), bottom: Object.assign({ on: true, view: 'curtain', bright: 100 }, o.bottom || {}), oap: Object.assign({ on: true, view: 'timer', bright: 100 }, o.oap || {}, { video: Object.assign({ state: 'stop', pos: 0, at: 0 }, (o.oap || {}).video || {}) }) }; };
   // 뷰 썸네일: 메인 이미지에서 그 사각형만 잘라 보여줌 (가벼운 정지 화면)
-  const viewThumb = (v) => { if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
+  const viewThumb = (v) => { if (v && (v.kind === 'image' || v.kind === 'video')) return 'background:#000 url(' + (v.poster || v.src) + ') 50% 50%/cover no-repeat'; if (!v || !v.rect) return 'background:#000'; const [x, y, w, h] = v.rect; const sx = 6960 / w, sy = 1080 / h; return 'background-image:url(assets/lounge_main.webp);background-size:' + (sx * 100).toFixed(1) + '% ' + (sy * 100).toFixed(1) + '%;background-position:' + (x / (6960 - w) * 100).toFixed(2) + '% ' + (y / (1080 - h) * 100).toFixed(2) + '%'; };
   const outUrl = (k) => { const q = new URLSearchParams(location.search); q.delete('pv'); q.set('out', k); return 'led.html?' + q.toString(); };
   const halfCnt = () => { const m = presence.filter((x) => (x.out || 'main') === 'main'); const L = m.filter((x) => x.half === 'L').length, R = m.filter((x) => x.half === 'R').length, F = m.length - L - R; return '전체 ' + F + ' · 왼쪽 ' + L + ' · 오른쪽 ' + R; };
+  // OAP 영상 재생 상태 → 남은 시간 표시
+  const VID_LEN = 901;
+  const vidPos = (vs) => (vs.state === 'play' ? (+vs.pos || 0) + (Date.now() - (+vs.at || Date.now())) / 1000 : (+vs.pos || 0));
+  const mmss = (t) => { t = Math.max(0, Math.round(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  function videoCtl(vs) {
+    const p = Math.min(VID_LEN, vidPos(vs));
+    return '<div class="oc-vid"><div class="vt"><b id="vidTime">' + mmss(VID_LEN - p) + '</b><small>남은 시간 · ' + ({ play: '재생 중', pause: '일시정지', stop: '정지' }[vs.state] || '정지') + '</small></div>' +
+      '<div class="vb"><button type="button" data-vid="restart">▶ 처음부터</button>' + (vs.state === 'play' ? '<button type="button" data-vid="pause">❚❚ 일시정지</button>' : '<button type="button" data-vid="resume"' + (vs.state === 'stop' ? ' disabled' : '') + '>▶ 계속</button>') + '<button type="button" data-vid="stop">■ 정지</button></div></div>';
+  }
+  setInterval(() => { const el = document.getElementById('vidTime'); if (el && state) { const vs = outO().oap.video; el.textContent = mmss(VID_LEN - Math.min(VID_LEN, vidPos(vs))); } }, 500);
   function renderOuts() {
     const g = $('#outsGrid'); if (!g) return;
     const O = outO();
@@ -584,7 +594,9 @@
         '<div class="oc-row"><button class="oc-pw" type="button" data-pw="' + k + '">' + (on ? '● 켜짐 — 눌러서 끄기' : '○ 꺼짐 — 눌러서 켜기') + '</button><a class="oc-link" href="' + outUrl(k) + '" target="_blank" rel="noopener">' + (k === 'main' ? '전체 화면 ↗' : '화면 열기 ↗') + '</a></div>' +
         (k === 'main' ? '<div class="oc-row half"><span>반반 나눠 켜기 (PC 2대)</span><a class="oc-link" href="' + outUrl(k) + '&half=L" target="_blank" rel="noopener">왼쪽 절반 ↗</a><a class="oc-link" href="' + outUrl(k) + '&half=R" target="_blank" rel="noopener">오른쪽 절반 ↗</a><em>' + halfCnt() + '</em></div>' : '') +
         (k === 'main' ? '<div class="oc-note">장면·텍스트·전환은 아래에서 조작 · 끄면 블랙아웃</div>' :
-          '<div class="oc-views">' + VIEWS.map((x) => '<button type="button" data-view="' + x.id + '" class="' + (x.id === o.view ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') + '</div>' +
+          (k === 'bottom' ? '<div class="oc-row half"><span>LED 1개씩 따로 켜기</span><a class="oc-link" href="' + outUrl(k) + '&u=1" target="_blank" rel="noopener">왼쪽 1번 ↗</a><a class="oc-link" href="' + outUrl(k) + '&u=2" target="_blank" rel="noopener">오른쪽 2번 ↗</a></div>' : '') +
+          (v && v.kind === 'video' ? videoCtl(o.video) : '') +
+          '<div class="oc-views">' + VIEWS.filter((x) => !x.outs || x.outs.indexOf(k) >= 0).map((x) => '<button type="button" data-view="' + x.id + '" class="' + (x.id === o.view ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') + '</div>' +
           '<label class="oc-br">밝기 <input type="range" min="0" max="100" step="5" value="' + (o.bright == null ? 100 : o.bright) + '" data-br="' + k + '"><output>' + (o.bright == null ? 100 : o.bright) + '</output></label>') +
         '</div>';
     }).join('');
@@ -594,6 +606,15 @@
       if (locked) return;
       const pw = e.target.closest('[data-pw]');
       if (pw) { const k = pw.dataset.pw; if (k === 'main') { send({ blackout: !state.blackout }, state.blackout ? '메인 LED 켬' : '메인 LED 끔 (블랙아웃)'); return; } const O = outO(); O[k].on = O[k].on === false; send({ outs: O }, (OUTS[k] || {}).label + (O[k].on ? ' 켬' : ' 끔')); return; }
+      const vc = e.target.closest('[data-vid]');
+      if (vc) {
+        const O = outO(), vs = O.oap.video, now = Date.now();
+        if (vc.dataset.vid === 'restart') O.oap.video = { state: 'play', pos: 0, at: now };
+        else if (vc.dataset.vid === 'pause') O.oap.video = { state: 'pause', pos: vidPos(vs), at: 0 };
+        else if (vc.dataset.vid === 'resume') O.oap.video = { state: 'play', pos: vs.pos || 0, at: now };
+        else O.oap.video = { state: 'stop', pos: 0, at: 0 };
+        send({ outs: O }, 'OAP 영상 ▶ ' + vc.textContent.trim()); return;
+      }
       const vb = e.target.closest('[data-view]');
       if (vb) { const k = vb.closest('[data-out]').dataset.out; const O = outO(); O[k].view = vb.dataset.view; send({ outs: O }, (OUTS[k] || {}).label + ' ▶ ' + vb.textContent); }
     });

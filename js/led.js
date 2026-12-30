@@ -18,9 +18,9 @@
         if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); return; }
       }
       draw(s);
-      if (s.rev !== lastRev) { lastRev = s.rev; sync.ack({ rev: s.rev, section: s.section, step: s.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '' }); }
+      if (s.rev !== lastRev) { lastRev = s.rev; sync.ack({ rev: s.rev, section: s.section, step: s.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0 }); }
     });
-    setInterval(() => sync.ack({ rev: sync.state.rev, section: sync.state.section, step: sync.state.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '' }), 2500);
+    setInterval(() => sync.ack({ rev: sync.state.rev, section: sync.state.section, step: sync.state.step, build: SHOWCASE.build, out: OUT, half: BWStage.HALF || '', u: (window.BWOut && BWOut.U) || 0 }), 2500);
     window.__sync = sync;
   });
 })();

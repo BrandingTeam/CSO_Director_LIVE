@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'sc-01',
+  build: 'sc-03',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -100,15 +100,19 @@ window.SHOWCASE = {
      하단·OAP 는 메인 라운지 장면의 일부(뷰)를 잘라 보여줌 — rect 는 메인 무대(6960×1080) 좌표 [x, y, 폭, 높이] (16:9) */
   outputs: {
     main: { label: '메인 LED', sub: '벽 전체 · 13,920 × 2,160', w: 13920, h: 2160 },
-    bottom: { label: '하단 LED', sub: '데스크 앞면 · 1개당 960 × 540', w: 960, h: 540 },
+    bottom: { label: '하단 LED', sub: '데스크 앞면 · 960 × 540 × 2개 (전체 1,920 × 540)', w: 1920, h: 540, unitW: 960 },
     oap: { label: 'OAP LED', sub: '1,920 × 1,080', w: 1920, h: 1080 }
   },
+  /* 하단·OAP 에 띄울 수 있는 화면
+     kind 'image' : 이미지 한 장 (+ 은은한 빛 효과) · kind 'video' : 영상 (관리자에서 재생/정지) · rect : 메인 라운지 장면의 일부 [x, y, 폭, 높이]
+     outs : 이 화면을 고를 수 있는 출력 (없으면 둘 다) */
   views: [
+    { id: 'curtain', name: '커튼 로고', kind: 'image', src: 'assets/bottom_curtain.webp', outs: ['bottom'], shine: [708, 132, 506, 66] },
+    { id: 'timer', name: '15분 타이머 영상', kind: 'video', src: 'assets/oap_timer.mp4', poster: 'assets/oap_timer_poster.webp', outs: ['oap'] },
     { id: 'city', name: '창밖 야경', rect: [4904, 160, 1392, 783] },
     { id: 'fire', name: '벽난로', rect: [5920, 404, 1040, 585] },
     { id: 'tv', name: 'TV · 스탠드', rect: [2260, 120, 1500, 844] },
     { id: 'trophy', name: '트로피 진열장', rect: [1370, 100, 1040, 585] },
-    { id: 'lamp', name: '스탠드 조명', rect: [3200, 300, 760, 428] },
     { id: 'wood', name: '우드 수납장', rect: [2620, 720, 560, 315] },
     { id: 'black', name: '검은 화면', rect: null }
   ],

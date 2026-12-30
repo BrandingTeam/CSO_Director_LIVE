@@ -1,7 +1,9 @@
 /* ============================================================
-   하단 LED(데스크 앞면 960×540) · OAP LED(1920×1080) 출력
-   led.html?out=bottom  /  led.html?out=oap
-   메인 라운지 장면을 그 출력 크기로 잘라(뷰) 보여줌. 켜기/끄기 · 뷰 선택은 관리자 "LED 출력" 패널에서.
+   하단 LED(데스크 앞면 960×540 × 2개 = 1920×540) · OAP LED(1920×1080) 출력
+   led.html?out=bottom        하단 2개를 한 화면(1920×540)으로
+   led.html?out=bottom&u=1    하단 왼쪽 1개(960×540)만   /  &u=2  오른쪽 1개만
+   led.html?out=oap           OAP (1920×1080)
+   보여줄 화면(이미지 · 영상 · 라운지 장면 일부)과 켜기/끄기 · 영상 재생은 관리자 "LED 출력" 패널에서.
    ============================================================ */
 (function () {
   const S = window.SHOWCASE;
@@ -10,8 +12,10 @@
   const PREVIEW = params.get('preview') === '1';
   if (OUT === 'main') { window.BWOut = null; return; }
   const cfg = (S.outputs || {})[OUT] || { w: 1920, h: 1080 };
-  const W = cfg.w, H = cfg.h;
-  const DEF_VIEW = OUT === 'bottom' ? 'wood' : 'city';
+  const CW = cfg.w, CH = cfg.h;                                  // 콘텐츠 전체 크기
+  const U = OUT === 'bottom' && cfg.unitW ? (+params.get('u') || 0) : 0;   // 하단 몇 번째 LED만 (0 = 전체)
+  const W = U ? cfg.unitW : CW, H = CH;                          // 이 화면이 실제로 그리는 크기
+  const DEF_VIEW = OUT === 'bottom' ? 'curtain' : 'timer';
   const $ = (s) => document.querySelector(s);
   document.body.classList.add('out-' + OUT); if (PREVIEW) document.body.classList.add('pv');
   const stage = $('#stage');
@@ -24,41 +28,101 @@
   }
   addEventListener('resize', fit); fit();
 
-  // 라운지 장면을 6960×1080 그대로 붙이고, 뷰 사각형만큼 확대·이동해서 보여줌
-  const box = document.createElement('div'); box.className = 'ovbox';
-  box.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;overflow:hidden;opacity:0;transition:opacity 1s ease';
-  const host = document.createElement('div'); host.className = 'ovhost';
+  // 콘텐츠 전체(CW×CH)를 한 판에 그리고, 하단 1개 모드면 그 칸만 보이게 옮김
+  const root = document.createElement('div');
+  root.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;transform:translateX(' + (U ? -(U - 1) * cfg.unitW : 0) + 'px)';
+  $('#scenes').appendChild(root);
+  const layer = (z) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s ease;z-index:' + z; root.appendChild(d); return d; };
+  const css = document.createElement('style');
+  css.textContent = '.oshine{position:absolute;overflow:hidden;mix-blend-mode:screen;pointer-events:none}' +
+    '.oshine i{position:absolute;top:-50%;left:0;width:30%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-20deg);animation:oshine 9s ease-in-out infinite}' +
+    '@keyframes oshine{0%,72%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}' +
+    '.osweep{position:absolute;inset:0;background:radial-gradient(40% 90% at 50% 40%,rgba(255,120,120,.16),transparent 70%);mix-blend-mode:screen;animation:osweep 16s ease-in-out infinite alternate;pointer-events:none}' +
+    '@keyframes osweep{from{transform:translateX(-30%)}to{transform:translateX(30%)}}' +
+    '.obreath{animation:obreath 7s ease-in-out infinite alternate}@keyframes obreath{from{filter:brightness(.94)}to{filter:brightness(1.05)}}';
+  document.head.appendChild(css);
+
+  // ① 라운지 장면 일부 (필요할 때만 붙임)
+  const viewBox = layer(1);
+  const host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:0;top:0;width:6960px;height:1080px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.45,0,.2,1)';
-  box.appendChild(host);
-  $('#scenes').appendChild(box);
+  viewBox.appendChild(host);
   const QUAL = { high: 1, balanced: 0.7, light: 0.45 };
   let mounted = false, quality = null;
-  function mount(q) {
+  function mountLounge(q) {
     quality = q;
     try { BWPlayer.mount('Lounge', host, { density: PREVIEW ? 0.3 : (QUAL[q] || 0.7), bgRate: PREVIEW ? 12 : 24 }); mounted = true; } catch (e) { console.error(e); }
   }
-  let curView = null;
-  function setView(id, instant) {
-    const v = (S.views || []).find((x) => x.id === id) || (S.views || []).find((x) => x.id === DEF_VIEW);
+  // ② 이미지
+  const imgBox = layer(2);
+  const img = document.createElement('div'); img.className = 'obreath';
+  img.style.cssText = 'position:absolute;inset:0;background:#000 50% 50%/cover no-repeat';
+  const sweep = document.createElement('div'); sweep.className = 'osweep';
+  const shine = document.createElement('div'); shine.className = 'oshine'; shine.appendChild(document.createElement('i'));
+  imgBox.appendChild(img); imgBox.appendChild(sweep); imgBox.appendChild(shine);
+  // ③ 영상
+  const vidBox = layer(3);
+  const vid = document.createElement('video');
+  vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
+  vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000';
+  vidBox.appendChild(vid);
+
+  const show = (box) => [viewBox, imgBox, vidBox].forEach((b) => { b.style.opacity = b === box ? '1' : '0'; });
+  let curView = null, vidState = null;
+  function setView(v, state) {
     curView = v.id;
-    if (!v.rect) { box.style.opacity = '0'; return; }
+    if (v.kind === 'image') {
+      img.style.backgroundImage = 'url(' + v.src + ')';
+      if (v.shine) { const [x, y, w, h] = v.shine; shine.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; shine.hidden = false; } else shine.hidden = true;
+      show(imgBox); stopVideo(); return;
+    }
+    if (v.kind === 'video') {
+      if (vid.getAttribute('src') !== v.src) { vid.src = v.src; vidState = null; }
+      show(vidBox); return;
+    }
+    stopVideo();
+    if (!v.rect) { show(null); return; }
+    if (!mounted) mountLounge(QUAL[state.quality] ? state.quality : 'balanced');
     const [x, y, w, h] = v.rect;
-    const k = Math.max(W / w, H / h);
-    if (instant) host.style.transition = 'none';
-    host.style.transform = 'scale(' + k.toFixed(5) + ') translate(' + (-x) + 'px,' + (-y) + 'px)';
-    if (instant) { void host.offsetWidth; host.style.transition = ''; }
-    box.style.opacity = '1';
+    const k = Math.max(CW / w, CH / h);
+    const ox = x + (w - CW / k) / 2, oy = y + (h - CH / k) / 2;           // 사각형 가운데 맞춤
+    host.style.transform = 'scale(' + k.toFixed(5) + ') translate(' + (-ox).toFixed(1) + 'px,' + (-oy).toFixed(1) + 'px)';
+    show(viewBox);
   }
+  function stopVideo() { if (!vid.paused) vid.pause(); }
+
+  // 영상 재생 상태: { state: 'play'|'pause'|'stop', pos: 초, at: 재생 시작 시각(ms) } — 모든 OAP 화면이 같은 위치를 재생
+  function syncVideo(vs) {
+    vs = vs || { state: 'stop', pos: 0, at: 0 };
+    const dur = isFinite(vid.duration) ? vid.duration : 0;
+    let t = vs.state === 'play' ? (+vs.pos || 0) + (Date.now() - (+vs.at || Date.now())) / 1000 : (+vs.pos || 0);
+    if (dur) t = Math.min(t, Math.max(0, dur - 0.05));
+    if (vs.state === 'play') {
+      if (Math.abs(vid.currentTime - t) > 0.6) { try { vid.currentTime = t; } catch (e) { } }
+      if (vid.paused && (!dur || t < dur - 0.1)) vid.play().catch(() => { });
+    } else {
+      if (!vid.paused) vid.pause();
+      if (Math.abs(vid.currentTime - t) > 0.1) { try { vid.currentTime = t; } catch (e) { } }
+    }
+    vidState = vs;
+  }
+  vid.addEventListener('loadedmetadata', () => { if (lastState) apply(lastState); });
+  setInterval(() => { if (curView && lastState) { const v = (S.views || []).find((x) => x.id === curView); if (v && v.kind === 'video') syncVideo(((lastState.outs || {})[OUT] || {}).video); } }, 2000);
+
+  let lastState = null;
   function apply(state) {
     if (!state) return;
+    lastState = state;
     const o = (state.outs || {})[OUT] || {};
     const q = QUAL[state.quality] ? state.quality : 'balanced';
-    if (!mounted || q !== quality) mount(q);
-    const view = o.view || DEF_VIEW;
-    if (view !== curView) setView(view, curView === null);
+    if (mounted && q !== quality) mountLounge(q);
+    const views = S.views || [];
+    const v = views.find((x) => x.id === (o.view || DEF_VIEW) && (!x.outs || x.outs.indexOf(OUT) >= 0)) || views.find((x) => x.id === DEF_VIEW);
+    if (v.id !== curView) setView(v, state);
+    if (v.kind === 'video') syncVideo(o.video);
     $('#blackout').classList.toggle('on', o.on === false);
     const b = o.bright == null ? 100 : o.bright;
     $('#dim').style.opacity = String(Math.max(0, Math.min(1, 1 - b / 100)));
   }
-  window.BWOut = { apply, OUT, PREVIEW };
+  window.BWOut = { apply, OUT, PREVIEW, U };
 })();
