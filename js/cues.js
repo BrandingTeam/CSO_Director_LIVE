@@ -21,7 +21,7 @@
     { id: 'modes', oap: '#9', sec: '2026년 회고', type: 'rank', steps: 3, title: '한국 인기 모드 TOP 3 · 퀴즈 (3위부터 공개)', f: { head: '2026년 한국 인기 모드 TOP 3', quiz: '1위는 과연 어떤 모드일까요?', n1: '좀비 클래식', n2: '좀비 시나리오', n3: '좀비 히어로', p1: '', p2: '', p3: '' } },
     { id: 'zk', oap: '#10', sec: '2026년 회고', type: 'versus', steps: 1, imgs: ['human', 'heavy'], title: '좀비 처치 vs 인간 감염 · 퀴즈', f: { head: '2026년 좀비 처치 vs 인간 감염', quiz: '어느 쪽이 더 많았을까요?', l1: '좀비 처치', s1: '인간이 좀비를 물리친 횟수', v1: '464,342,008', l2: '인간 감염', s2: '좀비가 인간을 감염시킨 횟수', v2: '376,346,585', win: '인간 승리!' } },
     { id: 'classes', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '좀비 · 초월 클래스 1위 (카드 공개)', imgs: ['zombie', 'eric'], f: { head: '2026년 가장 많이 선택된 클래스', l1: '좀비 클래스 1위', n1: '노멀 좀비', l2: '초월 클래스 1위', n2: '불사신 에릭' } },
-    { id: 'favs', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '디렉터 · 해달 최애 캐릭터 맞추기 (카드 공개)', imgs: ['anemone', 'litshuka'], f: { kick: 'QUIZ', head: '디렉터와 해달의 최애 캐릭터를 맞춰보세요!', l1: '디렉터 최애', n1: '알파카 아네모네', l2: '해달 최애', n2: '길잡이 리트슈카' } },
+    { id: 'favs', oap: '#11', sec: '2026년 회고', type: 'duo', steps: 2, title: '디렉터 · 해달 최애 클래스 맞추기 (카드 공개)', imgs: ['anemone', 'litshuka'], f: { kick: 'QUIZ', head: '디렉터와 해달의 최애 클래스를 맞춰보세요!', l1: '디렉터 최애', n1: '알파카 아네모네', l2: '해달 최애', n2: '길잡이 리트슈카' } },
     { id: 'weapons', oap: '#12', sec: '2026년 회고', type: 'grid4', steps: 4, title: '많이 사용된 무기 (카드 공개)', imgs: ['frostviper', 'musket', 'brionac', 'lycaon'], f: { head: '2026년 가장 많이 사용된 무기', c1: '주무기', w1: '프로스트 바이퍼', c2: '보조무기', w2: '화승총', c3: '근접무기', w3: '브류나크', c4: '투척무기', w4: '리카온', sub: '' } },
     { id: 'maps', oap: '#13', sec: '2026년 회고', type: 'maps', title: '스튜디오 맵 제작 수 (망치)', f: { head: '2026년 스튜디오 맵 제작 수', v: '57,143', u: '맵', sub: '창의적인 맵을 만들어주신 제작자 여러분 감사합니다' } },
     { id: 'medals', oap: '#14', sec: '2026년 회고', type: 'medals', title: '5년 / 10년 특별 훈장', imgs: ['medal5', 'medal10'], f: { head: '오랜 시간 함께해주신 카서 여러분께', m1: '5', m2: '10', sub: '1월 7일 점검 이후 플레이 기간에 따라 자동 지급' } },
@@ -41,7 +41,7 @@
     // ---------- 실시간 소통 ----------
     { id: 'live', oap: '-', sec: '실시간 유저 소통', type: 'title', title: '실시간 유저 소통', f: { kicker: 'LIVE TALK', head: '실시간 유저 소통', sub: '채팅으로 디렉터님께 전하고 싶은 이야기를 남겨주세요' } },
     // ---------- 클로징 ----------
-    { id: 'c56', oap: '#18', sec: '클로징', type: 'coupon2', title: '쿠폰 #5 · #6', f: { no1: 'COUPON #5', code1: '1월3일해달의특별선물', r1: 'XM1014 자동 샷건 WINTER', no2: 'COUPON #6', code2: '1월3일디렉터의특별선물', r2: '나타 나이프 WINTER', note: COUPON_END } },
+    { id: 'c56', oap: '#18', sec: '클로징', type: 'coupon2', title: '쿠폰 #5 · #6', imgs: ['xm1014_winter', 'nata_winter'], f: { no1: 'COUPON #5', code1: '1월3일해달의특별선물', r1: 'XM1014 자동 샷건 WINTER', no2: 'COUPON #6', code2: '1월3일디렉터의특별선물', r2: '나타 나이프 WINTER', note: COUPON_END } },
     { id: 'summary', oap: '#19', sec: '클로징', type: 'summary', title: '전체 쿠폰 요약', f: { head: '오늘 공개된 쿠폰 6종', note: COUPON_END } },
     { id: 'ending', oap: '#20', sec: '클로징', type: 'title', title: '엔딩 화면', f: { kicker: 'THANK YOU', head: '시청해주셔서 감사합니다', sub: '2027년도 카스온라인과 함께 행복한 한 해 되세요' } }
   ];
@@ -361,11 +361,11 @@
 .cq .body{z-index:1}
 /* 큐 전환 커튼 */
 .cqcurtain{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}
-.cqcurtain i{position:absolute;top:0;bottom:0;width:50.5%;background-image:url(assets/oap/curtain_tr.webp);background-size:200% 100%;box-shadow:0 0 60px rgba(0,0,0,.8);transition:transform .75s cubic-bezier(.65,0,.35,1)}
+.cqcurtain i{position:absolute;top:0;bottom:0;width:50.5%;background-image:url(assets/oap/curtain_tr.webp);background-size:200% 100%;box-shadow:0 0 60px rgba(0,0,0,.8);transition:transform .9s cubic-bezier(.55,0,.25,1)}
 .cqcurtain .l{left:0;background-position:0 50%;transform:translateX(-102%)}
 .cqcurtain .r{right:0;background-position:100% 50%;transform:translateX(102%)}
 .cqcurtain.close i{transform:translateX(0)}
-.cqcurtain.open i{transition:transform .9s cubic-bezier(.45,0,.2,1) .1s}
+.cqcurtain.open i{transition:transform 1s cubic-bezier(.45,0,.2,1)}
 .cqcurtain.open .l{transform:translateX(-102%)}.cqcurtain.open .r{transform:translateX(102%)}
 /* 퀴즈 문구 잘 보이게 */
 .cq .vmid .qz{padding:16px 26px;border-radius:16px;background:rgba(15,5,3,.88);border:2px solid #d9b36c;box-shadow:0 10px 40px rgba(0,0,0,.7);color:#ffe2a6;font-size:40px;width:auto;white-space:nowrap}
@@ -377,6 +377,9 @@
 .cq .qbig .amp{font-size:200px;color:#d9b36c;animation:cqAmp .7s cubic-bezier(.3,1.6,.5,1) .55s both}
 @keyframes cqQin{from{opacity:0;transform:translateX(var(--x)) skewX(-12deg)}to{opacity:1;transform:none}}
 @keyframes cqAmp{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+/* #18 무기 이미지 */
+.cq .ticket .wpi{align-self:center;height:150px;max-width:380px;object-fit:contain;margin-right:40px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.cqb .row.two .wpi{height:120px;max-width:300px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -404,8 +407,8 @@
   function html(cue, f, edits) {
     const T = top(cue);
     switch (cue.type) {
-      case 'coupon': return T + '<div class="body"><div class="kick in">COUPON OPEN</div><div class="ticket in d1"><div class="l"><small>COUPON</small><b>' + esc((f.no || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, 1000, 92) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div><div class="shine"></div></div>' + (cue.items ? '<div class="items">' + items(cue) + '</div>' : '') + '<div class="note in d5">' + esc(f.note) + '</div></div>';
-      case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f['code' + i], 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div><div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
+      case 'coupon': return T + '<div class="body"><div class="kick in">COUPON OPEN</div><div class="ticket in d1"><div class="l"><small>COUPON</small><b>' + esc((f.no || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f.code, 1000, 92) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div><div class="shine"></div></div>' + (cue.items ? '<div class="items">' + items(cue) + '</div>' : '') + '<div class="note in d5">' + esc(f.note) + '</div></div>';
+      case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f['code' + i], 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
       case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div>') + '</div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
       case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agv">' + [1, 2, 3, 4].map((i) => '<div class="it" style="animation-delay:' + (0.5 + i * 0.28).toFixed(2) + 's"><span class="no">0' + i + '</span><span class="t">' + esc(f['i' + i]) + '</span></div>').join('') + '</div></div>';
       case 'schedule': return T + '<div class="body"><div class="kick in">NOTICE</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2">' + esc(f.s1) + ' 종료일 변경</div><div class="sched in d3"><span class="old">' + esc(f.from) + '</span><span class="arr">→</span><span class="new">' + esc(f.to) + '</span></div><div class="rule in d4"></div><div class="sub in d4">' + esc(f.note1) + '</div><div class="note in d5">' + esc(f.note2) + '</div></div>';
@@ -531,9 +534,9 @@
       const its = (cue.items || []).map((it) => '<div class="it"><img src="' + IMG(it[0]) + '" alt=""><span>× ' + it[2] + '</span></div>').join('');
       const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 240 : 150), 0);
       const w = 1872 - 250 - 70 - iw;
-      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 번호</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '<div class="bn">' + esc(f.note) + '</div></div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div>';
+      return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '<div class="bn">' + esc(f.note) + '</div></div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div>';
     }
-    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div><div class="c" style="flex:none;padding-right:40px;align-items:flex-end;text-align:right"><div class="rew">' + esc(f['r' + i] || '') + '</div><div class="bn">' + esc(f.note) + '</div></div><div class="shine"></div></div>').join('');
+    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="c" style="flex:none;padding-right:40px;align-items:flex-end;text-align:right"><div class="rew">' + esc(f['r' + i] || '') + '</div><div class="bn">' + esc(f.note) + '</div></div><div class="shine"></div></div>').join('');
   }
   function mountBottom(host) {
     ensureCss();
@@ -583,9 +586,11 @@
             // 큐 사이 전환: 벨벳 커튼이 가운데로 닫혔다가 열리면서 새 화면
             const old = cur; el.style.transition = 'none'; el.style.opacity = '0'; host.appendChild(el);
             const ct = document.createElement('div'); ct.className = 'cqcurtain'; ct.innerHTML = '<i class="l"></i><i class="r"></i>'; host.appendChild(ct);
-            requestAnimationFrame(() => ct.classList.add('close'));
-            setTimeout(() => { old.remove(); el.style.opacity = '1'; ct.classList.remove('close'); ct.classList.add('open'); }, 750);
-            setTimeout(() => ct.remove(), 1700);
+            void ct.offsetWidth;                                   // 열린 상태를 먼저 그려야 닫히는 모션이 보임
+            requestAnimationFrame(() => requestAnimationFrame(() => ct.classList.add('close')));   // ① 닫힘 0.9초
+            setTimeout(() => { old.remove(); el.style.opacity = '1'; }, 1000);                    // 닫힌 동안 화면 교체
+            setTimeout(() => { ct.classList.remove('close'); ct.classList.add('open'); }, 1800);  // ② 0.8초 기다렸다 ③ 열림 1초
+            setTimeout(() => ct.remove(), 3000);
           } else {
             host.appendChild(el);
             requestAnimationFrame(() => { el.style.opacity = '1'; });
