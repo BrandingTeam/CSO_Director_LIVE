@@ -4,7 +4,7 @@
    label / note 만 바꾸면 관리자 화면 문구가 바뀝니다.
    ============================================================ */
 window.SHOWCASE = {
-  build: 'sc-17',
+  build: 'sc-20',
 
   /* ---------- 장면 전환 ----------
      관리자 '방송 설정'의 기본 전환 + 장면 사이 점선 박스에서 장면별로 지정 */
@@ -107,7 +107,7 @@ window.SHOWCASE = {
      kind 'image' : 이미지 한 장 (+ 은은한 빛 효과) · kind 'video' : 영상 (관리자에서 재생/정지) · rect : 메인 라운지 장면의 일부 [x, y, 폭, 높이]
      outs : 이 화면을 고를 수 있는 출력 (없으면 둘 다) */
   views: [
-    { id: 'curtain', name: '커튼 로고', kind: 'image', src: 'assets/bottom_curtain.webp', outs: ['bottom'], shine: [708, 132, 506, 66] },
+    { id: 'curtain', name: '커튼 로고', kind: 'image', src: 'assets/bottom_curtain.webp', outs: ['bottom'] },
     { id: 'cue', name: '방송 큐 (TV와 같이)', kind: 'cue', outs: ['oap'] },
     { id: 'city', name: '창밖 야경', rect: [4904, 160, 1392, 783], outs: ['bottom'] },
     { id: 'fire', name: '벽난로', rect: [5920, 404, 1040, 585], outs: ['bottom'] },

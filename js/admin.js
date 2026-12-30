@@ -564,7 +564,7 @@
   const CQ = window.BWCues;
   const FL = { no: '번호 표시', code: '쿠폰 번호', reward: '보상 내용', note: '하단 안내', kicker: '윗줄 작은 글씨', head: '제목', big: '큰 숫자', unit: '단위', sub: '설명', period: '기간', i1: '순서 1', t1: '시간 1', i2: '순서 2', t2: '시간 2', i3: '순서 3', t3: '시간 3', i4: '순서 4', t4: '시간 4', label: '영상 이름', s1: '시즌 이름', from: '변경 전', to: '변경 후', note1: '안내 1', note2: '안내 2', v1: '숫자 1', u1: '단위 1', v2: '숫자 2', u2: '단위 2', v3: '숫자 3', u3: '단위 3', n1: '1위', n2: '2위', n3: '3위', p1: '1위 수치', p2: '2위 수치', p3: '3위 수치', l1: '왼쪽 제목', l2: '오른쪽 제목', foot: '하단 문구', c1: '분류 1', w1: '무기 1', c2: '분류 2', w2: '무기 2', c3: '분류 3', w3: '무기 3', c4: '분류 4', w4: '무기 4', v: '숫자', u: '단위', m1: '훈장 1 (년)', m2: '훈장 2 (년)', q: '질문', who: '질문 출처', no1: '쿠폰 A 번호표시', code1: '쿠폰 A', no2: '쿠폰 B 번호표시', code2: '쿠폰 B' };
   const cueNow = () => state.cue || null;
-  const cueLen = (cue, cs) => (cue.type === 'timer' ? CQ.totalLen(CQ.TIMERS[(cs && cs.mins) || 15] || CQ.TIMERS[15]) : (cue.len || 0));
+  const cueLen = (cue, cs) => (cue.type === 'timer' ? CQ.totalLen(CQ.TIMERS[10]) : (cue.len || 0));
   const cuePos = (cs) => (!cs ? 0 : cs.play === 'play' ? (+cs.pos || 0) + (Date.now() - (+cs.at || Date.now())) / 1000 : (+cs.pos || 0));
   let cqMins = 15, cqPreview = null;
   function cueGo(id, extra) {
@@ -628,18 +628,17 @@
     }
     const au = Object.assign({ out: 'oap', vol: 100 }, state.audio || {});
     ctl += '<div class="cq-audio"><span>🔊 영상 소리 나오는 곳</span>' + [['oap', 'OAP'], ['main', '메인 LED'], ['admin', '이 관리자 PC'], ['none', '끄기']].map((x) => '<button type="button" data-au="' + x[0] + '" class="' + (au.out === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '<label>볼륨 <input type="range" min="0" max="100" step="5" value="' + au.vol + '" data-auvol><output>' + au.vol + '</output></label><small>소리가 안 나오면 그 화면을 마우스로 한 번 클릭하세요 (브라우저 자동재생 정책)</small></div>';
-    ctl += '<div class="cq-mins"><span>카운트다운 길이</span>' + [10, 15, 30].map((m) => '<button type="button" data-cqm="' + m + '" class="' + (((cue && cue.type === 'timer' && cs.mins) || cqMins) === m ? 'on' : '') + '">' + m + '분</button>').join('') + '</div>';
     if (!(document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-auvol]'))) $('#cqCtl').innerHTML = ctl;
   }
   // ---------- 현장 영상 파일 (각 LED PC 브라우저에 저장) ----------
-  const MEDIA_NM = { roadmap: '로드맵', miho: '미호', timer15: '15분 타이머', timer30: '30분 타이머' };
+  const MEDIA_NM = { roadmap: '로드맵', miho: '미호', timer: '10분 타이머' };
   function renderMedia() {
     const box = document.getElementById('cqMedia'); if (!box) return;
     const leds = presence.filter((x) => (x.out || 'main') === 'main' || x.out === 'oap');
     const nm = (x) => (x.out === 'oap' ? 'OAP' : '메인 LED' + (x.half ? (x.half === 'L' ? ' 왼쪽' : ' 오른쪽') : ''));
     const rows = leds.length ? leds.map((x) => '<div class="md-row"><b>' + nm(x) + '</b>' + Object.keys(MEDIA_NM).map((k) => '<span class="' + ((x.media || []).indexOf(k) >= 0 ? 'ok' : '') + '">' + MEDIA_NM[k] + '</span>').join('') + '</div>').join('') : '<div class="md-row"><small>연결된 LED 화면이 없어요</small></div>';
     const me = window.BWMedia ? BWMedia.list() : [];
-    box.innerHTML = '<div class="md-h"><b>현장 영상 파일</b><small>사이트에 올리지 않고 현장 폴더의 영상을 바로 틀어요. 영상을 트는 PC마다 따로 저장돼요. 초록색 = 그 화면에 파일 있음 · 없으면 사이트에 올린 영상 재생</small></div>' + rows +
+    box.innerHTML = '<div class="md-h"><b>현장 영상 파일</b><small>사이트에 올리지 않고 현장 폴더의 영상을 바로 틀어요. 영상을 트는 PC마다 따로 저장돼요. 초록색 = 그 화면에 파일 있음 · 영상(타이머 · 미호 · 로드맵)은 모두 여기서 넣어야 재생돼요</small></div>' + rows +
       '<div class="md-act"><button type="button" class="fxb" id="mdOpen">LED 화면에 「영상 넣기」 창 띄우기</button><span>→ 각 LED PC에서 파일을 고르거나 끌어다 놓기 (LED 화면에서 M키로도 열려요)</span></div>' +
       '<div class="md-act"><span>이 관리자 PC에 넣기 (같은 PC·같은 브라우저에서 LED 화면을 띄울 때)</span>' + Object.keys(MEDIA_NM).map((k) => '<label class="fxb' + (me.indexOf(k) >= 0 ? ' on' : '') + '">' + MEDIA_NM[k] + (me.indexOf(k) >= 0 ? ' ✔' : '') + '<input type="file" accept="video/*" data-md="' + k + '" hidden></label>').join('') + '</div>';
   }

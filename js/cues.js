@@ -9,12 +9,12 @@
   const IMG = (n) => 'assets/oap/' + n + '.webp';
   const CUES = [
     // ---------- 대기 · 오프닝 ----------
-    { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운', f: {} },
+    { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운 (10분)', f: {} },
     { id: 'c1', oap: '#2', sec: '대기 · 오프닝', type: 'coupon', title: '쿠폰 #1', items: [['exp50', '무기 강화 경험치 50', 30], ['exp100', '무기 강화 경험치 100', 20], ['exp200', '무기 강화 경험치 200', 10]], f: { no: 'COUPON #1', code: '1월3일디렉터라이브시작', reward: '', note: COUPON_END } },
     { id: 'badge', oap: '#3', sec: '대기 · 오프닝', type: 'notice', title: '시즌 배지 50개', img: 'badge', f: { kicker: '지금 접속하면 바로!', head: '시즌 배지 50개 지급', big: '50', unit: '시즌 배지', sub: '인게임 접속 시 수령 가능', period: '기간: 2027년 1월 3일 23:59까지' } },
     { id: 'agenda', oap: '#4', sec: '대기 · 오프닝', type: 'agenda', title: '방송 순서 안내', f: { head: '오늘의 방송 순서', i1: '2026년 회고', t1: '20:25', i2: '2027년 로드맵', t2: '20:35', i3: '사전 접수 Q&A', t3: '20:55', i4: '실시간 유저 소통', t4: '21:10' } },
     // ---------- 2026년 회고 ----------
-    { id: 'miho', oap: '영상', sec: '2026년 회고', type: 'video', title: '시즌 27 미드나잇 미호 영상', src: 'assets/miho_1.mp4', segs: [{ src: 'assets/miho_1.mp4', from: 0, len: 149.1 }, { src: 'assets/miho_2.mp4', from: 0, len: 149.1 }], poster: 'assets/miho_poster.webp', len: 298.2, f: { label: '시즌 27 · 미드나잇 시티' } },
+    { id: 'miho', oap: '영상', sec: '2026년 회고', type: 'video', title: '시즌 27 미드나잇 미호 영상', src: 'assets/miho.mp4', poster: 'assets/miho_poster.webp', len: 298.2, f: { label: '시즌 27 · 미드나잇 시티' } },
     { id: 'season', oap: '#5', sec: '2026년 회고', type: 'schedule', title: '시즌 27·28 일정 조정', f: { head: '시즌 일정 조정 안내', s1: '시즌 27 미드나잇 시티', from: '2월 18일', to: '3월 18일', note1: '시즌 콘텐츠 · 시즌 상점 보상 교환 기간도 함께 연장', note2: '시즌 28은 평소보다 짧은 기간으로 운영됩니다' } },
     { id: 'c2', oap: '#7', sec: '2026년 회고', type: 'coupon', title: '쿠폰 #2', items: [['anti', '안티 강화재료 상자', 3]], f: { no: 'COUPON #2', code: '카서여러분환영합니다', reward: '', note: COUPON_END } },
     { id: 'play', oap: '#8', sec: '2026년 회고', type: 'clock', title: '총 플레이 시간 (시계)', f: { head: '2026년 카스온라인 총 플레이 시간', v1: '63,147,337', u1: '시간', v2: '2,631,139', u2: '일', v3: '7,209', u3: '년', sub: '' } },
@@ -31,13 +31,13 @@
     // ---------- 사전 접수 Q&A ----------
     { id: 'c4', oap: '#16', sec: '사전 접수 Q&A', type: 'coupon', title: '쿠폰 #4', items: [['decoder', '이벤트 해독기', 10]], f: { no: 'COUPON #4', code: '행복한한해되세요', reward: '', note: COUPON_END } },
     { id: 'qlist', oap: '#17', sec: '사전 접수 Q&A', type: 'qatitle', title: 'Q&A 타이틀', f: { kick: 'DIRECTOR LIVE', head: '사전 접수 Q&A', sub: '여러분이 보내주신 질문에 디렉터가 직접 답합니다' } },
-    { id: 'q1', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 1', f: { no: 'Q1', q: '대기방에서 방장 자동 강퇴 조건을 완화해주실 수 있나요?', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q2', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 2', f: { no: 'Q2', q: '펫과 날개 코스튬이 겹쳐 보이는 현상을 개선해 주셨으면 합니다.', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q3', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 3', f: { no: 'Q3', q: '3D 스프레이를 끌 수 있는 옵션을 추가해 주세요.', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q4', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 4', f: { no: 'Q4', q: '친구 목록과 밴 리스트 한도를 늘릴 계획이 있나요?', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q5', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 5', f: { no: 'Q5', q: '좀비 시나리오 디코이 맵 요소를 스튜디오에 추가 가능한가요?', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q6', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 6', f: { no: 'Q6', q: '윈터 무기 배포와 경매장 추가는 언제쯤인가요?', who: '미드나잇 행아웃 사전 접수 질문' } },
-    { id: 'q7', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 7', f: { no: 'Q7', q: 'AN94와 좀비 클래식 인간·좀비 밸런스 조정 계획이 궁금합니다.', who: '미드나잇 행아웃 사전 접수 질문' } },
+    { id: 'q1', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 1', f: { no: 'Q1', q: '대기방에서 방장 자동 강퇴 조건을 완화해주실 수 있나요?' } },
+    { id: 'q2', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 2', f: { no: 'Q2', q: '펫과 날개 코스튬이 겹쳐 보이는 현상을 개선해 주셨으면 합니다.' } },
+    { id: 'q3', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 3', f: { no: 'Q3', q: '3D 스프레이를 끌 수 있는 옵션을 추가해 주세요.' } },
+    { id: 'q4', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 4', f: { no: 'Q4', q: '친구 목록과 밴 리스트 한도를 늘릴 계획이 있나요?' } },
+    { id: 'q5', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 5', f: { no: 'Q5', q: '좀비 시나리오 디코이 맵 요소를 스튜디오에 추가 가능한가요?' } },
+    { id: 'q6', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 6', f: { no: 'Q6', q: '윈터 무기 배포와 경매장 추가는 언제쯤인가요?' } },
+    { id: 'q7', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 7', f: { no: 'Q7', q: 'AN94와 좀비 클래식 인간·좀비 밸런스 조정 계획이 궁금합니다.' } },
     // ---------- 실시간 소통 ----------
     { id: 'live', oap: '-', sec: '실시간 유저 소통', type: 'title', title: '실시간 유저 소통', f: { kicker: 'LIVE TALK', head: '실시간 유저 소통', sub: '채팅으로 디렉터님께 전하고 싶은 이야기를 남겨주세요' } },
     // ---------- 클로징 ----------
@@ -46,11 +46,9 @@
     { id: 'ending', oap: '#20', sec: '클로징', type: 'title', title: '엔딩 화면', f: { kicker: 'THANK YOU', head: '시청해주셔서 감사합니다', sub: '2027년도 카스온라인과 함께 행복한 한 해 되세요' } }
   ];
   // 카운트다운 타이머: 15분 영상 + 30분 영상 앞부분(30:00→15:00)을 이어 붙여 10 / 15 / 30분을 만든다
-  const TIMERS = {
-    10: [{ src: 'assets/timer15a.mp4', from: 300, len: 150 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }],
-    15: [{ src: 'assets/timer15a.mp4', from: 0, len: 450 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }],
-    30: [{ src: 'assets/timer30a.mp4', from: 0, len: 450 }, { src: 'assets/timer30b.mp4', from: 0, len: 450 }, { src: 'assets/timer15a.mp4', from: 0, len: 450 }, { src: 'assets/timer15b.mp4', from: 0, len: 451 }]
-  };
+  // 영상은 모두 현장에서 넣음 (LED 화면 M키 · 관리자 '현장 영상 파일'). 넣기 전에는 '영상 준비 중' 화면
+  // 사이트 assets 폴더에 같은 이름(timer.mp4 · miho.mp4 · roadmap.mp4)으로 두면 그 파일을 재생
+  const TIMERS = { 10: [{ src: 'assets/timer.mp4', from: 0, len: 631 }] };
   const POSTER_TIMER = 'assets/oap_timer_poster.webp';
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -60,10 +58,8 @@
   const LOC = (id) => (window.BWMedia && BWMedia.url(id)) || null;
   const segsOf = (cue, cs) => {
     if (cue.type === 'timer') {
-      const m = (cs && cs.mins) || 15;
-      if (m === 30 && LOC('timer30')) return [{ src: LOC('timer30'), from: 0, len: 0 }];
-      if (m !== 30 && LOC('timer15')) return [{ src: LOC('timer15'), from: m === 10 ? 300 : 0, len: 0 }];
-      return TIMERS[m] || TIMERS[15];
+      if (LOC('timer')) return [{ src: LOC('timer'), from: 0, len: 0 }];
+      return TIMERS[10];
     }
     if (LOC(cue.id)) return [{ src: LOC(cue.id), from: 0, len: 0 }];
     return cue.segs || [{ src: cue.src, from: 0, len: 0 }];
@@ -428,7 +424,7 @@
       case 'medals': return T + '<div class="body"><div class="kick in">SPECIAL MEDAL</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards" style="gap:200px">' + [1, 2].map((i) => '<div class="mimg in d' + (i + 1) + '">' + (cue.imgs ? '<img src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<b>' + esc(f['m' + i]) + '<small>주년 훈장</small></b></div>').join('') + '</div><div class="sub in d4">' + esc(f.sub) + '</div></div>';
       case 'qa': {
         const qs = CUES.filter((c) => c.type === 'qa'), k = qs.indexOf(cue);
-        return T + '<div class="qbg">Q</div><div class="body"><div class="kick in">DIRECTOR Q&amp;A · QUESTION ' + (k + 1) + ' / ' + qs.length + '</div><div class="qa in d1"><div class="qn">' + esc(f.no) + '</div><div class="qbox"><div class="qt">' + esc(f.q) + '</div><div class="qw">' + esc(f.who) + '</div></div></div><div class="pips in d3">' + qs.map((c, i) => '<i class="' + (i < k ? 'done' : i === k ? 'on' : '') + '"></i>').join('') + '</div></div>';
+        return T + '<div class="qbg">Q</div><div class="body"><div class="kick in">DIRECTOR Q&amp;A</div><div class="qa in d1"><div class="qn">' + esc(f.no) + '</div><div class="qbox"><div class="qt">' + esc(f.q) + '</div>' + (f.who ? '<div class="qw">' + esc(f.who) + '</div>' : '') + '</div></div></div>';
       }
       case 'qatitle': return T + '<div class="body qat"><div class="qbig"><span class="q1">Q</span><span class="amp">&amp;</span><span class="q2">A</span></div><div class="kick in" style="animation-delay:1.1s">' + esc(f.kick) + '</div><h2 class="in" style="animation-delay:1.25s;font-size:110px">' + esc(f.head) + '</h2><div class="rule in" style="animation-delay:1.5s;width:620px"></div><div class="sub in" style="animation-delay:1.7s">' + esc(f.sub) + '</div></div>';
       case 'qalist': {
@@ -479,7 +475,7 @@
     const vs = [mk(), mk()]; let a = 0; vs[1].style.opacity = '0';
     const cur = () => vs[a], nxt = () => vs[1 - a];
     let key = null, segs = [], idx = 0, wantPlay = false, prepped = -1;
-    const missing = () => { if (box.querySelector('.vmiss')) return; const m = document.createElement('div'); m.className = 'vmiss'; m.innerHTML = '<span style="font-family:Bebas Neue,sans-serif;font-size:120px;letter-spacing:.1em;color:#ffe2a6">' + esc((opts && opts.label) || '') + '</span><small>영상 준비 중</small>'; box.appendChild(m); };
+    const missing = () => { if (box.querySelector('.vmiss')) return; if (opts && opts.poster) { box.style.background = '#000 url(' + opts.poster + ') 50% 50%/cover no-repeat'; vs.forEach((v) => { v.style.display = 'none'; }); return; } const m = document.createElement('div'); m.className = 'vmiss'; m.innerHTML = '<span style="font-family:Bebas Neue,sans-serif;font-size:120px;letter-spacing:.1em;color:#ffe2a6">' + esc((opts && opts.label) || '') + '</span><small>영상 준비 중</small>'; box.appendChild(m); };
     vs.forEach((v) => v.addEventListener('error', () => { if (v === cur()) missing(); }));
     function applyAudio() { vs.forEach((v) => { v.volume = vol; v.muted = v === cur() ? !audioOn : true; }); }
     const go = () => {
@@ -581,7 +577,7 @@
           el.style.opacity = '0'; el.style.transition = 'opacity .6s';
           if (isVid) {
             if (opts.posterOnly) { el.style.background = '#000 url(' + (cue.type === 'timer' ? POSTER_TIMER : (cue.poster || '')) + ') 50% 50%/cover no-repeat'; player = null; }
-            else player = Player(el, Object.assign({}, opts, { label: f.label || cue.title }));
+            else player = Player(el, Object.assign({}, opts, { label: f.label || cue.title, poster: cue.type === 'timer' ? POSTER_TIMER : '' }));
           } else { el.innerHTML = '<div class="glow"></div>' + GOLD + html(cue, f, state.cueEdits); player = null; }
           if (cur && !opts.noCurtain) {
             // 큐 사이 전환: 벨벳 커튼이 가운데로 닫혔다가 열리면서 새 화면

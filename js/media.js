@@ -8,8 +8,7 @@
   const SLOTS = [
     { id: 'roadmap', name: '2027 로드맵 영상' },
     { id: 'miho', name: '시즌 27 미드나잇 미호 영상' },
-    { id: 'timer15', name: '15분 타이머 (10분 타이머도 이 파일의 5분 지점부터)' },
-    { id: 'timer30', name: '30분 타이머 (원본 30분 파일 하나로)' }
+    { id: 'timer', name: '10분 카운트다운 타이머' }
   ];
   const urls = {}, meta = {};
   let db = null;
@@ -50,7 +49,7 @@
   function toast(t) { const d = document.createElement('div'); d.className = 'bwm-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
   function render() {
     if (!box || box.hidden) return;
-    box.querySelector('.bwm-list').innerHTML = SLOTS.map((s) => '<div class="bwm-row" data-id="' + s.id + '"><div class="bwm-t"><b>' + s.name + '</b><small>' + (meta[s.id] ? '✔ ' + meta[s.id].name + ' · ' + mb(meta[s.id].size) : '없음 — 사이트에 올린 영상 사용') + '</small></div><label class="bwm-btn">파일 선택<input type="file" accept="video/*" hidden></label>' + (meta[s.id] ? '<button type="button" class="bwm-btn x">지우기</button>' : '') + '</div>').join('');
+    box.querySelector('.bwm-list').innerHTML = SLOTS.map((s) => '<div class="bwm-row" data-id="' + s.id + '"><div class="bwm-t"><b>' + s.name + '</b><small>' + (meta[s.id] ? '✔ ' + meta[s.id].name + ' · ' + mb(meta[s.id].size) : '아직 없음 — 파일을 넣어 주세요') + '</small></div><label class="bwm-btn">파일 선택<input type="file" accept="video/*" hidden></label>' + (meta[s.id] ? '<button type="button" class="bwm-btn x">지우기</button>' : '') + '</div>').join('');
   }
   function build() {
     const css = document.createElement('style');
