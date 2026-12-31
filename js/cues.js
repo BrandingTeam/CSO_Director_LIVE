@@ -43,7 +43,7 @@
     // ---------- 클로징 ----------
     { id: 'c56', oap: '#18', sec: '클로징', type: 'coupon2', title: '쿠폰 #5 · #6', imgs: ['xm1014_winter', 'nata_winter'], f: { no1: 'COUPON #5', code1: '1월3일해달의특별선물', r1: 'XM1014 자동 샷건 WINTER', no2: 'COUPON #6', code2: '1월3일디렉터의특별선물', r2: '나타 나이프 WINTER', note: COUPON_END } },
     { id: 'summary', oap: '#19', sec: '클로징', type: 'summary', title: '전체 쿠폰 요약', f: { head: '오늘 공개된 쿠폰 6종', note: COUPON_END } },
-    { id: 'ending', oap: '#20', sec: '클로징', type: 'title', title: '엔딩 화면', f: { kicker: 'THANK YOU', head: '시청해주셔서 감사합니다', sub: '2027년도 카스온라인과 함께 행복한 한 해 되세요' } }
+    { id: 'ending', oap: '#20', sec: '클로징', type: 'title', title: '엔딩 화면 (BGM)', bgm: 'assets/bgm_ending.mp3', f: { kicker: 'THANK YOU', head: '시청해주셔서 감사합니다', sub: '2027년도 카스온라인과 함께 행복한 한 해 되세요' } }
   ];
   // 카운트다운 타이머: 15분 영상 + 30분 영상 앞부분(30:00→15:00)을 이어 붙여 10 / 15 / 30분을 만든다
   // 영상은 모두 현장에서 넣음 (LED 화면 M키 · 관리자 '현장 영상 파일'). 넣기 전에는 '영상 준비 중' 화면
@@ -617,12 +617,31 @@
   function mount(host, opts) {
     ensureCss(); opts = opts || {};
     let curKey = null, cur = null, player = null, lastSt = null;
+    // 배경음악 (엔딩 등): '영상 소리 나오는 곳'으로 고른 화면에서만 · 반복 재생 · 큐가 바뀌면 서서히 꺼짐
+    const ROLE = opts.role || ((/[?&]out=(\w+)/.exec(location.search) || [])[1] || 'main');
+    let bgm = null, bgmSrc = '', bgmFade = null;
+    function fadeTo(a, to, ms, done) { clearInterval(a._f); const from = a.volume, t0 = Date.now(); a._f = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(a._f); if (done) done(); } }, 50); }
+    window.__bgmState = () => (bgm ? { src: bgmSrc, paused: bgm.paused, vol: +bgm.volume.toFixed(2), t: +bgm.currentTime.toFixed(1) } : null);   // 점검용
+    function bgmSet(cue, state) {
+      const au = Object.assign({ out: 'oap', vol: 100 }, (state && state.audio) || {});
+      const want = cue && cue.bgm && au.out === ROLE && !opts.posterOnly ? cue.bgm : '';
+      const vol = Math.max(0, Math.min(1, au.vol / 100));
+      if (want && want === bgmSrc && bgm) { if (!bgm.paused) fadeTo(bgm, vol, 400); return; }
+      if (bgm) { const old = bgm; fadeTo(old, 0, 1500, () => { old.pause(); old.removeAttribute('src'); }); bgm = null; bgmSrc = ''; }
+      if (!want) return;
+      bgm = new Audio(want); bgm.loop = true; bgm.volume = 0; bgmSrc = want;
+      const a = bgm, go = () => a.play().then(() => { hint(false); fadeTo(a, vol, 1500); }).catch(() => { hint(true); });
+      go();
+      const unlock = () => { if (a === bgm && a.paused) go(); };
+      window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
+    }
     // 이 PC에 영상 파일을 넣거나 지우면 지금 나오는 영상을 새 파일로 다시 시작
     window.addEventListener('bwmedia', () => { if (cur && cur.classList.contains('vid') && lastSt) { const old = cur; old.remove(); cur = null; player = null; curKey = null; show(lastSt); } });
     function show(state) {
       lastSt = state;
       const cs = state && state.cue;
       const cue = cs && cs.id ? find(cs.id) : null;
+      bgmSet(cue, state);
       if (!cue) { if (cur) { const old = cur; old.style.transition = 'opacity .6s'; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); cur = null; player = null; curKey = null; } return false; }
       const f = fieldsOf(cue, state.cueEdits);
       const isVid = cue.type === 'video' || cue.type === 'timer';
