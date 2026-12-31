@@ -330,6 +330,41 @@
   const tvLayer = document.createElement('div'); tvLayer.id = 'tvLayer';
   tvLayer.style.cssText = 'transform-origin:3480px 540px;transition:transform 1s cubic-bezier(.3,0,.2,1),opacity .8s ease;opacity:0';
   scenesEl.after(tvLayer);
+
+  /* ---------- 미드나잇 미호 영상이 나오는 동안: 오른쪽 백월 창밖을 네온 거리로 ---------- */
+  const ALT = { x: 3485, w: 3475, sc: 1.6, dy: -41 };              // 원본(2172×724)을 1.6배, 라운지 창틀에 맞춤
+  const P = (x, y) => [Math.round(ALT.x + x * ALT.sc), Math.round(y * ALT.sc + ALT.dy)];
+  const altLayer = document.createElement('div'); altLayer.id = 'altLayer';
+  altLayer.style.cssText = 'transform-origin:3480px 540px;opacity:0;transition:opacity 1.6s ease,transform 1s cubic-bezier(.3,0,.2,1)';
+  scenesEl.after(altLayer);
+  (function buildAlt() {
+    const css = document.createElement('style');
+    css.textContent = '#altLayer .ab{position:absolute;left:' + ALT.x + 'px;top:0;width:' + ALT.w + 'px;height:1080px;background:url(assets/lounge_alt_miho.webp) 0 0/100% 100% no-repeat;' +
+      '-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px));mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px))}' +
+      '#altLayer .ng{position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none;transform:translate(-50%,-50%);animation:ngP var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}' +
+      '@keyframes ngP{0%{opacity:.25;transform:translate(-50%,-50%) scale(.85)}45%{opacity:1}52%{opacity:.55}58%{opacity:1}100%{opacity:.7;transform:translate(-50%,-50%) scale(1.08)}}' +
+      '#altLayer .sp{position:absolute;width:var(--s);height:var(--s);mix-blend-mode:screen;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c) 35%,transparent 70%);opacity:0;animation:ngS var(--t) ease-in-out infinite;animation-delay:var(--d)}' +
+      '#altLayer .sp::before,#altLayer .sp::after{content:"";position:absolute;left:50%;top:50%;width:300%;height:2px;margin:-1px 0 0 -150%;background:linear-gradient(90deg,transparent,#fff,transparent)}#altLayer .sp::after{transform:rotate(90deg)}' +
+      '@keyframes ngS{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}' +
+      '#altLayer .dl{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,210,.5),rgba(255,214,150,.1) 45%,transparent);mix-blend-mode:screen;animation:ngP 6s ease-in-out infinite alternate}';
+    document.head.appendChild(css);
+    let h = '<div class="ab"></div>';
+    // 천장 다운라이트 (원래 장면의 빛이 가려지지 않게)
+    [4270, 4676, 5102, 5522, 5942, 6352].forEach((x) => { h += '<i class="dl" style="left:' + x + 'px;top:80px"></i>'; });
+    // 네온 간판 · 하트 풍선 · 전광판 반짝임 (색, 크기)
+    const N = [[580, 240, '#ff4fd8', 260], [718, 250, '#ff5ce1', 120], [760, 285, '#ff3ea5', 150], [722, 330, '#ff3ea5', 110], [828, 340, '#ff3ea5', 110], [778, 335, '#5ff3ff', 90], [783, 355, '#ffd7a0', 70],
+      [1050, 345, '#c86bff', 240], [1218, 350, '#ffb3f0', 90], [1320, 255, '#8fd8ff', 110], [533, 465, '#5ff3ff', 130], [1140, 425, '#5ff3ff', 90], [1500, 290, '#ff8bf0', 200], [1640, 480, '#ff5ccf', 140], [1705, 480, '#ff5ccf', 140], [1338, 460, '#ff6fc8', 150], [1382, 355, '#ffd7a0', 70], [935, 385, '#ff6fd0', 80]];
+    N.forEach((n, i) => { const [x, y] = P(n[0], n[1]), sz = n[3]; h += '<i class="ng" style="left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:radial-gradient(closest-side,' + n[2] + 'cc,' + n[2] + '33 55%,transparent);--t:' + (1.6 + (i % 5) * 0.55).toFixed(2) + 's;--d:-' + (i * 0.37 % 2).toFixed(2) + 's"></i>'; });
+    // 창밖 반짝이 (창틀 안에서만)
+    for (let i = 0; i < 46; i++) { const r = (k) => ((Math.sin(i * 91.7 + k * 13.3) * 43758.5) % 1 + 1) % 1; const [x, y] = P(480 + r(1) * 1270, 140 + r(2) * 460); h += '<i class="sp" style="left:' + x + 'px;top:' + y + 'px;--s:' + (8 + r(3) * 14).toFixed(0) + 'px;--c:' + (r(4) < 0.6 ? '#ff6fe0' : r(4) < 0.85 ? '#7fe9ff' : '#ffe2a6') + ';--t:' + (1.8 + r(5) * 2.6).toFixed(2) + 's;--d:-' + (r(6) * 4).toFixed(2) + 's"></i>'; }
+    altLayer.innerHTML = h;
+  })();
+  function applyAlt(state, lay) {
+    const on = wantKey === 'Lounge' && !!(state.cue && state.cue.id === 'miho');
+    altLayer.style.opacity = on ? '1' : '0';
+    const base = lay.face === 'one' ? (ONE_W - 6960) / 2 : 0, sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : 1;
+    altLayer.style.transform = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+  }
   let tvView = null;
   if (HALF !== 'R' && window.BWCues) {                       // 오른쪽 절반 화면에는 TV 가 없으니 그리지 않음
     const k = TV.h / 1080, HW = Math.round(TV.w / k);   // TV가 16:9보다 넓어서, 화면을 TV 비율(가로로 넓게)로 그림
@@ -380,7 +415,7 @@
     const tk = (state.section | 0) + '-' + (state.step | 0);
     show(wantKey, (state.transMap && state.transMap[tk]) || state.trans, resolveBg(state));
     if (cur && cur.el._lay !== lay.face + ':' + lay.shift) posLayer(cur.el, lay, faceChanged);
-    applyTv(state, lay);
+    applyTv(state, lay); applyAlt(state, lay);
     applyAuto(state);
   }
   // 자동 텍스트 포함: 지금 떠야 할 텍스트를 계산하고, 다음 자동 텍스트 시각에 다시 계산

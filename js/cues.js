@@ -91,7 +91,7 @@
 @keyframes cqIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 /* 쿠폰 티켓 */
 .cq .ticket{position:relative;display:flex;align-items:stretch;width:1420px;min-height:330px;border-radius:26px;background:linear-gradient(135deg,#f6e7c4,#e2c48a);color:#3b1a0c;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
-.cq .ticket .l{width:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6;gap:10px}
+.cq .ticket .l{flex:none;width:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6;gap:10px}
 .cq .ticket .l b{font-family:'Bebas Neue',sans-serif;font-size:96px;line-height:.9;letter-spacing:.04em}
 .cq .ticket .l small{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.3em}
 .cq .ticket .r{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:30px 60px;gap:14px;text-align:left;border-left:6px dashed rgba(122,16,32,.55)}
@@ -202,7 +202,7 @@
 /* 하단 LED 쿠폰 (1920×540, 아래쪽은 가려지므로 위쪽에) */
 .cqb{position:absolute;left:0;top:0;width:1920px;height:540px;overflow:hidden;color:#f4e6c8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:transparent}
 .cqb .row{position:absolute;left:24px;right:24px;top:12px;height:290px;display:flex;align-items:center;gap:30px;border-radius:22px;background:linear-gradient(135deg,#f6e7c4,#e2c48a);color:#3b1a0c;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
-.cqb .row .l{width:250px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6}
+.cqb .row .l{flex:none;width:250px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1020;color:#ffe2a6}
 .cqb .row .l small{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.3em}
 .cqb .row .l b{font-family:'Bebas Neue',sans-serif;font-size:120px;line-height:.9}
 .cqb .row .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -378,8 +378,8 @@
 @keyframes cqQin{from{opacity:0;transform:translateX(var(--x)) skewX(-12deg)}to{opacity:1;transform:none}}
 @keyframes cqAmp{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
 /* #18 무기 이미지 */
-.cq .ticket .wpi{align-self:center;height:150px;max-width:380px;object-fit:contain;margin-right:40px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
-.cqb .row.two .wpi{height:120px;max-width:300px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.cq .ticket .wpi{align-self:center;flex:none;height:140px;max-width:330px;object-fit:contain;margin-right:36px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.cqb .row.two .wpi{flex:none;height:110px;max-width:280px;margin-right:10px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -536,7 +536,7 @@
       const w = 1872 - 250 - 70 - iw;
       return '<div class="row in"><div class="l"><small>COUPON</small><b>' + no(f.no) + '</b></div><div class="c"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f.code, w, 130) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '<div class="bn">' + esc(f.note) + '</div></div>' + (its ? '<div class="its">' + its + '</div>' : '') + '<div class="shine"></div></div>';
     }
-    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="c" style="flex:none;padding-right:40px;align-items:flex-end;text-align:right"><div class="rew">' + esc(f['r' + i] || '') + '</div><div class="bn">' + esc(f.note) + '</div></div><div class="shine"></div></div>').join('');
+    return [1, 2].map((i) => '<div class="row two in"><div class="l"><small>COUPON</small><b>' + no(f['no' + i]) + '</b></div><div class="c"><div class="code" style="font-size:' + codeFs(f['code' + i], cue.imgs ? 820 : 1100, 96) + 'px">' + esc(f['code' + i]) + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="c" style="flex:none;padding-right:40px;align-items:flex-end;text-align:right"><div class="rew">' + esc(f['r' + i] || '') + '</div><div class="bn">' + esc(f.note) + '</div></div><div class="shine"></div></div>').join('');
   }
   function mountBottom(host) {
     ensureCss();
