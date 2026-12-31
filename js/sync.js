@@ -16,7 +16,7 @@
     text: { n: 0, msg: '', style: 'cinematic', pos: 'C', color: 'white', fs: 200, ls: 2, op: 100, gk: 100, hold: 0, at: 0 },
     presets: [], overrides: {}, disabled: {}, hiddenTexts: {}, transMap: {}, bgfxMap: {}, labels: {}, order: [], layout: { face: 'both', pan: 0, panMap: {} },
     outs: { main: { on: true }, bottom: { on: true, view: 'curtain', bright: 100 }, oap: { on: true, view: 'cue', bright: 100 } },
-    cue: null, cueEdits: {}, tv: { on: true },
+    cue: null, cueEdits: {}, tv: { on: true }, wall: 'ny',
     bgfx: { smoke: 100, particles: 100, fx: {}, every: 14, amt: 60, tone: 'warm' },
     at: 0, by: ''
   };

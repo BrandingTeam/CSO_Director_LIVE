@@ -331,37 +331,62 @@
   tvLayer.style.cssText = 'transform-origin:3480px 540px;transition:transform 1s cubic-bezier(.3,0,.2,1),opacity .8s ease;opacity:0';
   scenesEl.after(tvLayer);
 
-  /* ---------- 미드나잇 미호 영상이 나오는 동안: 오른쪽 백월 창밖을 네온 거리로 ---------- */
-  const ALT = { x: 3485, w: 3475, sc: 1.6, dy: -41 };              // 원본(2172×724)을 1.6배, 라운지 창틀에 맞춤
-  const P = (x, y) => [Math.round(ALT.x + x * ALT.sc), Math.round(y * ALT.sc + ALT.dy)];
+  /* ---------- 오른쪽 백월 창밖 풍경 바꾸기 ----------
+     기본 풍경(관리자 메인 LED 카드에서 선택): 뉴욕(원래 장면) · 서울 야경 · 롯데타워·한강
+     미드나잇 미호 영상 큐가 나가는 동안은 네온 거리 → 다음 큐로 넘기면 기본 풍경으로 돌아옴 */
+  const WIN = { x: 4245, y: 168, w: 2070, h: 780 };                 // 창틀 안쪽 (무대 좌표)
+  const WALLS = {
+    miho: { img: 'assets/lounge_alt_miho.webp', x: 3485, w: 3475 },
+    seoul: { img: 'assets/lounge_alt_seoul.webp', x: 3512, w: 3448 },
+    lotte: { img: 'assets/lounge_alt_lotte.webp', x: 3520, w: 3440 }
+  };
   const altLayer = document.createElement('div'); altLayer.id = 'altLayer';
-  altLayer.style.cssText = 'transform-origin:3480px 540px;opacity:0;transition:opacity 1.6s ease,transform 1s cubic-bezier(.3,0,.2,1)';
+  altLayer.style.cssText = 'transform-origin:3480px 540px;transition:transform 1s cubic-bezier(.3,0,.2,1)';
   scenesEl.after(altLayer);
   (function buildAlt() {
+    const rnd = (i, k) => ((Math.sin(i * 91.7 + k * 13.3) * 43758.5) % 1 + 1) % 1;
     const css = document.createElement('style');
-    css.textContent = '#altLayer .ab{position:absolute;left:' + ALT.x + 'px;top:0;width:' + ALT.w + 'px;height:1080px;background:url(assets/lounge_alt_miho.webp) 0 0/100% 100% no-repeat;' +
-      '-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px));mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px))}' +
-      '#altLayer .ng{position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none;transform:translate(-50%,-50%);animation:ngP var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}' +
+    css.textContent = '#altLayer .av{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}#altLayer .av.on{opacity:1}' +
+      '#altLayer .ab{position:absolute;top:0;height:1080px;background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px));mask-image:linear-gradient(90deg,transparent 0,#000 90px,#000 calc(100% - 640px),transparent calc(100% - 560px))}' +
+      '#altLayer .win{position:absolute;left:' + WIN.x + 'px;top:' + WIN.y + 'px;width:' + WIN.w + 'px;height:' + WIN.h + 'px;overflow:hidden;pointer-events:none}' +
+      '#altLayer .ng{position:absolute;border-radius:50%;mix-blend-mode:screen;transform:translate(-50%,-50%);animation:ngP var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}' +
       '@keyframes ngP{0%{opacity:.25;transform:translate(-50%,-50%) scale(.85)}45%{opacity:1}52%{opacity:.55}58%{opacity:1}100%{opacity:.7;transform:translate(-50%,-50%) scale(1.08)}}' +
-      '#altLayer .sp{position:absolute;width:var(--s);height:var(--s);mix-blend-mode:screen;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c) 35%,transparent 70%);opacity:0;animation:ngS var(--t) ease-in-out infinite;animation-delay:var(--d)}' +
-      '#altLayer .sp::before,#altLayer .sp::after{content:"";position:absolute;left:50%;top:50%;width:300%;height:2px;margin:-1px 0 0 -150%;background:linear-gradient(90deg,transparent,#fff,transparent)}#altLayer .sp::after{transform:rotate(90deg)}' +
+      '#altLayer .sp{position:absolute;width:var(--s);height:var(--s);mix-blend-mode:screen;background:radial-gradient(circle,#fff 0,var(--c) 35%,transparent 70%);opacity:0;animation:ngS var(--t) ease-in-out infinite;animation-delay:var(--d)}' +
+      '#altLayer .sp.x::before,#altLayer .sp.x::after{content:"";position:absolute;left:50%;top:50%;width:300%;height:2px;margin:-1px 0 0 -150%;background:linear-gradient(90deg,transparent,#fff,transparent)}#altLayer .sp.x::after{transform:rotate(90deg)}' +
       '@keyframes ngS{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}' +
+      '#altLayer .bl{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 14px 6px rgba(255,40,40,.7);animation:ngB 1.6s steps(1) infinite;animation-delay:var(--d)}@keyframes ngB{0%{opacity:1}50%{opacity:.08}}' +
+      '#altLayer .fl{position:absolute;top:-20px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,0) 70%);animation:ngF var(--t) linear infinite;animation-delay:var(--d)}@keyframes ngF{from{transform:translate(0,0)}to{transform:translate(var(--dx),' + (WIN.h + 40) + 'px)}}' +
+      '#altLayer .car{position:absolute;height:3px;border-radius:2px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--c),transparent);background-size:30% 100%;background-repeat:no-repeat;animation:ngC var(--t) linear infinite;animation-delay:var(--d);mix-blend-mode:screen}@keyframes ngC{from{background-position:-40% 0}to{background-position:140% 0}}' +
+      '#altLayer .tw{position:absolute;mix-blend-mode:screen;border-radius:50%;transform:translate(-50%,-50%);animation:ngP 3.2s ease-in-out infinite alternate}' +
+      '#altLayer .rv{position:absolute;mix-blend-mode:screen;background:repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 6px,rgba(255,220,180,.18) 6px 8px);animation:ngR 3s ease-in-out infinite alternate}@keyframes ngR{from{transform:translateX(-6px);opacity:.5}to{transform:translateX(6px);opacity:1}}' +
       '#altLayer .dl{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,210,.5),rgba(255,214,150,.1) 45%,transparent);mix-blend-mode:screen;animation:ngP 6s ease-in-out infinite alternate}';
     document.head.appendChild(css);
-    let h = '<div class="ab"></div>';
-    // 천장 다운라이트 (원래 장면의 빛이 가려지지 않게)
-    [4270, 4676, 5102, 5522, 5942, 6352].forEach((x) => { h += '<i class="dl" style="left:' + x + 'px;top:80px"></i>'; });
-    // 네온 간판 · 하트 풍선 · 전광판 반짝임 (색, 크기)
-    const N = [[580, 240, '#ff4fd8', 260], [718, 250, '#ff5ce1', 120], [760, 285, '#ff3ea5', 150], [722, 330, '#ff3ea5', 110], [828, 340, '#ff3ea5', 110], [778, 335, '#5ff3ff', 90], [783, 355, '#ffd7a0', 70],
-      [1050, 345, '#c86bff', 240], [1218, 350, '#ffb3f0', 90], [1320, 255, '#8fd8ff', 110], [533, 465, '#5ff3ff', 130], [1140, 425, '#5ff3ff', 90], [1500, 290, '#ff8bf0', 200], [1640, 480, '#ff5ccf', 140], [1705, 480, '#ff5ccf', 140], [1338, 460, '#ff6fc8', 150], [1382, 355, '#ffd7a0', 70], [935, 385, '#ff6fd0', 80]];
-    N.forEach((n, i) => { const [x, y] = P(n[0], n[1]), sz = n[3]; h += '<i class="ng" style="left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:radial-gradient(closest-side,' + n[2] + 'cc,' + n[2] + '33 55%,transparent);--t:' + (1.6 + (i % 5) * 0.55).toFixed(2) + 's;--d:-' + (i * 0.37 % 2).toFixed(2) + 's"></i>'; });
-    // 창밖 반짝이 (창틀 안에서만)
-    for (let i = 0; i < 46; i++) { const r = (k) => ((Math.sin(i * 91.7 + k * 13.3) * 43758.5) % 1 + 1) % 1; const [x, y] = P(480 + r(1) * 1270, 140 + r(2) * 460); h += '<i class="sp" style="left:' + x + 'px;top:' + y + 'px;--s:' + (8 + r(3) * 14).toFixed(0) + 'px;--c:' + (r(4) < 0.6 ? '#ff6fe0' : r(4) < 0.85 ? '#7fe9ff' : '#ffe2a6') + ';--t:' + (1.8 + r(5) * 2.6).toFixed(2) + 's;--d:-' + (r(6) * 4).toFixed(2) + 's"></i>'; }
-    altLayer.innerHTML = h;
+    const lights = () => [4270, 4676, 5102, 5522, 5942, 6352].map((x) => '<i class="dl" style="left:' + x + 'px;top:80px"></i>').join('');
+    const sparks = (n, seed, x0, y0, w, h, cols, cross) => { let o = ''; for (let i = 0; i < n; i++) { const r = (k) => rnd(i + seed, k); o += '<i class="sp' + (cross && r(7) < 0.35 ? ' x' : '') + '" style="left:' + Math.round(x0 + r(1) * w) + 'px;top:' + Math.round(y0 + r(2) * h) + 'px;--s:' + (5 + r(3) * 12).toFixed(0) + 'px;--c:' + cols[Math.floor(r(4) * cols.length)] + ';--t:' + (1.6 + r(5) * 2.8).toFixed(2) + 's;--d:-' + (r(6) * 4).toFixed(2) + 's"></i>'; } return o; };
+    const snow = (n, seed) => { let o = '<div class="win">'; for (let i = 0; i < n; i++) { const r = (k) => rnd(i + seed, k), t = 9 + r(2) * 9; o += '<i class="fl" style="left:' + Math.round(r(1) * WIN.w) + 'px;--s:' + (3 + r(3) * 7).toFixed(1) + 'px;--dx:' + Math.round(-90 + r(4) * 180) + 'px;--t:' + t.toFixed(1) + 's;--d:-' + (r(5) * t).toFixed(1) + 's;opacity:' + (0.35 + r(6) * 0.5).toFixed(2) + '"></i>'; } return o + '</div>'; };
+    const FX = {
+      // 미호: 네온 간판 · 하트 풍선 깜빡임 + 분홍 반짝이 (원본 2172px 기준 좌표 → 1.6배)
+      miho: () => { const P = (x, y) => [Math.round(3485 + x * 1.6), Math.round(y * 1.6 - 41)]; let o = '';
+        [[580, 240, '#ff4fd8', 260], [718, 250, '#ff5ce1', 120], [760, 285, '#ff3ea5', 150], [722, 330, '#ff3ea5', 110], [828, 340, '#ff3ea5', 110], [778, 335, '#5ff3ff', 90], [783, 355, '#ffd7a0', 70], [1050, 345, '#c86bff', 240], [1218, 350, '#ffb3f0', 90], [1320, 255, '#8fd8ff', 110], [533, 465, '#5ff3ff', 130], [1140, 425, '#5ff3ff', 90], [1500, 290, '#ff8bf0', 200], [1640, 480, '#ff5ccf', 140], [1705, 480, '#ff5ccf', 140], [1338, 460, '#ff6fc8', 150], [1382, 355, '#ffd7a0', 70], [935, 385, '#ff6fd0', 80]]
+          .forEach((n, i) => { const [x, y] = P(n[0], n[1]); o += '<i class="ng" style="left:' + x + 'px;top:' + y + 'px;width:' + n[3] + 'px;height:' + n[3] + 'px;background:radial-gradient(closest-side,' + n[2] + 'cc,' + n[2] + '33 55%,transparent);--t:' + (1.6 + (i % 5) * 0.55).toFixed(2) + 's;--d:-' + (i * 0.37 % 2).toFixed(2) + 's"></i>'; });
+        return o + sparks(46, 0, 4250, 190, 2060, 740, ['#ff6fe0', '#ff6fe0', '#7fe9ff', '#ffe2a6'], true); },
+      // 서울 야경: 빌딩 불빛 반짝임 · 옥상 항공등 깜빡임 · 은은한 눈
+      seoul: () => { let o = sparks(80, 100, 4250, 470, 2060, 470, ['#fff2c8', '#ffd27a', '#ffffff', '#ffb35a'], true);
+        [[4449, 393], [5205, 456], [5419, 420], [5517, 397], [4720, 430], [5880, 470]].forEach((p, i) => { o += '<i class="bl" style="left:' + p[0] + 'px;top:' + p[1] + 'px;--d:-' + (i * 0.3).toFixed(1) + 's"></i>'; });
+        return o + snow(110, 300); },
+      // 롯데타워 · 한강: 타워 불빛 숨쉬기 · 도로 차량 불빛 흐름 · 강물 반짝임 · 눈
+      lotte: () => { let o = '<i class="tw" style="left:5124px;top:238px;width:90px;height:90px;background:radial-gradient(closest-side,rgba(255,214,140,.75),rgba(255,190,90,.15) 55%,transparent)"></i><i class="tw" style="left:5124px;top:520px;width:150px;height:520px;border-radius:40%;background:radial-gradient(closest-side,rgba(200,220,255,.22),transparent);animation-duration:4.5s"></i>';
+        [[5176, 798, 5924, 932, '#ff5050'], [5176, 808, 5924, 942, '#fff0c0'], [5150, 830, 5700, 940, '#ff6a40'], [5300, 790, 6300, 860, '#fff6d0']].forEach((c, i) => { const dx = c[2] - c[0], dy = c[3] - c[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI; o += '<i class="car" style="left:' + c[0] + 'px;top:' + c[1] + 'px;width:' + Math.round(len) + 'px;transform:rotate(' + ang.toFixed(1) + 'deg);--c:' + c[4] + ';--t:' + (2.2 + i * 0.6).toFixed(1) + 's;--d:-' + (i * 0.8).toFixed(1) + 's"></i>'; });
+        o += '<i class="rv" style="left:4255px;top:775px;width:290px;height:170px"></i>';
+        return o + sparks(60, 200, 4250, 560, 2060, 220, ['#fff2c8', '#bcd8ff', '#ffffff'], false) + snow(110, 500); }
+    };
+    altLayer.innerHTML = Object.keys(WALLS).map((k) => { const W = WALLS[k]; return '<div class="av" data-v="' + k + '"><div class="ab" style="left:' + W.x + 'px;width:' + W.w + 'px;background-image:url(' + W.img + ')"></div>' + lights() + FX[k]() + '</div>'; }).join('');
   })();
+  let altCur = null;
   function applyAlt(state, lay) {
-    const on = wantKey === 'Lounge' && !!(state.cue && state.cue.id === 'miho');
-    altLayer.style.opacity = on ? '1' : '0';
+    const wall = WALLS[state.wall] ? state.wall : 'ny';
+    const want = wantKey !== 'Lounge' ? 'ny' : (state.cue && state.cue.id === 'miho') ? 'miho' : wall;
+    if (want !== altCur) { altCur = want; altLayer.querySelectorAll('.av').forEach((v) => v.classList.toggle('on', v.dataset.v === want)); }
     const base = lay.face === 'one' ? (ONE_W - 6960) / 2 : 0, sc = lay.face === 'both' ? 1 + Math.abs(lay.shift) / 3480 : 1;
     altLayer.style.transform = 'translateX(' + (base + lay.shift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
   }

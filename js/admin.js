@@ -716,13 +716,13 @@
       const on = k === 'main' ? !state.blackout : o.on !== false;
       const n = cnt(k);
       const v = k === 'main' ? null : VIEWS.find((x) => x.id === o.view);
-      const thumb = k === 'main' ? 'background-image:url(assets/lounge_main4.webp);background-size:cover;background-position:50% 50%' : viewThumb(v);
+      const thumb = k === 'main' ? 'background-image:' + (state.wall && state.wall !== 'ny' ? 'url(assets/lounge_alt_' + state.wall + '.webp),' : '') + 'url(assets/lounge_main4.webp);background-size:' + (state.wall && state.wall !== 'ny' ? '49.5% 100%,' : '') + 'cover;background-position:' + (state.wall && state.wall !== 'ny' ? '100% 0,' : '') + '50% 50%;background-repeat:no-repeat' : viewThumb(v);
       return '<div class="oc' + (on ? ' on' : ' off') + '" data-out="' + k + '">' +
         '<div class="oc-top"><div><b>' + esc(c.label || k) + '</b><small>' + esc(c.sub || '') + '</small></div><span class="oc-st ' + (n ? 'ok' : 'bad') + '"><i></i>' + (n ? n + '대 연결' : '연결 없음') + '</span></div>' +
         '<div class="oc-pv' + (k === 'main' ? ' wide' : '') + '" style="' + thumb + '"><span>' + (on ? (k === 'main' ? 'ON AIR' : esc(v ? v.name : '')) : 'OFF') + '</span></div>' +
         '<div class="oc-row"><button class="oc-pw" type="button" data-pw="' + k + '">' + (on ? '● 켜짐 — 눌러서 끄기' : '○ 꺼짐 — 눌러서 켜기') + '</button><a class="oc-link" href="' + outUrl(k) + '" target="_blank" rel="noopener">' + (k === 'main' ? '전체 화면 ↗' : '화면 열기 ↗') + '</a></div>' +
         (k === 'main' ? '<div class="oc-row half"><span>반반 나눠 켜기 (PC 2대)</span><a class="oc-link" href="' + outUrl(k) + '&half=L" target="_blank" rel="noopener">왼쪽 절반 ↗</a><a class="oc-link" href="' + outUrl(k) + '&half=R" target="_blank" rel="noopener">오른쪽 절반 ↗</a><em>' + halfCnt() + '</em></div>' : '') +
-        (k === 'main' ? '<div class="oc-note">장면·텍스트·전환은 아래에서 조작 · 끄면 블랙아웃</div>' :
+        (k === 'main' ? '<div class="oc-wall"><span>오른쪽 창밖 기본 풍경</span>' + [['ny', '뉴욕 야경'], ['seoul', '서울 야경'], ['lotte', '롯데타워 · 한강']].map((w) => '<button type="button" data-wall="' + w[0] + '" class="' + ((state.wall || 'ny') === w[0] ? 'on' : '') + '">' + w[1] + '</button>').join('') + '<small>미드나잇 미호 영상 동안은 네온 거리로 바뀌었다가 다음 큐에서 돌아와요</small></div><div class="oc-note">장면·텍스트·전환은 아래에서 조작 · 끄면 블랙아웃</div>' :
           (k === 'bottom' ? '<div class="oc-row half"><span>LED 1개씩 따로 켜기</span><a class="oc-link" href="' + outUrl(k) + '&u=1" target="_blank" rel="noopener">왼쪽 1번 ↗</a><a class="oc-link" href="' + outUrl(k) + '&u=2" target="_blank" rel="noopener">오른쪽 2번 ↗</a></div>' : '') +
           (v && v.kind === 'video' ? videoCtl(o.video) : '') +
           '<div class="oc-views">' + VIEWS.filter((x) => !x.outs || x.outs.indexOf(k) >= 0).map((x) => '<button type="button" data-view="' + x.id + '" class="' + (x.id === o.view ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') + '</div>' +
@@ -744,6 +744,7 @@
   if ($('#outsGrid')) {
     $('#outsGrid').addEventListener('click', (e) => {
       if (locked) return;
+      const wl = e.target.closest('[data-wall]'); if (wl) { send({ wall: wl.dataset.wall }, '창밖 풍경 ▶ ' + wl.textContent); return; }
       const pw = e.target.closest('[data-pw]');
       if (pw) { const k = pw.dataset.pw; if (k === 'main') { send({ blackout: !state.blackout }, state.blackout ? '메인 LED 켬' : '메인 LED 끔 (블랙아웃)'); return; } const O = outO(); O[k].on = O[k].on === false; send({ outs: O }, (OUTS[k] || {}).label + (O[k].on ? ' 켬' : ' 끔')); return; }
       const vc = e.target.closest('[data-vid]');
