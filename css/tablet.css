@@ -126,3 +126,5 @@ footer { grid-template-columns: .62fr 1fr 1.55fr !important; }
 .nav.home.arm { background: #7a1f1a; border-color: #e0524f; }
 .nav.home.arm span { color: #fff; }
 #grid .card.cq-t .nm { transform: none !important; }
+
+#curName .cam { display: inline-block; margin-left: 12px; padding: 2px 14px; border-radius: 10px; color: #0b0807; font-size: .7em; vertical-align: middle; }

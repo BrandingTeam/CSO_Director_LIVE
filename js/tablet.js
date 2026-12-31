@@ -75,7 +75,7 @@
     });
     g.innerHTML = h;
     const lv = g.querySelector('.live'); if (lv && !render._scrolled) { lv.scrollIntoView({ block: 'center' }); }
-    $('#curName').innerHTML = cue ? esc(cue.oap + ' · ' + cue.title) + (cue.steps ? ' <span class="ct">' + (+c.step || 0) + '/' + cue.steps + ' 공개</span>' : '') : '— 대기';
+    $('#curName').innerHTML = cue ? esc(cue.oap + ' · ' + cue.title) + (cue.steps ? ' <span class="ct">' + (+c.step || 0) + '/' + cue.steps + ' 공개</span>' : '') + (CQ.camOf(state) ? ' <span class="cam" style="background:' + CQ.CAMS[CQ.camOf(state)].c + '">' + esc(CQ.camLabel(CQ.camOf(state))) + '</span>' : '') : '— 대기';
     $('#curBlack').hidden = true;
     const pv = CQ.navPeek(state, -1), nx = CQ.navPeek(state, 1);
     $('#kPrev').textContent = ''; $('#kNext').textContent = '';

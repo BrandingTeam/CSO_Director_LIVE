@@ -753,15 +753,56 @@
   /* ---------- 다음 · 이전 (관리자 방송 큐 · 관리자 아래 큰 버튼 · 태블릿이 모두 같은 규칙) ----------
      다음: 카드 공개가 남았으면 한 장 공개 → 다 공개되면 다음 큐
      이전: 공개한 카드가 있으면 마지막 한 장만 다시 덮기 → 없으면 이전 큐 */
-  function newCue(cue, prev, mins) { const isVid = cue.type === 'video' || cue.type === 'timer'; return Object.assign({ id: cue.id, n: ((prev || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now(), step: 0 }, cue.type === 'timer' ? { mins: mins || 10 } : {}); }
+  /* 카메라 — CSO_라이브_방송_화면_큐시트.xlsx 기준
+     O=OAP  F=메인 정면  W=메인 풀샷  D=클로즈업(디렉터)  H=클로즈업(해달)
+     배열 = 그 큐가 나가는 동안의 카메라 순서 · steps = 카드 공개 단계별 카메라 */
+  const CAMMAP = {
+    timer: ['O'], wait0: ['D', 'H', 'F'], c1: ['O'], badge: ['O'], agenda: ['W', 'F'],
+    miho: ['W'], season: ['O', 'F'], c2: ['O', 'F'], play: ['O'], modes: ['O'], zk: ['O'], classes: ['O'],
+    favs: { steps: [['O', 'D', 'O'], ['O', 'H', 'O'], ['O', 'F']] },
+    weapons: ['O'], maps: ['O', 'F'], medals: ['O', 'F', 'W'],
+    c3: ['O', 'F'], roadmap: ['O'], wait1: ['F'],
+    c4: ['O', 'F'], qlist: ['F'], q1: ['O', 'F'], q2: ['O', 'F'], q3: ['O', 'F'], q4: ['O', 'F'], q5: ['O', 'F'], q6: ['O', 'F'], q7: ['O', 'F'],
+    live: ['W', 'F'], c56: ['O'], wait2: ['F', 'W'], summary: ['O'], ending: ['O']
+  };
+  const CAMS = {   // 색 = 큐시트 '추천 화면' 칸 색
+    O: { name: 'OAP', sub: '', c: '#FFF2B3' }, F: { name: '메인 정면', sub: '', c: '#BDD7EE' }, W: { name: '메인 풀샷', sub: '', c: '#F4B6C2' },
+    D: { name: '클로즈업', sub: '디렉터', c: '#C6E0B4' }, H: { name: '클로즈업', sub: '해달', c: '#D9C3E9' }
+  };
+  const camLabel = (k) => (CAMS[k] ? CAMS[k].name + (CAMS[k].sub ? ' ' + CAMS[k].sub : '') : '');
+  // 한 큐 안의 진행 칸: 카드 공개 단계 × 카메라 전환
+  function beats(cue) {
+    const m = CAMMAP[cue.id] || ['O'], steps = cue.steps || 0, out = [];
+    if (m.steps) m.steps.forEach((l, st) => l.forEach((k, i) => out.push({ step: st, cam: i, k })));
+    else for (let st = 0; st <= steps; st++) (st < steps ? [m[0]] : m).forEach((k, i) => out.push({ step: st, cam: i, k }));
+    return out;
+  }
+  function beatIdx(cue, c) {
+    const b = beats(cue), st = +c.step || 0, cm = +c.cam || 0;
+    let i = b.findIndex((x) => x.step === st && x.cam === cm); if (i < 0) i = b.findIndex((x) => x.step === st);
+    return Math.max(0, i);
+  }
+  function camOf(state) { const c = state && state.cue, cue = c && find(c.id); if (!cue) return null; return beats(cue)[beatIdx(cue, c)].k; }
+  function newCue(cue, prev, mins) { const isVid = cue.type === 'video' || cue.type === 'timer'; return Object.assign({ id: cue.id, n: ((prev || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now(), step: 0, cam: 0 }, cue.type === 'timer' ? { mins: mins || 10 } : {}); }
+  /* 다음: 같은 큐 안의 다음 칸(카메라 전환 / 카드 한 장 공개) → 없으면 다음 큐
+     이전: 같은 큐 안의 이전 칸(카메라 되돌림 / 카드 한 장 다시 덮기) → 없으면 이전 큐의 마지막 칸 */
   function nav(state, d) {
     const c = state && state.cue, cue = c && find(c.id), mins = (state && state.timerMins) || 10;
-    if (cue && cue.steps) { const st = +c.step || 0; if (d > 0 && st < cue.steps) return { cue: Object.assign({}, c, { step: st + 1 }), label: cue.title + ' · ' + (st + 1) + '/' + cue.steps + ' 공개' }; if (d < 0 && st > 0) return { cue: Object.assign({}, c, { step: st - 1 }), label: cue.title + ' · 한 장 다시 덮기' }; }
+    if (cue) {
+      const b = beats(cue), i = beatIdx(cue, c), j = i + d;
+      if (j >= 0 && j < b.length) {
+        const nb = b[j], stNow = +c.step || 0;
+        const label = nb.step !== stNow ? (d > 0 ? cue.title + ' · ' + nb.step + '/' + cue.steps + ' 공개' : cue.title + ' · 한 장 다시 덮기') : '카메라 → ' + camLabel(nb.k);
+        return { cue: Object.assign({}, c, { step: nb.step, cam: nb.cam }), label, kind: nb.step !== stNow ? 'step' : 'cam' };
+      }
+    }
     let i = cue ? CUES.indexOf(cue) : -1; i += d;
     if (i < 0 || i >= CUES.length) return null;
-    return { cue: newCue(CUES[i], c, mins), label: CUES[i].title };
+    const nc = newCue(CUES[i], c, mins);
+    if (d < 0) { const lb = beats(CUES[i]).pop(); nc.step = lb.step; nc.cam = lb.cam; }
+    return { cue: nc, label: CUES[i].title, kind: 'cue' };
   }
   // 다음/이전 버튼에 보여줄 설명
   function navPeek(state, d) { const r = nav(state, d); return r ? r.label : ''; }
-  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, nav, navPeek, newCue, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
+  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, nav, navPeek, newCue, CAMMAP, CAMS, camOf, camLabel, beats, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
 })();
