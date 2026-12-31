@@ -5,7 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>카메라 오더 · SHOWCASE</title>
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="css/order.css">
+<style>
+@font-face { font-family: 'GM'; src: url('assets/fonts/GmarketSansBold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: pointer; -webkit-user-select: none; user-select: none; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--c, #3fe0c5); font-family: 'GM', 'Malgun Gothic', sans-serif; transition: background .25s; }
+.shot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; color: #0b0807; text-align: center; }
+.shot b { font-size: 360px; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.shot b.m { font-size: 300px; }
+.shot em { font-style: normal; font-size: 110px; font-weight: 700; line-height: 1; }
+.shot em:empty { display: none; }
+.shot.go { animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+html, body { cursor: default; }
+.then { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 56px; font-weight: 700; color: rgba(0, 0, 0, .55); }
+.then:empty { display: none; }
+#cue { position: absolute; left: 36px; bottom: 26px; font-size: 26px; font-weight: 700; color: rgba(0, 0, 0, .4); }
+.shot { padding-bottom: 60px; }
+</style>
 </head>
 <body>
 <div id="stage"><div class="shot" id="shot"><b id="name">—</b><em id="sub"></em></div><div class="then" id="then"></div><small id="cue"></small></div>
