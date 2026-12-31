@@ -108,3 +108,13 @@ body.portrait #app { visibility: hidden; }
 .fsb.on { border-color: var(--teal); color: #a6f4f7; }
 .fsb:active { transform: scale(.96); }
 .fsb[hidden] { display: none; }
+
+/* 방송 큐 리모컨 */
+#grid { grid-auto-rows: auto !important; align-content: start; overflow-y: auto; }
+#grid .csec { grid-column: 1 / -1; font-size: 15px; font-weight: 800; color: #e9c98a; letter-spacing: .1em; margin: 8px 2px 0; }
+#grid .card.cq-t { min-height: 74px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; background: #1b1412; background-image: none !important; }
+#grid .card.cq-t .no { position: static; font-size: 15px; min-width: 40px; color: #e9c98a; }
+#grid .card.cq-t .nm b { font-size: 17px; line-height: 1.25; white-space: normal; }
+#grid .card.cq-t .nm b em { font-style: normal; color: #ffd27a; margin-left: 4px; }
+#grid .card.cq-t.live { outline: 3px solid #e0524f; background: #3a1612; }
+#grid .card.cq-t .nm { position: static !important; flex: 1; min-width: 0; inset: auto !important; }

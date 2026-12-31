@@ -449,3 +449,7 @@ body.locked .outs { opacity: .4; pointer-events: none; }
 .oc-wall button{padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer;font:inherit}
 .oc-wall button.on{background:#4fd1c5;color:#06201d;border-color:#4fd1c5;font-weight:700}
 .oc-wall small{flex-basis:100%;opacity:.6}
+
+/* 방송 큐로 통일: 장면(대기·메인·엔딩) · 실시간 텍스트 · 전환/효과 · 배치 · 배경효과 영역 숨김 */
+#main, #txp, section.fx, #lay, #bgx { display: none !important; }
+#bar .nav small::after { content: ' 큐'; }

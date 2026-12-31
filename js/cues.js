@@ -9,12 +9,12 @@
   const IMG = (n) => 'assets/oap/' + n + '.webp';
   const CUES = [
     // ---------- 대기 · 오프닝 ----------
-    { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운 (10분)', f: {} },
+    { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운 (10 · 15 · 30분)', f: {} },
     { id: 'c1', oap: '#2', sec: '대기 · 오프닝', type: 'coupon', title: '쿠폰 #1', items: [['exp50', '무기 강화 경험치 50', 30], ['exp100', '무기 강화 경험치 100', 20], ['exp200', '무기 강화 경험치 200', 10]], f: { no: 'COUPON #1', code: '1월3일디렉터라이브시작', reward: '', note: COUPON_END } },
     { id: 'badge', oap: '#3', sec: '대기 · 오프닝', type: 'notice', title: '시즌 배지 50개', img: 'badge', f: { kicker: '지금 접속하면 바로!', head: '시즌 배지 50개 지급', big: '50', unit: '시즌 배지', sub: '인게임 접속 시 수령 가능', period: '기간: 2027년 1월 3일 23:59까지' } },
     { id: 'agenda', oap: '#4', sec: '대기 · 오프닝', type: 'agenda', title: '방송 순서 안내', f: { head: '오늘의 방송 순서', i1: '2026년 회고', t1: '20:25', i2: '2027년 로드맵', t2: '20:35', i3: '사전 접수 Q&A', t3: '20:55', i4: '실시간 유저 소통', t4: '21:10' } },
     // ---------- 2026년 회고 ----------
-    { id: 'miho', oap: '영상', sec: '2026년 회고', type: 'video', title: '시즌 27 미드나잇 미호 영상', src: 'assets/miho.mp4', poster: 'assets/miho_poster.webp', len: 298.2, f: { label: '시즌 27 · 미드나잇 시티' } },
+    { id: 'miho', oap: '영상', sec: '2026년 회고', type: 'video', vol: 15, title: '시즌 27 미드나잇 미호 영상', src: 'assets/미드나잇미호.mp4', poster: 'assets/miho_poster.webp', len: 298.2, f: { label: '시즌 27 · 미드나잇 시티' } },
     { id: 'season', oap: '#5', sec: '2026년 회고', type: 'schedule', title: '시즌 27·28 일정 조정', f: { head: '시즌 일정 조정 안내', s1: '시즌 27 미드나잇 시티', from: '2월 18일', to: '3월 18일', note1: '시즌 콘텐츠 · 시즌 상점 보상 교환 기간도 함께 연장', note2: '시즌 28은 평소보다 짧은 기간으로 운영됩니다' } },
     { id: 'c2', oap: '#7', sec: '2026년 회고', type: 'coupon', title: '쿠폰 #2', items: [['anti', '안티 강화재료 상자', 3]], f: { no: 'COUPON #2', code: '카서여러분환영합니다', reward: '', note: COUPON_END } },
     { id: 'play', oap: '#8', sec: '2026년 회고', type: 'clock', title: '총 플레이 시간 (시계)', f: { head: '2026년 카스온라인 총 플레이 시간', v1: '63,147,337', u1: '시간', v2: '2,631,139', u2: '일', v3: '7,209', u3: '년', sub: '' } },
@@ -27,28 +27,31 @@
     { id: 'medals', oap: '#14', sec: '2026년 회고', type: 'medals', title: '5년 / 10년 특별 훈장', imgs: ['medal5', 'medal10'], f: { head: '오랜 시간 함께해주신 카서 여러분께', m1: '5', m2: '10', sub: '1월 7일 점검 이후 플레이 기간에 따라 자동 지급' } },
     // ---------- 2027년 로드맵 ----------
     { id: 'c3', oap: '#15', sec: '2027년 로드맵', type: 'coupon', title: '쿠폰 #3', items: [['gear', '각성 기어', 10], ['modlo', '일반 개조 재료', 5], ['modhi', '고급 개조 재료', 5]], f: { no: 'COUPON #3', code: '올해도카스온라인과', reward: '', note: COUPON_END } },
-    { id: 'roadmap', oap: '영상', sec: '2027년 로드맵', type: 'video', title: '2027 로드맵 사전 녹화 영상', src: 'assets/roadmap.mp4', poster: '', f: { label: '2027 로드맵' } },
+    { id: 'roadmap', oap: '영상', sec: '2027년 로드맵', type: 'video', title: '2027 로드맵 사전 녹화 영상', src: 'assets/로드맵 영상.mp4', poster: '', f: { label: '2027 로드맵' } },
+    { id: 'wait1', oap: '대기', sec: '2027년 로드맵', type: 'standby', title: '대기 화면 (로드맵 끝난 뒤)', img: 'standby_seoul', f: {} },
     // ---------- 사전 접수 Q&A ----------
     { id: 'c4', oap: '#16', sec: '사전 접수 Q&A', type: 'coupon', title: '쿠폰 #4', items: [['decoder', '이벤트 해독기', 10]], f: { no: 'COUPON #4', code: '행복한한해되세요', reward: '', note: COUPON_END } },
     { id: 'qlist', oap: '#17', sec: '사전 접수 Q&A', type: 'qatitle', title: 'Q&A 타이틀', f: { kick: 'DIRECTOR LIVE', head: '사전 접수 Q&A', sub: '여러분이 보내주신 질문에 디렉터가 직접 답합니다' } },
-    { id: 'q1', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 1', f: { no: 'Q1', q: '대기방에서 방장 자동 강퇴 조건을 완화해주실 수 있나요?' } },
-    { id: 'q2', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 2', f: { no: 'Q2', q: '펫과 날개 코스튬이 겹쳐 보이는 현상을 개선해 주셨으면 합니다.' } },
-    { id: 'q3', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 3', f: { no: 'Q3', q: '3D 스프레이를 끌 수 있는 옵션을 추가해 주세요.' } },
-    { id: 'q4', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 4', f: { no: 'Q4', q: '친구 목록과 밴 리스트 한도를 늘릴 계획이 있나요?' } },
-    { id: 'q5', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 5', f: { no: 'Q5', q: '좀비 시나리오 디코이 맵 요소를 스튜디오에 추가 가능한가요?' } },
-    { id: 'q6', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 6', f: { no: 'Q6', q: '윈터 무기 배포와 경매장 추가는 언제쯤인가요?' } },
-    { id: 'q7', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 7', f: { no: 'Q7', q: 'AN94와 좀비 클래식 인간·좀비 밸런스 조정 계획이 궁금합니다.' } },
+    { id: 'q1', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 1', f: { no: 'Q1', q: '대기방에서 방장 자동 강퇴 조건을 완화해주실 수 있나요?', qb: '대기방에서 방장 자동 강퇴 조건을|완화해주실 수 있나요?' } },
+    { id: 'q2', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 2', f: { no: 'Q2', q: '펫과 날개 코스튬이 겹쳐 보이는 현상을 개선해 주셨으면 합니다.', qb: '펫과 날개 코스튬이 겹쳐 보이는 현상을|개선해 주셨으면 합니다.' } },
+    { id: 'q3', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 3', f: { no: 'Q3', q: '3D 스프레이를 끌 수 있는 옵션을 추가해 주세요.', qb: '3D 스프레이를 끌 수 있는|옵션을 추가해 주세요.' } },
+    { id: 'q4', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 4', f: { no: 'Q4', q: '친구 목록과 밴 리스트 한도를 늘릴 계획이 있나요?', qb: '친구 목록과 밴 리스트 한도를|늘릴 계획이 있나요?' } },
+    { id: 'q5', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 5', f: { no: 'Q5', q: '좀비 시나리오 디코이 맵 요소를 스튜디오에 추가 가능한가요?', qb: '좀비 시나리오 디코이 맵 요소를|스튜디오에 추가 가능한가요?' } },
+    { id: 'q6', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 6', f: { no: 'Q6', q: '윈터 무기 배포와 경매장 추가는 언제쯤인가요?', qb: '윈터 무기 배포와 경매장 추가는|언제쯤인가요?' } },
+    { id: 'q7', oap: '#17', sec: '사전 접수 Q&A', type: 'qa', title: 'Q&A 질문 7', f: { no: 'Q7', q: 'AN94와 좀비 클래식 인간·좀비 밸런스 조정 계획이 궁금합니다.', qb: 'AN94와 좀비 클래식 인간·좀비|밸런스 조정 계획이 궁금합니다.' } },
     // ---------- 실시간 소통 ----------
     { id: 'live', oap: '-', sec: '실시간 유저 소통', type: 'title', title: '실시간 유저 소통', f: { kicker: 'LIVE TALK', head: '실시간 유저 소통', sub: '채팅으로 디렉터님께 전하고 싶은 이야기를 남겨주세요' } },
     // ---------- 클로징 ----------
     { id: 'c56', oap: '#18', sec: '클로징', type: 'coupon2', title: '쿠폰 #5 · #6', imgs: ['xm1014_winter', 'nata_winter'], f: { no1: 'COUPON #5', code1: '1월3일해달의특별선물', r1: 'XM1014 자동 샷건 WINTER', no2: 'COUPON #6', code2: '1월3일디렉터의특별선물', r2: '나타 나이프 WINTER', note: COUPON_END } },
-    { id: 'summary', oap: '#19', sec: '클로징', type: 'summary', title: '전체 쿠폰 요약', f: { head: '오늘 공개된 쿠폰 6종', note: COUPON_END } },
+    { id: 'wait2', oap: '대기', sec: '클로징', type: 'standby', title: '대기 화면 (마지막 쿠폰 뒤)', img: 'standby_seoul', f: {} },
+    { id: 'summary', oap: '#19', sec: '클로징', type: 'summary', title: '전체 쿠폰 요약 (BGM 시작)', bgm: 'assets/bgm_ending.mp3', f: { head: '오늘 공개된 쿠폰 6종', note: COUPON_END } },
     { id: 'ending', oap: '#20', sec: '클로징', type: 'title', title: '엔딩 화면 (BGM)', bgm: 'assets/bgm_ending.mp3', f: { kicker: 'THANK YOU', head: '시청해주셔서 감사합니다', sub: '2027년도 카스온라인과 함께 행복한 한 해 되세요' } }
   ];
   // 카운트다운 타이머: 15분 영상 + 30분 영상 앞부분(30:00→15:00)을 이어 붙여 10 / 15 / 30분을 만든다
   // 영상은 모두 현장에서 넣음 (LED 화면 M키 · 관리자 '현장 영상 파일'). 넣기 전에는 '영상 준비 중' 화면
   // 사이트 assets 폴더에 같은 이름(timer.mp4 · miho.mp4 · roadmap.mp4)으로 두면 그 파일을 재생
-  const TIMERS = { 10: [{ src: 'assets/timer.mp4', from: 0, len: 631 }] };
+  // 파일 이름: 10분.mp4 · 15분.mp4 · 30분.mp4 · 로드맵 영상.mp4 · 미드나잇미호.mp4  (assets 폴더에 두거나, 현장에서 넣기)
+  const TIMERS = { 10: [{ src: 'assets/10분.mp4', from: 0, len: 631 }], 15: [{ src: 'assets/15분.mp4', from: 0, len: 901 }], 30: [{ src: 'assets/30분.mp4', from: 0, len: 1801 }] };
   const POSTER_TIMER = 'assets/oap_timer_poster.webp';
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,8 +61,10 @@
   const LOC = (id) => (window.BWMedia && BWMedia.url(id)) || null;
   const segsOf = (cue, cs) => {
     if (cue.type === 'timer') {
-      if (LOC('timer')) return [{ src: LOC('timer'), from: 0, len: 0 }];
-      return TIMERS[10];
+      const m = TIMERS[(cs && cs.mins)] ? cs.mins : 10;
+      const loc = LOC('timer' + m) || (m === 10 && LOC('timer'));
+      if (loc) return [{ src: loc, from: 0, len: 0 }];
+      return TIMERS[m];
     }
     if (LOC(cue.id)) return [{ src: LOC(cue.id), from: 0, len: 0 }];
     return cue.segs || [{ src: cue.src, from: 0, len: 0 }];
@@ -433,6 +438,18 @@
 .cq .mode .face.front .mn{font-size:44px!important}
 .cq .face.back .bl{font-family:'GmarketSans',sans-serif!important;font-weight:700!important;font-size:36px!important;color:#ffe2a6!important;letter-spacing:.06em!important;padding:8px 26px 10px;border-radius:999px;background:rgba(20,4,8,.6);border:2px solid rgba(233,201,138,.85);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap;text-shadow:0 2px 8px #000}
 .cq .flip.wpn .face.back .bl{font-size:34px!important;padding:7px 20px 9px}
+.cqb .row.qrow .l b{font-size:110px}
+.cqb .row.qrow .c{padding-right:50px}
+.cqb .row.qrow .qtx{font-family:'GmarketSans',sans-serif;font-weight:700;line-height:1.1;color:#3b1a0c;white-space:nowrap;letter-spacing:-.02em}
+/* 대기 화면: OAP는 TV 스탠드 장면 속 TV에 사진, 메인 LED TV는 사진만 */
+.cq.standby::before,.cq.standby::after{display:none}
+.cq .sb{position:absolute;inset:0;overflow:hidden;background:#000}
+.cq .sb-room{position:absolute;inset:0;background:url(assets/lounge_main4.webp) -1514px -40px/7861px 1220px no-repeat}
+.cq .sb-tv{position:absolute;left:49px;top:103px;width:1823px;height:874px;overflow:hidden;background:#000}
+.cq .sb-ph{position:absolute;inset:-4%;background-size:cover;background-position:50% 60%;animation:sbKen 40s ease-in-out infinite alternate}
+.cq .sb-gl{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 30%,transparent 70%,rgba(255,255,255,.04));box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+@keyframes sbKen{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+.cqwide .cq .sb-room{display:none}.cqwide .cq .sb-tv{inset:0;left:0;top:0;width:100%;height:100%}.cqwide .cq .sb-gl{display:none}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -478,12 +495,13 @@
         return T + '<div class="body vsbody"><div class="kick in">2026 RECAP · QUIZ</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="arena in d2">' + side(1, a) + '<div class="vmid"><span class="vsx">VS</span><span class="qz" data-s="-1">' + esc(f.quiz || '') + '</span><span class="wn" data-s="1">' + esc(f.win || '') + '</span></div>' + side(2, b) + '</div></div>';
       }
       case 'duo': return T + '<div class="body duo"><div class="kick in">' + esc(f.kick || '2026 RECAP') + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards">' + [1, 2].map((i) => flip(i, (cue.imgs ? '<img class="bust" src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<div class="cap"><div class="lab">' + esc(f['l' + i]) + '</div><div class="nm">' + esc(f['n' + i]) + '</div></div>', '<span class="bl">' + esc(f['l' + i]) + '</span>', 'cls in d' + (i + 1))).join('') + '</div></div>';
-      case 'grid4': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards g4">' + [1, 2, 3, 4].map((i) => flip(i, (cue.imgs ? '<div class="wimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['c' + i]) + '</div><div class="nm">' + esc(f['w' + i]) + '</div>', '<span class="bl">' + esc(f['c' + i]) + '</span>', 'wpn in d' + (i + 1))).join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
+      case 'grid4': return T + '<div class="body"><div class="kick in">2026 RECAP</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards g4">' + [1, 2, 3, 4].map((i) => flip(5 - i, (cue.imgs ? '<div class="wimg"><img src="' + IMG(cue.imgs[i - 1]) + '" alt=""></div>' : '') + '<div class="lab">' + esc(f['c' + i]) + '</div><div class="nm">' + esc(f['w' + i]) + '</div>', '<span class="bl">' + esc(f['c' + i]) + '</span>', 'wpn in d' + (i + 1))).join('') + '</div>' + (f.sub ? '<div class="note in d5">' + esc(f.sub) + '</div>' : '') + '</div>';
       case 'medals': return T + '<div class="body"><div class="kick in">SPECIAL MEDAL</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="cards" style="gap:200px">' + [1, 2].map((i) => '<div class="mimg in d' + (i + 1) + '">' + (cue.imgs ? '<img src="' + IMG(cue.imgs[i - 1]) + '" alt="">' : '') + '<b>' + esc(f['m' + i]) + '<small>주년 훈장</small></b></div>').join('') + '</div><div class="sub in d4">' + esc(f.sub) + '</div></div>';
       case 'qa': {
         const qs = CUES.filter((c) => c.type === 'qa'), k = qs.indexOf(cue);
         return T + '<div class="qbg">Q</div><div class="body"><div class="kick in">DIRECTOR Q&amp;A</div><div class="qa in d1"><div class="qn">' + esc(f.no) + '</div><div class="qbox"><div class="qt">' + esc(f.q) + '</div>' + (f.who ? '<div class="qw">' + esc(f.who) + '</div>' : '') + '</div></div></div>';
       }
+      case 'standby': return '<div class="sb"><div class="sb-room"></div><div class="sb-tv"><div class="sb-ph" style="background-image:url(' + IMG(cue.img) + ')"></div><i class="sb-gl"></i></div></div>';
       case 'qatitle': return T + '<div class="body qat"><div class="qbig"><span class="q1">Q</span><span class="amp">&amp;</span><span class="q2">A</span></div><div class="kick in" style="animation-delay:1.1s">' + esc(f.kick) + '</div><h2 class="in" style="animation-delay:1.25s;font-size:110px">' + esc(f.head) + '</h2><div class="rule in" style="animation-delay:1.5s;width:620px"></div><div class="sub in" style="animation-delay:1.7s">' + esc(f.sub) + '</div></div>';
       case 'qalist': {
         const qs = CUES.filter((c) => c.type === 'qa');
@@ -561,9 +579,19 @@
       if (prepped === idx + 1) { a = 1 - a; idx++; prepped = -1; cur().style.opacity = '1'; v.style.opacity = '0'; go(); v.pause(); }
       else load(idx + 1);
     }));
+    // 끊김 방지: 재생 중인데 멈춰 있거나(일시정지/버퍼 멈춤) 6초 넘게 시간이 안 가면 그 자리에서 다시 불러와 이어서 재생
+    let wdT = -1, wdN = 0;
+    const wd = setInterval(() => {
+      const v = cur(); if (!v.isConnected) { clearInterval(wd); return; }
+      if (!wantPlay || v.ended || !v.src) { wdN = 0; return; }
+      if (v.paused) { go(); return; }
+      if (Math.abs(v.currentTime - wdT) < 0.05) wdN++; else { wdN = 0; wdT = v.currentTime; }
+      if (wdN >= 3) { wdN = 0; const t = v.currentTime, src = v.src; v.removeAttribute('src'); v.load(); v.src = src; v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); try { v.currentTime = t; } catch (e) { } go(); }); }
+    }, 2000);
+    vs.forEach((v) => v.addEventListener('pause', () => { if (wantPlay && !v.ended && v === cur()) setTimeout(() => { if (wantPlay && v.paused && !v.ended && v === cur()) go(); }, 300); }));
     function set(cue, cs, audio) {
       cs = cs || {};
-      const on = audio ? audio.out === ROLE : false, nv = audio && audio.vol != null ? Math.max(0, Math.min(1, audio.vol / 100)) : 1;
+      const on = audio ? audio.out === ROLE : false, nv = Math.max(0, Math.min(1, (audio && audio.vol != null ? audio.vol / 100 : 1) * (audio && audio.cueVol != null ? audio.cueVol / 100 : 1)));   // 전체 볼륨 × 영상별 볼륨
       if (on !== audioOn || nv !== vol) { audioOn = on; vol = nv; applyAudio(); if (!on) hint(false); else if (wantPlay) go(); }
       const k = cs.n + '|' + cs.play + '|' + cs.pos + '|' + cs.at + '|' + (cs.mins || '');
       if (k === key) return;
@@ -585,6 +613,13 @@
   // 하단 LED용 쿠폰 (위쪽 290px 안에 배치)
   function htmlBottom(cue, f) {
     const no = (v) => esc((v || '').replace(/^\D*/, '#'));
+    if (cue.type === 'qa') {
+      // 하단 LED 문구: qb ( | = 줄바꿈 ) · 가장 긴 줄에 맞춰 글자를 최대한 크게
+      const lines = String(f.qb || f.q || '').split('|').map((x) => x.trim()).filter(Boolean);
+      const longest = Math.max(1, ...lines.map((x) => x.length));
+      const fs = 94;   // 모든 질문 같은 크기 (가장 긴 Q2 기준)
+      return '<div class="row qrow in"><div class="l"><small>Q&amp;A</small><b>' + esc(f.no) + '</b></div><div class="c"><div class="qtx" style="font-size:' + fs + 'px">' + lines.map(esc).join('<br>') + '</div></div><div class="shine"></div></div>';
+    }
     if (cue.type === 'coupon') {
       const its = (cue.items || []).map((it) => '<div class="it"><img src="' + IMG(it[0]) + '" alt=""><span>× ' + it[2] + '</span></div>').join('');
       const iw = (cue.items || []).reduce((a, it) => a + (/^exp/.test(it[0]) ? 240 : 150), 0);
@@ -598,7 +633,7 @@
     let curKey = null, cur = null;
     function show(state) {
       const cs = state && state.cue, cue = cs && cs.id ? find(cs.id) : null;
-      const ok = cue && (cue.type === 'coupon' || cue.type === 'coupon2');
+      const ok = cue && (cue.type === 'coupon' || cue.type === 'coupon2' || cue.type === 'qa');   // 쿠폰 · Q&A 질문은 하단 LED에도
       if (!ok) { if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); cur = null; curKey = null; } return false; }
       const f = fieldsOf(cue, state.cueEdits), key = cue.id + '|' + cs.n + '|' + JSON.stringify(f);
       if (key === curKey) return true;
@@ -606,6 +641,14 @@
       const el = document.createElement('div'); el.className = 'cqb' + (cue.type === 'coupon2' ? ' two' : '');
       el.style.cssText = 'opacity:0;transition:opacity .6s'; el.innerHTML = htmlBottom(cue, f);
       host.appendChild(el); requestAnimationFrame(() => { el.style.opacity = '1'; });
+      // 질문 글자: 칸에 꽉 차도록 실제 폭을 재서 최대한 크게
+      const qt = el.querySelector('.qtx');
+      if (qt) {
+        const fit = () => { const box = qt.parentElement; let fs = 150; qt.style.fontSize = fs + 'px'; while (fs > 40 && (qt.scrollWidth > box.clientWidth - 40 || qt.offsetHeight > 266)) { fs -= 2; qt.style.fontSize = fs + 'px'; } };
+        // 글자 크기는 모든 질문 94px로 통일 (넘칠 때만 줄임)
+        const shrink = () => { const box = qt.parentElement; let fs = 94; qt.style.fontSize = fs + 'px'; while (fs > 40 && qt.scrollWidth > box.clientWidth - 30) { fs -= 2; qt.style.fontSize = fs + 'px'; } };
+        shrink(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(shrink); setTimeout(shrink, 600);
+      }
       if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); }
       cur = el; return true;
     }
@@ -650,13 +693,15 @@
       if (key !== curKey) {
         const keepPlayer = isVid && cur && cur.dataset.id === cue.id && player;   // 같은 영상의 재생/정지만 바뀐 경우 화면은 그대로
         if (!keepPlayer) {
-          const el = document.createElement('div'); el.className = 'cq' + (isVid ? ' vid' : ''); el.dataset.id = cue.id;
+          const el = document.createElement('div'); el.className = 'cq' + (isVid ? ' vid' : '') + (cue.type === 'standby' ? ' standby' : ''); el.dataset.id = cue.id; el.dataset.type = cue.type;
           el.style.opacity = '0'; el.style.transition = 'opacity .6s';
           if (isVid) {
             if (opts.posterOnly) { el.style.background = '#000 url(' + (cue.type === 'timer' ? POSTER_TIMER : (cue.poster || '')) + ') 50% 50%/cover no-repeat'; player = null; }
             else player = Player(el, Object.assign({}, opts, { label: f.label || cue.title, poster: cue.type === 'timer' ? POSTER_TIMER : '' }));
           } else { el.innerHTML = '<div class="glow"></div>' + GOLD + html(cue, f, state.cueEdits); player = null; }
-          if (cur && !opts.noCurtain) {
+          const dissolve = cue.type === 'standby' || (cur && cur.dataset.type === 'standby');   // 대기 화면 들어가고 나올 때는 디졸브
+          if (dissolve) el.style.transition = 'opacity 1.4s ease';
+          if (cur && !opts.noCurtain && !dissolve) {
             // 큐 사이 전환: 벨벳 커튼이 가운데로 닫혔다가 열리면서 새 화면
             const old = cur; el.style.transition = 'none'; el.style.opacity = '0'; host.appendChild(el);
             const ct = document.createElement('div'); ct.className = 'cqcurtain'; ct.innerHTML = '<i class="l"></i><i class="r"></i>'; host.appendChild(ct);
@@ -668,14 +713,14 @@
           } else {
             host.appendChild(el);
             requestAnimationFrame(() => { el.style.opacity = '1'; });
-            if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); }
+            if (cur) { const old = cur; if (dissolve) old.style.transition = 'opacity 1.4s ease'; old.style.opacity = '0'; setTimeout(() => old.remove(), dissolve ? 1500 : 700); }
           }
           cur = el;
           if (!isVid) countUp(el);
         }
         curKey = key;
       }
-      if (player) player.set(cue, cs, Object.assign({ out: 'oap', vol: 100 }, state.audio || {}));
+      if (player) { const cv = (state.cueVol || {})[cue.id]; player.set(cue, cs, Object.assign({ out: 'oap', vol: 100 }, state.audio || {}, { cueVol: cv != null ? cv : (cue.vol != null ? cue.vol : 100) })); }
       if (cur && !isVid) applyStep(cur, stepNow);
       return true;
     }
@@ -693,5 +738,18 @@
   const markRv = (h, step) => h.replace(/class="([^"]*)" data-s="(-?\d+)"/g, (m, c, k) => 'class="' + c + (((+k < 0) ? step === 0 : step >= +k) ? ' rv' : '') + '" data-s="' + k + '"');
   function renderStatic(id, step) { const cue = find(id); step = step || 0; return markRv('<div class="cq' + (step > 0 ? ' done' : '') + '" data-step="' + step + '"><div class="glow"></div>' + GOLD + html(cue, fieldsOf(cue, {}), {}) + '</div>', step); }
   function renderBottomStatic(id) { const cue = find(id); return '<div class="cqb' + (cue.type === 'coupon2' ? ' two' : '') + '">' + htmlBottom(cue, fieldsOf(cue, {})) + '</div>'; }
-  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
+  /* ---------- 다음 · 이전 (관리자 방송 큐 · 관리자 아래 큰 버튼 · 태블릿이 모두 같은 규칙) ----------
+     다음: 카드 공개가 남았으면 한 장 공개 → 다 공개되면 다음 큐
+     이전: 공개한 카드가 있으면 마지막 한 장만 다시 덮기 → 없으면 이전 큐 */
+  function newCue(cue, prev, mins) { const isVid = cue.type === 'video' || cue.type === 'timer'; return Object.assign({ id: cue.id, n: ((prev || {}).n || 0) + 1, play: isVid ? 'play' : 'show', pos: 0, at: Date.now(), step: 0 }, cue.type === 'timer' ? { mins: mins || 10 } : {}); }
+  function nav(state, d) {
+    const c = state && state.cue, cue = c && find(c.id), mins = (state && state.timerMins) || 10;
+    if (cue && cue.steps) { const st = +c.step || 0; if (d > 0 && st < cue.steps) return { cue: Object.assign({}, c, { step: st + 1 }), label: cue.title + ' · ' + (st + 1) + '/' + cue.steps + ' 공개' }; if (d < 0 && st > 0) return { cue: Object.assign({}, c, { step: st - 1 }), label: cue.title + ' · 한 장 다시 덮기' }; }
+    let i = cue ? CUES.indexOf(cue) : -1; i += d;
+    if (i < 0 || i >= CUES.length) return null;
+    return { cue: newCue(CUES[i], c, mins), label: CUES[i].title };
+  }
+  // 다음/이전 버튼에 보여줄 설명
+  function navPeek(state, d) { const r = nav(state, d); return r ? r.label : ''; }
+  window.BWCues = { CUES, TIMERS, find, fieldsOf, mount, nav, navPeek, newCue, mountBottom, segsOf, totalLen, POSTER_TIMER, renderStatic, renderBottomStatic, CSS };
 })();

@@ -48,108 +48,40 @@
   document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && fsEl()) keepAwake(true); });
 
-  const FLAT = [];
-  function rebuildFlat(st) { FLAT.length = 0; BWOrder(st).forEach((si) => S.sections[si].steps.forEach((_, ti) => FLAT.push({ section: si, step: ti }))); }
-  rebuildFlat(null);
-  let sync = null, state = null, presence = [], sending = null, lastTap = 0, msgT = 0, lastCue = null;
-  const stepOf = (p) => S.sections[p.section].steps[p.step];
-  const isOff = (p) => !!(state && state.disabled && state.disabled[p.section + '-' + p.step]);
-  const same = (a, b) => a && b && a.section === b.section && a.step === b.step;
-  const live = () => ({ section: state.section | 0, step: state.step | 0 });
-  const name = (p) => stepOf(p).label;
-  const sub = (p) => (stepOf(p).scene ? S.sections[p.section].label : '검은 화면');
-
-  /* 장면에 붙은 텍스트 (관리자와 같은 규칙: 기본 문구 + 수정본 + 저장 프리셋, 삭제한 기본 문구 제외) */
-  const SIZE_PX = { S: 120, M: 200, L: 300 };
-  const normFs = (p) => p.fs || SIZE_PX[p.size] || 200;
-  const textsOf = (p) => BWAuto.textsOf(state, p.section, p.step);
-  const textObj = (t) => ({ n: ((state.text || {}).n || 0) + 1, msg: t.t, style: t.style || 'cinematic', pos: t.pos || 'C', color: t.color || 'white', fs: normFs(t), ls: t.ls == null ? 2 : +t.ls, op: t.op == null ? 100 : +t.op, gk: t.gk == null ? 100 : +t.gk, blend: t.blend || 'normal', sw: +t.sw || 0, sc: t.sc || 'black', so: t.so == null ? 100 : +t.so, hold: +t.hold || 0, at: Math.max(Date.now(), (+state.sceneAt || 0) + 1) });
-  const eff = () => BWAuto.effective(state);
-  const showing = () => { const t = eff().tx || {}; return !!t.msg && !(t.hold && Date.now() - (t.at || 0) > t.hold * 1000); };
-
-  /* 진행 순서(큐): 장면 → 그 장면의 텍스트 1 → 텍스트 2 … → 다음 장면 */
-  function cues() {
-    const out = [];
-    FLAT.forEach((p) => {
-      if (isOff(p)) return;
-      out.push({ kind: 'scene', p });
-      textsOf(p).forEach((t, i) => { if (!t.auto) out.push({ kind: 'text', p, t, i }); });   // 자동 텍스트는 다음 버튼 순서에서 빠짐
-    });
-    return out;
-  }
-  function curIdx(cs) {
-    const L = live();
-    const t = eff().tx || {};
-    if (showing()) { const i = cs.findIndex((c) => c.kind === 'text' && same(c.p, L) && c.t.t === t.msg && (c.t.style || 'cinematic') === (t.style || 'cinematic')); if (i >= 0) return i; }
-    // 유지시간이 끝나 사라진 텍스트: 마지막으로 보낸 위치에 머묾
-    if (lastCue && same(lastCue.p, L)) { const i = cs.findIndex((c) => c.kind === lastCue.kind && same(c.p, L) && (c.kind === 'scene' || c.t.key === lastCue.key)); if (i >= 0) return i; }
-    let i = cs.findIndex((c) => c.kind === 'scene' && same(c.p, L));
-    if (i < 0) { const fi = FLAT.findIndex((p) => same(p, L)); i = cs.findIndex((c) => c.kind === 'scene' && FLAT.findIndex((q) => same(q, c.p)) > fi) - 1; if (i < -1) i = cs.length - 1; }
-    return i;
-  }
-  const cueLabel = (c) => (c.kind === 'scene' ? name(c.p) : '“' + c.t.t.replace(/\n/g, ' ') + '”');
-
+  /* ---------- 방송 큐 리모컨: 관리자 '방송 큐'와 같은 큐 · 같은 다음/이전 규칙 ---------- */
+  const CQ = window.BWCues;
+  let sync = null, state = null, presence = [], lastTap = 0, msgT = 0, sending = false;
   function say(t, bad) { const m = $('#msg'); m.textContent = t; m.className = bad ? 'bad' : ''; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { m.hidden = true; }, bad ? 4000 : 1300); }
-
-  function go(c) {
-    if (!state || !c) return;
+  function send(patch) {
     const now = Date.now(); if (now - lastTap < 450) return; lastTap = now;     // 연타 방지
-    const L = live();
-    const patch = { build: S.build };
-    if (!same(c.p, L)) { patch.section = c.p.section; patch.step = c.p.step; patch.sceneAt = Date.now() - (c.kind === 'text' ? 1 : 0); }
-    if (c.kind === 'text') patch.text = Object.assign(textObj(c.t), patch.sceneAt ? { at: Date.now() } : {});
-    else if (!same(c.p, L)) { const t = state.text || {}; if (t.msg) patch.text = Object.assign({}, t, { n: (+t.n || 0) + 1, msg: '', at: 0 }); }
-    else if (showing()) { const t = state.text || {}; patch.text = Object.assign({}, t, { n: (+t.n || 0) + 1, msg: '', at: Math.max(Date.now(), (+state.sceneAt || 0) + 1) }); }
-    else { say('이미 LED에 나가는 장면이에요'); return; }
-    lastCue = { kind: c.kind, p: c.p, key: c.t && c.t.key };
-    sending = c; render();
+    sending = true; render();
     const want = (state.rev || 0) + 1;
-    sync.update(patch).catch(() => say('전송 실패 — 네트워크를 확인하세요', true));
-    setTimeout(() => { if ((sync.state.rev || 0) < want) { sending = null; render(); say('LED에 반영되지 않았어요 — 연결을 확인하세요', true); } }, 3000);
+    sync.update(Object.assign({ build: S.build }, patch)).catch(() => say('전송 실패 — 네트워크를 확인하세요', true));
+    setTimeout(() => { if ((sync.state.rev || 0) < want) { sending = false; render(); say('LED에 반영되지 않았어요 — 연결을 확인하세요', true); } }, 3000);
   }
-  function move(d) {
-    const cs = cues(); const n = curIdx(cs) + d;
-    if (n < 0 || n >= cs.length) { say(d > 0 ? '마지막이에요' : '처음이에요'); return; }
-    if (d < 0 && cs[n].kind === 'scene' && cs[curIdx(cs)].kind === 'text' && same(cs[n].p, live())) { go(cs[n]); return; }   // 텍스트에서 이전 = 텍스트 내리기
-    go(cs[n]);
-  }
+  function move(d) { if (!state) return; const r = CQ.nav(state, d); if (!r) { say(d > 0 ? '마지막 큐예요' : '처음이에요'); return; } send({ cue: r.cue }); }
+  function goCue(id) { const cue = CQ.find(id); if (!cue || !state) return; const c = state.cue; if (c && c.id === id) { move(1); return; } send({ cue: CQ.newCue(cue, c, state.timerMins || 10) }); }
 
   function render() {
     if (!state) return;
-    const cs = cues(), ci = curIdx(cs), cur = cs[ci], next = cs[ci + 1], prev = ci > 0 ? cs[ci - 1] : null;
-    const scenes = cs.filter((c) => c.kind === 'scene');
-    const L = live();
-    const g = $('#grid'); g.style.setProperty('--cols', scenes.length > 12 ? 3 : 2);
-    g.innerHTML = scenes.map((c, k) => {
-      const p = c.p, st = stepOf(p);
-      const isLive = same(p, L);
-      const isNext = next && next.kind === 'scene' && same(next.p, p);
-      const isSend = sending && sending.kind === 'scene' && same(sending.p, p) && !isLive;
-      const ts = textsOf(p);
-      const bg = st.scene ? ' style="background-image:url(assets/thumbs/' + encodeURIComponent(st.scene) + '.webp)"' : '';
-      const e = isLive ? eff() : null;
-      const pills = ts.length ? '<span class="txs">' + ts.map((t, ti) => {
-        const xi = cs.findIndex((x) => x.kind === 'text' && same(x.p, p) && x.t.key === t.key);
-        const on = isLive && showing() && (e.kind === 'auto' ? e.key === t.key : (e.tx.msg === t.t && (e.tx.style || 'cinematic') === (t.style || 'cinematic')));
-        const done = isLive && xi >= 0 && xi < ci;
-        const nx = xi >= 0 && xi === ci + 1;
-        const snd = xi >= 0 && sending && sending.kind === 'text' && sending.t.key === t.key && !on;
-        return '<span class="tp' + (t.auto ? ' au' : '') + (on ? ' on' : '') + (done ? ' done' : '') + (nx ? ' nx' : '') + (snd ? ' snd' : '') + '" data-c="' + xi + '"' + (xi < 0 ? ' data-auto="' + ti + '"' : '') + '><em>' + (t.auto ? '⏱' + (+t.delay || 0) + '초' : 'T' + (ti + 1)) + '</em>' + esc(t.t.replace(/\n/g, ' ')) + (t.hold ? '<small>' + t.hold + '초 유지</small>' : '') + '</span>';
-      }).join('<i class="ar">›</i>') + '</span>' : '';
-      return '<div class="card' + (st.scene ? '' : ' black') + (isLive ? ' live' : '') + (isNext ? ' next' : '') + (isSend ? ' sending' : '') + (ts.length ? ' hast' : '') + '" data-c="' + cs.indexOf(c) + '"' + bg + '>' +
-        '<span class="no">' + (k + 1) + '</span><span class="nm"><b>' + esc(name(p)) + '</b><small>' + esc(sub(p)) + (ts.length ? ' · 텍스트 ' + ts.length + '개' + (ts.some((t) => t.auto) ? ' (자동 ' + ts.filter((t) => t.auto).length + ')' : '') : '') + '</small></span>' +
-        '<span class="tag">' + (isSend ? 'SEND' : isLive ? 'LIVE' : 'NEXT') + '</span>' + pills + '</div>';
-    }).join('');
-    const tNow = showing() ? (eff().tx.msg || '').replace(/\n/g, ' ') : '';
-    $('#curName').innerHTML = esc(name(L)) + (tNow ? ' <span class="ct">T “' + esc(tNow) + '”</span>' : '');
-    $('#curBlack').hidden = !state.blackout;
-    const kind = (c) => (c.kind === 'text' ? '텍스트' : '장면');
-    $('#kPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '텍스트 내리기' : kind(prev)) : '';
-    $('#kNext').textContent = next ? kind(next) : '';
-    $('#lPrev').textContent = prev ? (cur && cur.kind === 'text' && prev.kind === 'scene' && same(prev.p, L) ? '“' + (eff().tx.msg || '').replace(/\n/g, ' ') + '” 내림' : cueLabel(prev)) : '— 처음';
-    $('#lNext').textContent = next ? cueLabel(next) : '— 마지막';
-    $('#bNext').classList.toggle('tx', !!(next && next.kind === 'text'));
-    $('#bPrev').disabled = !prev; $('#bNext').disabled = !next;
+    const c = state.cue, curId = c && c.id, cue = curId ? CQ.find(curId) : null;
+    const g = $('#grid'); g.style.setProperty('--cols', 4);
+    let sec = '', h = '';
+    CQ.CUES.forEach((q, k) => {
+      if (q.sec !== sec) { sec = q.sec; h += '<div class="csec">' + esc(sec) + '</div>'; }
+      const live = q.id === curId;
+      const st = live && q.steps ? ' <em>' + (+c.step || 0) + '/' + q.steps + '</em>' : '';
+      h += '<div class="card cq-t' + (live ? ' live' : '') + '" data-q="' + q.id + '"><span class="no">' + esc(q.oap) + '</span><span class="nm"><b>' + esc(q.title) + st + '</b></span>' + (live ? '<span class="tag">LIVE</span>' : '') + '</div>';
+    });
+    g.innerHTML = h;
+    const lv = g.querySelector('.live'); if (lv && !render._scrolled) { lv.scrollIntoView({ block: 'center' }); }
+    $('#curName').innerHTML = cue ? esc(cue.oap + ' · ' + cue.title) + (cue.steps ? ' <span class="ct">' + (+c.step || 0) + '/' + cue.steps + ' 공개</span>' : '') : '— 대기';
+    $('#curBlack').hidden = true;
+    const pv = CQ.navPeek(state, -1), nx = CQ.navPeek(state, 1);
+    $('#kPrev').textContent = ''; $('#kNext').textContent = '';
+    $('#lPrev').textContent = pv || '— 처음'; $('#lNext').textContent = nx || '— 마지막';
+    $('#bPrev').disabled = !pv; $('#bNext').disabled = !nx;
+    sending = false;
     renderConn();
   }
   function renderConn() {
@@ -160,18 +92,7 @@
     else { c.className = 'conn ok'; sp.textContent = 'LED ' + presence.length + '대 연결'; }
   }
 
-  $('#grid').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-c]'); if (!b) return;
-    const cs = cues();
-    let c = b.dataset.auto != null ? null : cs[+b.dataset.c];
-    if (b.dataset.auto != null) { const card = b.closest('.card'); const sc = cs[+card.dataset.c]; const t = textsOf(sc.p)[+b.dataset.auto]; c = { kind: 'text', p: sc.p, t, i: +b.dataset.auto }; }
-    if (!c) return;
-    // 떠 있는 텍스트를 다시 누르면 내림
-    if (c.kind === 'text' && b.classList.contains('on')) { const sc = cs.find((x) => x.kind === 'scene' && same(x.p, c.p)); go(sc); return; }
-    go(c);
-  });
-  let lastSig = '';
-  setInterval(() => { if (!state) return; const t = eff().tx || {}; const sig = (showing() ? t.msg + '|' + t.n : '') + '|' + (t.hold || ''); if (sig !== lastSig || t.hold) { lastSig = sig; render(); } }, 500);
+  $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) goCue(b.dataset.q); });
   $('#bNext').onclick = () => move(1);
   $('#bPrev').onclick = () => move(-1);
   addEventListener('keydown', (e) => {   // 블루투스 프레젠터(→ ← PageDown PageUp)
@@ -181,7 +102,7 @@
 
   Sync.connect('admin').then((s) => {
     sync = s; window.__sync = s;
-    s.onState((st) => { state = st; BWLabels.apply(st); rebuildFlat(st); sending = null; render(); });
+    s.onState((st) => { state = st; render(); });
     s.onConn(renderConn);
     s.onPresence((l) => { presence = l; renderConn(); });
     setInterval(renderConn, 2000);
