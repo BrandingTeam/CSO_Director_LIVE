@@ -440,10 +440,12 @@
 .cq .mode .face.front .mn{font-size:44px!important}
 .cq .face.back .bl{font-family:'GmarketSans',sans-serif!important;font-weight:700!important;font-size:36px!important;color:#ffe2a6!important;letter-spacing:.06em!important;padding:8px 26px 10px;border-radius:999px;background:rgba(20,4,8,.6);border:2px solid rgba(233,201,138,.85);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap;text-shadow:0 2px 8px #000}
 .cq .flip.wpn .face.back .bl{font-size:34px!important;padding:7px 20px 9px}
-.cqb .row.name{gap:34px}.cqb .row.name .l{width:200px}.cqb .row.name .l small{font-size:26px;letter-spacing:.24em}.cqb .row.name .l b{font-size:120px}
-.cqb .row.name .c .lab{font-size:30px;letter-spacing:.04em}.cqb .row.name .nmk{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:136px;line-height:1.02;letter-spacing:-.02em;color:#3b1a0c;white-space:nowrap}
+.cqb .row.name{right:auto;width:540px;top:34px;height:210px;flex-direction:column;justify-content:center;gap:8px;text-align:center;border-radius:20px}
+.cqb .row.name{border:4px solid #a8782f;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 2px rgba(255,226,166,.55)}
+.cqb .row.name::after{content:'';position:absolute;inset:10px;border:2px solid rgba(122,16,32,.6);border-radius:12px;pointer-events:none}
+.cqb .row.name .rl{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:26px;color:#7a1020;letter-spacing:.02em;margin-top:0;white-space:nowrap}
+.cqb .row.name .nmk{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:104px;line-height:1;letter-spacing:-.02em;color:#3b1a0c;white-space:nowrap}
 .cqb .row.name.d2{animation-delay:.25s}
-.cqb .nmgap{position:absolute;left:880px;width:160px;top:0;height:330px;background:radial-gradient(50% 50% at 50% 46%,#160404 62%,rgba(22,4,4,0) 100%);animation:cqIn .9s both}
 .cqb .row.qrow .l b{font-size:110px}
 .cqb .row.qrow .c{padding-right:50px}
 .cqb .row.qrow .qtx{font-family:'GmarketSans',sans-serif;font-weight:700;line-height:1.1;color:#3b1a0c;white-space:nowrap;letter-spacing:-.02em}
@@ -629,13 +631,13 @@
     return { set, fadeOut, el: vs[0] };
   }
 
-  const NAMES = [{ en: 'DIRECTOR', ico: 'D', role: '카운터-스트라이크 온라인 디렉터', name: '최진혁' }, { en: 'CHANNEL', ico: 'H', role: '카스온라인 채널지기', name: '해달' }];
+  const NAMES = [{ en: 'DIRECTOR', ico: 'D', role: '카스온라인 디렉터', name: '최진혁' }, { en: 'CHANNEL', ico: 'H', role: '카스온라인 채널지기', name: '해달' }];
   // 하단 LED용 쿠폰 (위쪽 290px 안에 배치)
   function htmlBottom(cue, f) {
     const no = (v) => esc((v || '').replace(/^\D*/, '#'));
     if (cue.bottom === 'names') {
-      // 출연자 이름 카드: 하단 LED 왼쪽(960) = 디렉터 · 오른쪽(960) = 해달
-      return '<i class="nmgap"></i>' + NAMES.map((p, i) => '<div class="row name in d' + (i + 1) + '" style="left:' + (i ? 984 : 24) + 'px;right:auto;width:912px"><div class="l"><small>' + p.en + '</small><b>' + p.ico + '</b></div><div class="c"><div class="lab">' + esc(p.role) + '</div><div class="nmk">' + esc(p.name) + '</div></div><div class="shine"></div></div>').join('');
+      // 출연자 네임태그: 하단 LED 왼쪽 = 디렉터 · 오른쪽 = 해달 (가운데 로고는 비워 둠)
+      return NAMES.map((p, i) => '<div class="row name in d' + (i + 1) + '" style="left:' + (i ? 1230 : 150) + 'px"><div class="rl">' + esc(p.role) + '</div><div class="nmk">' + esc(p.name) + '</div><div class="shine"></div></div>').join('');
     }
     if (cue.type === 'qa') {
       // 하단 LED 문구: qb ( | = 줄바꿈 ) · 가장 긴 줄에 맞춰 글자를 최대한 크게
