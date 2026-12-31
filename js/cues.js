@@ -10,6 +10,7 @@
   const CUES = [
     // ---------- 대기 · 오프닝 ----------
     { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운 (10 · 15 · 30분)', f: {} },
+    { id: 'wait0', oap: '대기', sec: '대기 · 오프닝', type: 'standby', title: '대기 화면 (카운트다운 끝난 뒤)', img: 'standby_seoul', f: {} },
     { id: 'c1', oap: '#2', sec: '대기 · 오프닝', type: 'coupon', title: '쿠폰 #1', items: [['exp50', '무기 강화 경험치 50', 30], ['exp100', '무기 강화 경험치 100', 20], ['exp200', '무기 강화 경험치 200', 10]], f: { no: 'COUPON #1', code: '1월3일디렉터라이브시작', reward: '', note: COUPON_END } },
     { id: 'badge', oap: '#3', sec: '대기 · 오프닝', type: 'notice', title: '시즌 배지 50개', img: 'badge', f: { kicker: '지금 접속하면 바로!', head: '시즌 배지 50개 지급', big: '50', unit: '시즌 배지', sub: '인게임 접속 시 수령 가능', period: '기간: 2027년 1월 3일 23:59까지' } },
     { id: 'agenda', oap: '#4', sec: '대기 · 오프닝', type: 'agenda', title: '방송 순서 안내', f: { head: '오늘의 방송 순서', i1: '2026년 회고', t1: '20:25', i2: '2027년 로드맵', t2: '20:35', i3: '사전 접수 Q&A', t3: '20:55', i4: '실시간 유저 소통', t4: '21:10' } },
@@ -550,12 +551,17 @@
     const mk = () => { const v = document.createElement('video'); v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.style.transition = 'opacity .15s'; box.appendChild(v); return v; };
     const vs = [mk(), mk()]; let a = 0; vs[1].style.opacity = '0';
     const cur = () => vs[a], nxt = () => vs[1 - a];
-    let key = null, segs = [], idx = 0, wantPlay = false, prepped = -1;
+    let key = null, segs = [], idx = 0, wantPlay = false, prepped = -1, dead = false, fo = null;
     const missing = () => { if (box.querySelector('.vmiss')) return; if (opts && opts.poster) { box.style.background = '#000 url(' + opts.poster + ') 50% 50%/cover no-repeat'; vs.forEach((v) => { v.style.display = 'none'; }); return; } const m = document.createElement('div'); m.className = 'vmiss'; m.innerHTML = '<span style="font-family:Bebas Neue,sans-serif;font-size:120px;letter-spacing:.1em;color:#ffe2a6">' + esc((opts && opts.label) || '') + '</span><small>영상 준비 중</small>'; box.appendChild(m); };
     vs.forEach((v) => v.addEventListener('error', () => { if (v === cur()) missing(); }));
-    function applyAudio() { vs.forEach((v) => { v.volume = vol; v.muted = v === cur() ? !audioOn : true; }); }
+    function applyAudio() { if (dead) return; vs.forEach((v) => { v.volume = vol; v.muted = v === cur() ? !audioOn : true; }); }
+    // 다음 큐로 넘어갈 때: 소리를 서서히 줄이고 완전히 멈춤 (떼어낸 영상이 다시 재생되며 소리가 겹치는 것도 막음)
+    function fadeOut(ms) {
+      if (dead) return; dead = true; const v0 = vol, t0 = Date.now(); clearInterval(fo);
+      fo = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); vs.forEach((v) => { v.volume = Math.max(0, v0 * (1 - p)); }); if (p >= 1) { clearInterval(fo); clearInterval(wd); wantPlay = false; vs.forEach((v) => { v.pause(); v.muted = true; v.removeAttribute('src'); try { v.load(); } catch (e) { } }); } }, 40);
+    }
     const go = () => {
-      if (!wantPlay) return; const v = cur(); applyAudio();
+      if (!wantPlay || dead) return; const v = cur(); if (!v.isConnected) return; applyAudio();
       v.play().then(() => { if (audioOn) hint(false); }).catch(() => {
         if (!v.muted) { v.muted = true; hint(true); v.play().catch(() => { }); }          // 소리 허용 전이면 음소거로라도 재생 + 안내
         else setTimeout(() => { if (wantPlay && v.paused) v.play().catch(() => { }); }, 800);
@@ -588,9 +594,9 @@
       if (Math.abs(v.currentTime - wdT) < 0.05) wdN++; else { wdN = 0; wdT = v.currentTime; }
       if (wdN >= 3) { wdN = 0; const t = v.currentTime, src = v.src; v.removeAttribute('src'); v.load(); v.src = src; v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); try { v.currentTime = t; } catch (e) { } go(); }); }
     }, 2000);
-    vs.forEach((v) => v.addEventListener('pause', () => { if (wantPlay && !v.ended && v === cur()) setTimeout(() => { if (wantPlay && v.paused && !v.ended && v === cur()) go(); }, 300); }));
+    vs.forEach((v) => v.addEventListener('pause', () => { if (wantPlay && !dead && v.isConnected && !v.ended && v === cur()) setTimeout(() => { if (wantPlay && v.paused && !v.ended && v === cur()) go(); }, 300); }));
     function set(cue, cs, audio) {
-      cs = cs || {};
+      cs = cs || {}; if (dead) return;
       const on = audio ? audio.out === ROLE : false, nv = Math.max(0, Math.min(1, (audio && audio.vol != null ? audio.vol / 100 : 1) * (audio && audio.cueVol != null ? audio.cueVol / 100 : 1)));   // 전체 볼륨 × 영상별 볼륨
       if (on !== audioOn || nv !== vol) { audioOn = on; vol = nv; applyAudio(); if (!on) hint(false); else if (wantPlay) go(); }
       const k = cs.n + '|' + cs.play + '|' + cs.pos + '|' + cs.at + '|' + (cs.mins || '');
@@ -607,7 +613,7 @@
         else if (first) load(0);
       }
     }
-    return { set, el: vs[0] };
+    return { set, fadeOut, el: vs[0] };
   }
 
   // 하단 LED용 쿠폰 (위쪽 290px 안에 배치)
@@ -665,7 +671,11 @@
     let bgm = null, bgmSrc = '', bgmFade = null;
     function fadeTo(a, to, ms, done) { clearInterval(a._f); const from = a.volume, t0 = Date.now(); a._f = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(a._f); if (done) done(); } }, 50); }
     window.__bgmState = () => (bgm ? { src: bgmSrc, paused: bgm.paused, vol: +bgm.volume.toFixed(2), t: +bgm.currentTime.toFixed(1) } : null);   // 점검용
+    let bgmLastId = null, bgmBlock = false;
     function bgmSet(cue, state) {
+      const id = cue ? cue.id : null;
+      if (id !== bgmLastId) { bgmBlock = !!(cue && bgmLastId && CUES.indexOf(cue) < CUES.indexOf(find(bgmLastId))); bgmLastId = id; }   // 이전으로 돌아오면 BGM 멈춤
+      if (bgmBlock) cue = null;
       const au = Object.assign({ out: 'oap', vol: 100 }, (state && state.audio) || {});
       const want = cue && cue.bgm && au.out === ROLE && !opts.posterOnly ? cue.bgm : '';
       const vol = Math.max(0, Math.min(1, au.vol / 100));
@@ -679,13 +689,13 @@
       window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
     }
     // 이 PC에 영상 파일을 넣거나 지우면 지금 나오는 영상을 새 파일로 다시 시작
-    window.addEventListener('bwmedia', () => { if (cur && cur.classList.contains('vid') && lastSt) { const old = cur; old.remove(); cur = null; player = null; curKey = null; show(lastSt); } });
+    window.addEventListener('bwmedia', () => { if (cur && cur.classList.contains('vid') && lastSt) { const old = cur; if (old._player) old._player.fadeOut(1); old.remove(); cur = null; player = null; curKey = null; show(lastSt); } });
     function show(state) {
       lastSt = state;
       const cs = state && state.cue;
       const cue = cs && cs.id ? find(cs.id) : null;
       bgmSet(cue, state);
-      if (!cue) { if (cur) { const old = cur; old.style.transition = 'opacity .6s'; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); cur = null; player = null; curKey = null; } return false; }
+      if (!cue) { if (cur) { const old = cur; if (old._player) old._player.fadeOut(650); old.style.transition = 'opacity .6s'; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); cur = null; player = null; curKey = null; } return false; }
       const f = fieldsOf(cue, state.cueEdits);
       const isVid = cue.type === 'video' || cue.type === 'timer';
       const key = cue.id + '|' + cs.n + (isVid ? '' : '|' + JSON.stringify(f));
@@ -699,7 +709,9 @@
             if (opts.posterOnly) { el.style.background = '#000 url(' + (cue.type === 'timer' ? POSTER_TIMER : (cue.poster || '')) + ') 50% 50%/cover no-repeat'; player = null; }
             else player = Player(el, Object.assign({}, opts, { label: f.label || cue.title, poster: cue.type === 'timer' ? POSTER_TIMER : '' }));
           } else { el.innerHTML = '<div class="glow"></div>' + GOLD + html(cue, f, state.cueEdits); player = null; }
+          el._player = player;
           const dissolve = cue.type === 'standby' || (cur && cur.dataset.type === 'standby');   // 대기 화면 들어가고 나올 때는 디졸브
+          if (cur && cur._player) cur._player.fadeOut(dissolve ? 1400 : 950);                 // 영상 소리는 페이드 아웃으로 끊김
           if (dissolve) el.style.transition = 'opacity 1.4s ease';
           if (cur && !opts.noCurtain && !dissolve) {
             // 큐 사이 전환: 벨벳 커튼이 가운데로 닫혔다가 열리면서 새 화면

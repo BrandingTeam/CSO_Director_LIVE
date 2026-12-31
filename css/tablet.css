@@ -118,3 +118,11 @@ body.portrait #app { visibility: hidden; }
 #grid .card.cq-t .nm b em { font-style: normal; color: #ffd27a; margin-left: 4px; }
 #grid .card.cq-t.live { outline: 3px solid #e0524f; background: #3a1612; }
 #grid .card.cq-t .nm { position: static !important; flex: 1; min-width: 0; inset: auto !important; }
+
+footer { grid-template-columns: .62fr 1fr 1.55fr !important; }
+.nav.home { background: #241612; border: 2px solid #5a3a2a; }
+.nav.home small { color: #e9c98a; }
+.nav.home span { color: #d9d2cd; font-size: 22px; }
+.nav.home.arm { background: #7a1f1a; border-color: #e0524f; }
+.nav.home.arm span { color: #fff; }
+#grid .card.cq-t .nm { transform: none !important; }

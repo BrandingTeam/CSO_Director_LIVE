@@ -95,6 +95,14 @@
   $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) goCue(b.dataset.q); });
   $('#bNext').onclick = () => move(1);
   $('#bPrev').onclick = () => move(-1);
+  // 처음으로: 실수 방지 — 3초 안에 한 번 더 누르면 첫 큐(카운트다운)로
+  let homeArm = 0;
+  $('#bHome').onclick = () => {
+    if (!state) return; const b = $('#bHome');
+    if (Date.now() - homeArm > 3000) { homeArm = Date.now(); b.classList.add('arm'); $('#lHome').textContent = '한 번 더 누르기'; setTimeout(() => { if (Date.now() - homeArm >= 2900) { b.classList.remove('arm'); $('#lHome').textContent = '카운트다운'; } }, 3000); return; }
+    homeArm = 0; b.classList.remove('arm'); $('#lHome').textContent = '카운트다운';
+    send({ cue: CQ.newCue(CQ.CUES[0], state.cue, state.timerMins || 10) });
+  };
   addEventListener('keydown', (e) => {   // 블루투스 프레젠터(→ ← PageDown PageUp)
     if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) >= 0) { e.preventDefault(); move(1); }
     else if (['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); move(-1); }
