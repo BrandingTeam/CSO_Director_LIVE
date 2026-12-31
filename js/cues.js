@@ -103,6 +103,7 @@
 .cq .shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-100%);animation:cqShine 4.5s ease-in-out 1s infinite}
 @keyframes cqShine{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
 .cq .tickets{display:flex;flex-direction:column;gap:34px}
+.cq .tickets .ticket{width:1500px}.cq .tickets .ticket .r{min-width:0;padding:24px 40px}
 .cq .tickets .ticket{min-height:250px}.cq .tickets .ticket .r .code{font-size:70px}
 /* 통계 */
 .cq .stats{display:flex;gap:40px;justify-content:center;width:100%}
@@ -264,6 +265,7 @@
 .cq .flip.wpn{width:390px;height:520px}
 .cq .flip.wpn .wimg{height:250px}.cq .flip.wpn .wimg img{max-height:250px;max-width:340px}
 .cq .flip.wpn .nm{font-size:46px;white-space:nowrap}
+.cq .flip.wpn .lab{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:36px;color:#ffd98a;letter-spacing:.04em;margin-top:6px}
 .cq .flip.wpn .clogo{width:86%}
 .cq .flip.wpn .face.back .qm{font-size:130px}
 .cq .favs{opacity:0;transform:translateY(20px);transition:opacity .8s .9s,transform .8s .9s}.cq .favs.rv{opacity:1;transform:none}
@@ -286,12 +288,12 @@
 .cq .psub b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:70px;color:#f4e6c8;margin-right:8px}
 .cq .psub i{font-style:normal;opacity:.5}
 /* 좀비 처치 vs 인간 감염 */
-.cq .vsbody{gap:10px;top:50px;bottom:30px}
+.cq .vsbody{gap:0;top:52px;bottom:10px;justify-content:flex-start}
 .cq .arena{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:40px;width:1700px;height:700px}
 .cq .side{position:relative;width:700px;height:700px;display:flex;align-items:flex-end;justify-content:center}
 .cq .who{position:relative;z-index:2;max-height:560px;max-width:520px;object-fit:contain;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .2s,filter 1.2s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))}
 .cq .sd1 .who{margin-left:120px}.cq .sd2 .who{margin-right:120px}
-.cq.done .win .who{transform:scale(1.18);filter:drop-shadow(0 0 60px rgba(255,200,100,.65)) drop-shadow(0 20px 40px rgba(0,0,0,.7))}
+.cq.done .win .who{transform:scale(1.02);filter:drop-shadow(0 0 60px rgba(255,200,100,.65)) drop-shadow(0 20px 40px rgba(0,0,0,.7))}
 .cq.done .lose .who{transform:scale(.92);filter:grayscale(.5) brightness(.65)}
 .cq .stack{position:absolute;bottom:90px;width:120px;display:flex;flex-direction:column-reverse;gap:4px;z-index:1}
 .cq .sd1 .stack{left:10px}.cq .sd2 .stack{right:10px}
@@ -340,9 +342,10 @@
 .cq .agv .tm{font-family:'Bebas Neue',sans-serif;font-size:60px;color:#d9b36c}
 @keyframes cqRoll{from{opacity:0;transform:translateY(-60px) rotateX(70deg)}to{opacity:1;transform:none}}
 /* 처치 vs 감염: 캐릭터 크게, 승리 텍스트는 다 쌓인 뒤 두둥 */
-.cq .arena{height:790px}
-.cq .side{height:790px}
-.cq .who{max-height:650px;max-width:600px}
+.cq .arena{height:850px;margin-top:6px}
+.cq .side{height:850px;width:760px}
+.cq .who{max-height:850px;max-width:800px}
+.cq .vsbody .kick,.cq .vsbody h2{position:relative;z-index:6;text-shadow:0 4px 18px #000,0 0 30px #000}
 .cq .sl{bottom:10px;padding:60px 0 6px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7) 50%)}
 .cq .vmid{top:34%}
 .cq .vmid .qz{font-size:34px}
@@ -378,8 +381,58 @@
 @keyframes cqQin{from{opacity:0;transform:translateX(var(--x)) skewX(-12deg)}to{opacity:1;transform:none}}
 @keyframes cqAmp{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
 /* #18 무기 이미지 */
-.cq .ticket .wpi{align-self:center;flex:none;height:140px;max-width:330px;object-fit:contain;margin-right:36px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.cq .ticket .wpi{align-self:center;flex:none;width:300px;height:140px;object-fit:contain;margin:0 34px 0 0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
 .cqb .row.two .wpi{flex:none;height:110px;max-width:280px;margin-right:10px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+/* 카드 앞면: 빛나는 이펙트 */
+.cq .cfx .halo{opacity:.45!important;animation-name:cfxPulseSoft!important}.cq .cfx .core{opacity:.25!important;animation:none!important}
+.cq .flip.rv .face.front{box-shadow:0 0 30px rgba(255,200,100,.28),0 0 0 2px rgba(255,226,166,.7) inset,0 24px 60px rgba(0,0,0,.6)!important}
+.cq .face.front .wimg img,.cq .face.front .bust{filter:drop-shadow(0 0 8px rgba(255,214,130,.35)) drop-shadow(0 10px 20px rgba(0,0,0,.6))!important}
+.cq .flip.rv .cfx .flash{animation-name:cfxFlashSoft!important}
+@keyframes cfxPulseSoft{from{transform:translate(-50%,-50%) scale(.92)}to{transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes cfxFlashSoft{0%{opacity:0}20%{opacity:.45}100%{opacity:0}}
+.cq .face.front{background:radial-gradient(70% 55% at 50% 42%,rgba(60,28,12,0) 30%,rgba(10,4,2,.55) 100%),repeating-linear-gradient(45deg,rgba(217,179,108,.09) 0 1.5px,transparent 1.5px 28px),repeating-linear-gradient(-45deg,rgba(217,179,108,.09) 0 1.5px,transparent 1.5px 28px),radial-gradient(circle at 50% 50%,rgba(217,179,108,.06) 0 2px,transparent 2.5px) 0 0/28px 28px,linear-gradient(170deg,#3d1d10,#1c0c07)}
+.cq .face.front::before{content:'';position:absolute;inset:12px;border-radius:18px;border:1px solid rgba(217,179,108,.35);pointer-events:none;z-index:1}
+.cq .cfx .ray{display:none!important}
+.cq .face.front>*{position:relative;z-index:2}
+.cq .face.front>.cfx{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cq .flip.cls .face.front>.bust{position:absolute;z-index:1}.cq .flip.cls .face.front>.cap{position:absolute;z-index:3}
+.cq .cfx .ray{position:absolute;left:50%;top:44%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,220,140,0) 0deg 8deg,rgba(255,225,150,.42) 11deg 14deg,rgba(255,220,140,0) 17deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 70%);mask:radial-gradient(closest-side,#000 10%,transparent 70%);mix-blend-mode:screen;animation:cfxRot 18s linear infinite}
+.cq .cfx .halo{position:absolute;left:50%;top:44%;width:110%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,180,.85),rgba(255,190,90,.35) 45%,transparent 75%);mix-blend-mode:screen;animation:cfxPulse 2.4s ease-in-out infinite alternate}
+.cq .cfx .core{position:absolute;left:50%;top:44%;width:40%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,245,.95),rgba(255,230,170,.4) 60%,transparent);mix-blend-mode:screen;animation:cfxPulse 1.8s ease-in-out infinite alternate-reverse}
+.cq .cfx .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#fffdf2,rgba(255,225,160,.6) 35%,transparent 70%);opacity:0}
+.cq .flip.rv .cfx .flash{animation:cfxFlash 1.3s ease-out .4s both}
+.cq .cfx i{position:absolute;width:var(--s);height:var(--s);background:radial-gradient(circle,#fff 0,#ffe2a6 30%,transparent 70%);opacity:0;mix-blend-mode:screen;animation:ngS2 var(--t) ease-in-out infinite;animation-delay:var(--d)}
+.cq .cfx i::before,.cq .cfx i::after{content:'';position:absolute;left:50%;top:50%;width:340%;height:2px;margin:-1px 0 0 -170%;background:linear-gradient(90deg,transparent,#fff,transparent)}.cq .cfx i::after{transform:rotate(90deg)}
+.cq .face.front .cshine{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,250,230,.45) 50%,transparent 62%);transform:translateX(-130%);animation:cfxSweep 4.5s ease-in-out 1.2s infinite;mix-blend-mode:screen}
+.cq .face.front .wimg img,.cq .face.front .bust{filter:drop-shadow(0 0 18px rgba(255,214,130,.75)) drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.cq .flip.rv .face.front{box-shadow:0 0 70px rgba(255,200,100,.6),0 0 0 3px #ffe2a6 inset,0 24px 60px rgba(0,0,0,.6)}
+.cq .mode.r1 .cfx .halo{background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,200,90,.45) 45%,transparent 75%)}
+.cq .mode .cfx .core{display:none}.cq .mode .cfx .halo{top:30%;width:80%}
+.cq .mode .mn,.cq .mode .rk,.cq .face.front .nm,.cq .face.front .lab{text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.8)}
+@keyframes cfxRot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes cfxPulse{from{opacity:.6;transform:translate(-50%,-50%) scale(.88)}to{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+@keyframes cfxFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@keyframes cfxSweep{0%{transform:translateX(-130%)}35%,100%{transform:translateX(130%)}}
+@keyframes ngS2{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* ===== 카드 앞면: 트레이딩 카드 스타일 ===== */
+.cq .face.front{border:0!important;padding:0}
+.cq .face.front::before{content:'';position:absolute;inset:0;border-radius:26px;padding:6px;background:linear-gradient(135deg,#fff1c9,#c9963f 22%,#fff4d2 45%,#a8742a 62%,#ffe7ad 80%,#b98535);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:5;pointer-events:none;border:0!important;inset:0!important}
+.cq .face.front::after{content:'';position:absolute;inset:16px;border-radius:16px;border:1.5px solid rgba(233,201,138,.55);box-shadow:inset 0 0 0 4px rgba(20,8,4,.35),inset 0 0 40px rgba(0,0,0,.45);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20transform%3D%22rotate%280%2040%2040%29%22%20fill%3D%22none%22%20stroke%3D%22%23e9c98a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2046V6h40%22/%3E%3Cpath%20d%3D%22M14%2038V14h24%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M6%206c10%202%2016%208%2018%2018%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223.2%22%20fill%3D%22%23ffe2a6%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M46%206c6%200%209%203%209%207s-3%206-6%206%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M6%2046c0%206%203%209%207%209s6-3%206-6%22%20stroke-width%3D%221.4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/64px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20transform%3D%22rotate%2890%2040%2040%29%22%20fill%3D%22none%22%20stroke%3D%22%23e9c98a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2046V6h40%22/%3E%3Cpath%20d%3D%22M14%2038V14h24%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M6%206c10%202%2016%208%2018%2018%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223.2%22%20fill%3D%22%23ffe2a6%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M46%206c6%200%209%203%209%207s-3%206-6%206%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M6%2046c0%206%203%209%207%209s6-3%206-6%22%20stroke-width%3D%221.4%22/%3E%3C/g%3E%3C/svg%3E") 100% 0/64px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20transform%3D%22rotate%28180%2040%2040%29%22%20fill%3D%22none%22%20stroke%3D%22%23e9c98a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2046V6h40%22/%3E%3Cpath%20d%3D%22M14%2038V14h24%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M6%206c10%202%2016%208%2018%2018%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223.2%22%20fill%3D%22%23ffe2a6%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M46%206c6%200%209%203%209%207s-3%206-6%206%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M6%2046c0%206%203%209%207%209s6-3%206-6%22%20stroke-width%3D%221.4%22/%3E%3C/g%3E%3C/svg%3E") 100% 100%/64px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cg%20transform%3D%22rotate%28270%2040%2040%29%22%20fill%3D%22none%22%20stroke%3D%22%23e9c98a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2046V6h40%22/%3E%3Cpath%20d%3D%22M14%2038V14h24%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M6%206c10%202%2016%208%2018%2018%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223.2%22%20fill%3D%22%23ffe2a6%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M46%206c6%200%209%203%209%207s-3%206-6%206%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M6%2046c0%206%203%209%207%209s6-3%206-6%22%20stroke-width%3D%221.4%22/%3E%3C/g%3E%3C/svg%3E") 0 100%/64px no-repeat;z-index:5;pointer-events:none}
+.cq .face.front .cshine{background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.18) 44%,rgba(190,230,255,.16) 50%,rgba(255,200,240,.14) 56%,transparent 65%)!important}
+/* 분류 태그 (상단 리본) */
+.cq .flip.wpn .face.front .lab,.cq .flip.cls .cap .lab{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:6;margin:0;padding:8px 26px 9px;border-radius:999px;background:linear-gradient(180deg,#8a1426,#5a0a16);border:2px solid #e9c98a;box-shadow:0 6px 16px rgba(0,0,0,.5);color:#ffe2a6!important;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:32px!important;white-space:nowrap;letter-spacing:.06em;text-shadow:none!important}
+/* 이름 명패 (하단) */
+.cq .flip.wpn .face.front .nm,.cq .flip.cls .cap .nm,.cq .mode .face.front .mn{position:absolute;left:26px;right:26px;bottom:30px;z-index:6;padding:16px 10px 14px;border-radius:12px;background:linear-gradient(180deg,rgba(40,16,8,.92),rgba(18,6,3,.95));border:2px solid rgba(233,201,138,.8);box-shadow:0 0 0 4px rgba(20,8,4,.6),0 10px 24px rgba(0,0,0,.55);text-align:center;color:#fff3d6!important;text-shadow:0 2px 8px #000!important}
+.cq .flip.wpn .face.front .nm{font-size:40px!important}
+.cq .flip.wpn .face.front .wimg{position:absolute;left:30px;right:30px;top:110px;bottom:130px;height:auto;display:flex;align-items:center;justify-content:center}
+.cq .flip.wpn .face.front .wimg img{max-height:100%;max-width:100%}
+.cq .flip.cls .cap{position:absolute;inset:0;padding:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.75) 85%)!important}
+.cq .flip.cls .cap .nm{font-size:50px!important}
+.cq .flip.cls .bust{top:70px!important}
+.cq .mode .face.front .rk{position:relative;z-index:6;margin-bottom:90px}
+.cq .mode .face.front .mn{font-size:44px!important}
+.cq .face.back .bl{font-family:'GmarketSans',sans-serif!important;font-weight:700!important;font-size:36px!important;color:#ffe2a6!important;letter-spacing:.06em!important;padding:8px 26px 10px;border-radius:999px;background:rgba(20,4,8,.6);border:2px solid rgba(233,201,138,.85);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap;text-shadow:0 2px 8px #000}
+.cq .flip.wpn .face.back .bl{font-size:34px!important;padding:7px 20px 9px}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
   let cssDone = false;
@@ -397,7 +450,9 @@
   const GOLD = '<div class="gp">' + Array.from({ length: 34 }, (_, i) => { const r = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1; const sz = 3 + r(1) * 7, t = 9 + r(2) * 10; return '<i style="left:' + (r(3) * 100).toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--t:' + t.toFixed(1) + 's;--dx:' + Math.round(-80 + r(4) * 160) + 'px;animation-delay:-' + (r(5) * t).toFixed(1) + 's"></i>'; }).join('') + '</div>';
   const LOGO = '<img class="clogo" src="' + IMG('cso_logo') + '" alt="">';
   // 카드: 뒷면(카스온라인 로고) → 클릭(공개) 하면 뒤집혀서 앞면
-  const flip = (k, front, back, cls) => '<div class="flip ' + (cls || '') + '" data-s="' + k + '"><div class="fl"><div class="face back">' + (back || '') + '<div class="lat"></div>' + LOGO + '<b class="qm">?</b></div><div class="face front">' + front + '</div></div></div>';
+  // 카드 앞면 이펙트: 무기·캐릭터 뒤에서 빛나는 후광 · 회전 빛살 · 반짝이 + 공개 순간 번쩍 + 위로 훑는 빛
+  const CFX = '<div class="cfx"><b class="ray"></b><b class="halo"></b><b class="core"></b><b class="flash"></b>' + Array.from({ length: 14 }, (_, i) => { const r = (n) => ((Math.sin(i * 33.7 + n * 7.1) * 9999) % 1 + 1) % 1; return '<i style="left:' + (8 + r(1) * 84).toFixed(0) + '%;top:' + (6 + r(2) * 70).toFixed(0) + '%;--s:' + (10 + r(3) * 16).toFixed(0) + 'px;--t:' + (1.4 + r(4) * 2).toFixed(2) + 's;--d:-' + (r(5) * 3).toFixed(2) + 's"></i>'; }).join('') + '</div>';
+  const flip = (k, front, back, cls) => '<div class="flip ' + (cls || '') + '" data-s="' + k + '"><div class="fl"><div class="face back">' + (back || '') + '<div class="lat"></div>' + LOGO + '<b class="qm">?</b></div><div class="face front">' + CFX + front + '<b class="cshine"></b></div></div></div>';
   // 시계 (초침 한 바퀴)
   const CLOCK = '<svg class="clock" viewBox="-100 -100 200 200"><circle r="92" class="cf"/><circle r="84" class="cr"/>' + Array.from({ length: 60 }, (_, i) => '<line class="' + (i % 5 ? 'tk' : 'tk5') + '" x1="0" y1="' + (i % 5 ? -78 : -72) + '" x2="0" y2="-84" transform="rotate(' + i * 6 + ')"/>').join('') + '<line class="hh" x1="0" y1="8" x2="0" y2="-40" transform="rotate(300)"/><line class="mh" x1="0" y1="10" x2="0" y2="-62"/><g class="sh"><line x1="0" y1="16" x2="0" y2="-76"/><circle r="5"/></g><circle r="3" class="cc"/></svg>';
   // 망치 + 블록
@@ -408,7 +463,7 @@
     const T = top(cue);
     switch (cue.type) {
       case 'coupon': return T + '<div class="body"><div class="kick in">COUPON OPEN</div><div class="ticket in d1"><div class="l"><small>COUPON</small><b>' + esc((f.no || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f.code, 1000, 92) + 'px">' + esc(f.code) + '</div>' + (f.reward ? '<div class="rew">' + esc(f.reward) + '</div>' : '') + '</div><div class="shine"></div></div>' + (cue.items ? '<div class="items">' + items(cue) + '</div>' : '') + '<div class="note in d5">' + esc(f.note) + '</div></div>';
-      case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f['code' + i], 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
+      case 'coupon2': return T + '<div class="body"><div class="kick in">SPECIAL GIFT</div><div class="tickets">' + [1, 2].map((i) => '<div class="ticket in d' + i + '"><div class="l"><small>COUPON</small><b>' + esc((f['no' + i] || '').replace(/^\D*/, '#')) + '</b></div><div class="r"><div class="lab">쿠폰 코드</div><div class="code" style="font-size:' + codeFs(f['code' + i], cue.imgs ? 700 : 980, 74) + 'px">' + esc(f['code' + i]) + '</div><div class="rew">보상 · ' + esc(f['r' + i] || '') + '</div></div>' + (cue.imgs ? '<img class="wpi" src="' + IMG(cue.imgs[i - 1]) + '" alt="" onerror="this.remove()">' : '') + '<div class="shine"></div></div>').join('') + '</div><div class="note in d3">' + esc(f.note) + '</div></div>';
       case 'notice': return T + '<div class="body"><div class="kick in">' + esc(f.kicker) + '</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="badgeRow in d2">' + (cue.img ? '<img class="spin" src="' + IMG(cue.img) + '" alt="">' : '<div class="stat big1">' + numSpan(f.big) + '<span class="u">' + esc(f.unit) + '</span></div>') + '</div><div class="sub in d3">' + esc(f.sub) + '</div><div class="note in d4">' + esc(f.period) + '</div></div>';
       case 'agenda': return T + '<div class="body"><div class="kick in">TODAY\'S PROGRAM</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="agv">' + [1, 2, 3, 4].map((i) => '<div class="it" style="animation-delay:' + (0.5 + i * 0.28).toFixed(2) + 's"><span class="no">0' + i + '</span><span class="t">' + esc(f['i' + i]) + '</span></div>').join('') + '</div></div>';
       case 'schedule': return T + '<div class="body"><div class="kick in">NOTICE</div><h2 class="in d1">' + esc(f.head) + '</h2><div class="sub in d2">' + esc(f.s1) + ' 종료일 변경</div><div class="sched in d3"><span class="old">' + esc(f.from) + '</span><span class="arr">→</span><span class="new">' + esc(f.to) + '</span></div><div class="rule in d4"></div><div class="sub in d4">' + esc(f.note1) + '</div><div class="note in d5">' + esc(f.note2) + '</div></div>';

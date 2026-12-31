@@ -336,7 +336,7 @@
      미드나잇 미호 영상 큐가 나가는 동안은 네온 거리 → 다음 큐로 넘기면 기본 풍경으로 돌아옴 */
   const WIN = { x: 4245, y: 168, w: 2070, h: 780 };                 // 창틀 안쪽 (무대 좌표)
   const WALLS = {
-    miho: { img: 'assets/lounge_alt_miho.webp', x: 3485, w: 3475 },
+    miho: { img: 'assets/lounge_alt_miho.webp', x: 3494, w: 3465 },
     seoul: { img: 'assets/lounge_alt_seoul.webp', x: 3512, w: 3448 },
     lotte: { img: 'assets/lounge_alt_lotte.webp', x: 3520, w: 3440 }
   };
