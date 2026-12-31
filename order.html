@@ -8,48 +8,9 @@
 <link rel="stylesheet" href="css/order.css">
 </head>
 <body>
-<div id="stage">
-  <header>
-    <div class="brand"><b>CAMERA ORDER</b><span>CSO DIRECTOR LIVE · 2027.01.03</span></div>
-    <div class="sec" id="sec">—</div>
-    <div class="right">
-      <div class="led"><small>지금 LED 큐</small><b id="led">—</b></div>
-      <div class="clock" id="clock">00:00:00</div>
-    </div>
-  </header>
-
-  <section class="now" id="now">
-    <div class="lab"><span class="tagn">지금 · NOW</span><span class="cnt" id="cnt">1 / 1</span><span class="row" id="rowNo"></span></div>
-    <div class="shot"><i class="code" id="nCode">4</i><div class="nm"><b id="nName">OAP</b><em id="nSub"></em></div></div>
-    <div class="dirs" id="nDirs"></div>
-    <div class="line" id="nLine"></div>
-    <div class="note" id="nNote" hidden></div>
-  </section>
-
-  <section class="next" id="next">
-    <div class="lab"><span class="tagx">다음 · NEXT</span><span class="row" id="xRow"></span></div>
-    <div class="shot"><i class="code" id="xCode">1</i><div class="nm"><b id="xName">메인 정면</b><em id="xSub"></em></div></div>
-    <div class="dirs" id="xDirs"></div>
-    <div class="trig" id="xTrig"><small>전환 타이밍</small><p id="xCue"></p></div>
-  </section>
-
-  <section class="later">
-    <div class="lab">그 다음</div>
-    <ol id="later"></ol>
-  </section>
-
-  <div class="strip" id="strip"></div>
-
-  <footer>
-    <button class="b home" id="bHome"><small>⏮ 처음으로</small><span id="lHome">두 번 누르기</span></button>
-    <button class="b prev" id="bPrev"><small>◀ 이전</small><span id="lPrev">—</span></button>
-    <button class="b nextb" id="bNext"><small>다음 ▶</small><span id="lNext">—</span></button>
-    <div class="conn" id="conn"><i></i><span>연결 중…</span></div>
-  </footer>
-  <div class="flash" id="flash"></div>
-</div>
+<div id="stage"><div class="shot" id="shot"><b id="name">OAP</b><em id="sub"></em></div><small id="cnt"></small></div>
 <script>
-(function(){var t=Date.now();['config','content','sync','cues','camcues','order'].forEach(function(n){document.write('<script src="js/'+n+'.js?t='+t+'"><\/script>');});})();
+(function(){var t=Date.now();['config','content','sync','camcues','order'].forEach(function(n){document.write('<script src="js/'+n+'.js?t='+t+'"><\/script>');});})();
 </script>
 </body>
 </html>
