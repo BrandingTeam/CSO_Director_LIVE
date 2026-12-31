@@ -10,7 +10,7 @@
   const CUES = [
     // ---------- 대기 · 오프닝 ----------
     { id: 'timer', oap: '#1', sec: '대기 · 오프닝', type: 'timer', title: '방송 카운트다운 (10 · 15 · 30분)', f: {} },
-    { id: 'wait0', oap: '대기', sec: '대기 · 오프닝', type: 'standby', title: '대기 화면 (카운트다운 끝난 뒤)', img: 'standby_seoul', f: {} },
+    { id: 'wait0', oap: '대기', sec: '대기 · 오프닝', type: 'standby', title: '대기 화면 (카운트다운 끝난 뒤)', img: 'standby_seoul', bottom: 'names', f: {} },
     { id: 'c1', oap: '#2', sec: '대기 · 오프닝', type: 'coupon', title: '쿠폰 #1', items: [['exp50', '무기 강화 경험치 50', 30], ['exp100', '무기 강화 경험치 100', 20], ['exp200', '무기 강화 경험치 200', 10]], f: { no: 'COUPON #1', code: '1월3일디렉터라이브시작', reward: '', note: COUPON_END } },
     { id: 'badge', oap: '#3', sec: '대기 · 오프닝', type: 'notice', title: '시즌 배지 50개', img: 'badge', f: { kicker: '지금 접속하면 바로!', head: '시즌 배지 50개 지급', big: '50', unit: '시즌 배지', sub: '인게임 접속 시 수령 가능', period: '기간: 2027년 1월 3일 23:59까지' } },
     { id: 'agenda', oap: '#4', sec: '대기 · 오프닝', type: 'agenda', title: '방송 순서 안내', f: { head: '오늘의 방송 순서', i1: '2026년 회고', t1: '20:25', i2: '2027년 로드맵', t2: '20:35', i3: '사전 접수 Q&A', t3: '20:55', i4: '실시간 유저 소통', t4: '21:10' } },
@@ -228,6 +228,7 @@
 .cqb .row.two .bn{align-self:flex-end;margin-top:6px;font-size:20px;padding:4px 12px}
 .cqb .row.two .l b{font-size:70px}.cqb .row.two .l small{font-size:22px}
 .cqb.two .note{top:322px}
+.cqb.two::before{content:'';position:absolute;left:500px;right:500px;top:148px;height:38px;background:linear-gradient(90deg,rgba(22,4,4,0),#160404 18%,#160404 82%,rgba(22,4,4,0))}
 .cqb .shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);transform:translateX(-100%);animation:cqShine 4.5s ease-in-out 1s infinite;pointer-events:none}
 .cqb .in{animation:cqIn .9s cubic-bezier(.2,.7,.2,1) both}
 /* ===== 지마켓 산스 ===== */
@@ -439,6 +440,10 @@
 .cq .mode .face.front .mn{font-size:44px!important}
 .cq .face.back .bl{font-family:'GmarketSans',sans-serif!important;font-weight:700!important;font-size:36px!important;color:#ffe2a6!important;letter-spacing:.06em!important;padding:8px 26px 10px;border-radius:999px;background:rgba(20,4,8,.6);border:2px solid rgba(233,201,138,.85);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap;text-shadow:0 2px 8px #000}
 .cq .flip.wpn .face.back .bl{font-size:34px!important;padding:7px 20px 9px}
+.cqb .row.name{gap:34px}.cqb .row.name .l{width:200px}.cqb .row.name .l small{font-size:26px;letter-spacing:.24em}.cqb .row.name .l b{font-size:120px}
+.cqb .row.name .c .lab{font-size:30px;letter-spacing:.04em}.cqb .row.name .nmk{font-family:'GmarketSans',sans-serif;font-weight:700;font-size:136px;line-height:1.02;letter-spacing:-.02em;color:#3b1a0c;white-space:nowrap}
+.cqb .row.name.d2{animation-delay:.25s}
+.cqb .nmgap{position:absolute;left:880px;width:160px;top:0;height:330px;background:radial-gradient(50% 50% at 50% 46%,#160404 62%,rgba(22,4,4,0) 100%);animation:cqIn .9s both}
 .cqb .row.qrow .l b{font-size:110px}
 .cqb .row.qrow .c{padding-right:50px}
 .cqb .row.qrow .qtx{font-family:'GmarketSans',sans-serif;font-weight:700;line-height:1.1;color:#3b1a0c;white-space:nowrap;letter-spacing:-.02em}
@@ -450,6 +455,14 @@
 .cq .sb-ph{position:absolute;inset:-4%;background-size:cover;background-position:50% 60%;animation:sbKen 40s ease-in-out infinite alternate}
 .cq .sb-gl{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 30%,transparent 70%,rgba(255,255,255,.04));box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
 @keyframes sbKen{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+.cq .sb-lt{position:absolute;inset:0;overflow:hidden;pointer-events:none}.cq .sb-lt b{position:absolute;border-radius:50%;transform:translate(-50%,-50%);animation:sbBk 6s ease-in-out infinite alternate;opacity:0}@keyframes sbBk{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}50%{opacity:.9}100%{opacity:.25;transform:translate(-50%,-56%) scale(1.15)}}.cq .sb-lt i{position:absolute;top:-20%;bottom:-20%;width:22%;left:-30%;transform:skewX(-14deg);background:linear-gradient(90deg,rgba(255,240,210,0) 0%,rgba(255,240,210,.12) 40%,rgba(255,255,255,.22) 50%,rgba(255,240,210,.12) 60%,rgba(255,240,210,0) 100%);animation:sbSw 9s ease-in-out infinite}@keyframes sbSw{0%,55%{left:-30%}100%{left:120%}}.cq .sb-lt u{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 100%,rgba(255,180,110,.22),transparent 70%);animation:sbGl 5s ease-in-out infinite alternate}@keyframes sbGl{from{opacity:.4}to{opacity:1}}
+.cq .sb-sn{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cq .sb-sn i:nth-child(1){position:absolute;left:-60px;right:-60px;top:-260px;bottom:0;background-image:radial-gradient(circle at 43% 21%,rgba(255,255,255,1) 0 1.4px,transparent 2.6px),radial-gradient(circle at 85% 8%,rgba(255,255,255,0.55) 0 1.4px,transparent 2.6px),radial-gradient(circle at 70% 14%,rgba(255,255,255,0.85) 0 1.4px,transparent 2.6px),radial-gradient(circle at 76% 9%,rgba(255,255,255,0.7) 0 1.4px,transparent 2.6px),radial-gradient(circle at 6% 13%,rgba(255,255,255,1) 0 1.4px,transparent 2.6px),radial-gradient(circle at 55% 10%,rgba(255,255,255,0.7) 0 1.4px,transparent 2.6px),radial-gradient(circle at 13% 72%,rgba(255,255,255,1) 0 1.4px,transparent 2.6px),radial-gradient(circle at 9% 74%,rgba(255,255,255,0.55) 0 1.4px,transparent 2.6px),radial-gradient(circle at 30% 82%,rgba(255,255,255,0.55) 0 1.4px,transparent 2.6px),radial-gradient(circle at 75% 76%,rgba(255,255,255,1) 0 1.4px,transparent 2.6px),radial-gradient(circle at 8% 30%,rgba(255,255,255,0.55) 0 1.4px,transparent 2.6px),radial-gradient(circle at 73% 19%,rgba(255,255,255,0.85) 0 1.4px,transparent 2.6px),radial-gradient(circle at 55% 20%,rgba(255,255,255,0.55) 0 1.4px,transparent 2.6px),radial-gradient(circle at 75% 41%,rgba(255,255,255,0.7) 0 1.4px,transparent 2.6px);background-size:260px 260px;animation:sbSn0 9s linear infinite;opacity:0.7}
+@keyframes sbSn0{0%{transform:translate(0,0)}25%{transform:translate(14px,65px)}50%{transform:translate(0,130px)}75%{transform:translate(-14px,195px)}100%{transform:translate(0,260px)}}
+.cq .sb-sn i:nth-child(2){position:absolute;left:-60px;right:-60px;top:-420px;bottom:0;background-image:radial-gradient(circle at 15% 76%,rgba(255,255,255,0.7) 0 2.4px,transparent 3.6px),radial-gradient(circle at 49% 14%,rgba(255,255,255,0.55) 0 2.4px,transparent 3.6px),radial-gradient(circle at 74% 9%,rgba(255,255,255,0.7) 0 2.4px,transparent 3.6px),radial-gradient(circle at 65% 89%,rgba(255,255,255,1) 0 2.4px,transparent 3.6px),radial-gradient(circle at 42% 61%,rgba(255,255,255,1) 0 2.4px,transparent 3.6px),radial-gradient(circle at 48% 40%,rgba(255,255,255,0.7) 0 2.4px,transparent 3.6px),radial-gradient(circle at 25% 91%,rgba(255,255,255,0.7) 0 2.4px,transparent 3.6px),radial-gradient(circle at 12% 75%,rgba(255,255,255,0.85) 0 2.4px,transparent 3.6px),radial-gradient(circle at 69% 65%,rgba(255,255,255,0.85) 0 2.4px,transparent 3.6px),radial-gradient(circle at 95% 59%,rgba(255,255,255,0.85) 0 2.4px,transparent 3.6px);background-size:420px 420px;animation:sbSn1 14s linear infinite;opacity:0.85}
+@keyframes sbSn1{0%{transform:translate(0,0)}25%{transform:translate(-20px,105px)}50%{transform:translate(0,210px)}75%{transform:translate(20px,315px)}100%{transform:translate(0,420px)}}
+.cq .sb-sn i:nth-child(3){position:absolute;left:-60px;right:-60px;top:-640px;bottom:0;background-image:radial-gradient(circle at 79% 11%,rgba(255,255,255,0.55) 0 3.8px,transparent 5.0px),radial-gradient(circle at 67% 55%,rgba(255,255,255,0.7) 0 3.8px,transparent 5.0px),radial-gradient(circle at 98% 45%,rgba(255,255,255,0.7) 0 3.8px,transparent 5.0px),radial-gradient(circle at 64% 55%,rgba(255,255,255,0.55) 0 3.8px,transparent 5.0px),radial-gradient(circle at 87% 11%,rgba(255,255,255,0.85) 0 3.8px,transparent 5.0px),radial-gradient(circle at 45% 90%,rgba(255,255,255,0.85) 0 3.8px,transparent 5.0px),radial-gradient(circle at 78% 65%,rgba(255,255,255,1) 0 3.8px,transparent 5.0px);background-size:640px 640px;animation:sbSn2 22s linear infinite;opacity:0.9;filter:blur(1.2px)}
+@keyframes sbSn2{0%{transform:translate(0,0)}25%{transform:translate(26px,160px)}50%{transform:translate(0,320px)}75%{transform:translate(-26px,480px)}100%{transform:translate(0,640px)}}
 .cqwide .cq .sb-room{display:none}.cqwide .cq .sb-tv{inset:0;left:0;top:0;width:100%;height:100%}.cqwide .cq .sb-gl{display:none}
 @media (prefers-reduced-motion: reduce){.cq *{animation:none!important}}
 `;
@@ -502,7 +515,7 @@
         const qs = CUES.filter((c) => c.type === 'qa'), k = qs.indexOf(cue);
         return T + '<div class="qbg">Q</div><div class="body"><div class="kick in">DIRECTOR Q&amp;A</div><div class="qa in d1"><div class="qn">' + esc(f.no) + '</div><div class="qbox"><div class="qt">' + esc(f.q) + '</div>' + (f.who ? '<div class="qw">' + esc(f.who) + '</div>' : '') + '</div></div></div>';
       }
-      case 'standby': return '<div class="sb"><div class="sb-room"></div><div class="sb-tv"><div class="sb-ph" style="background-image:url(' + IMG(cue.img) + ')"></div><i class="sb-gl"></i></div></div>';
+      case 'standby': return '<div class="sb"><div class="sb-room"></div><div class="sb-tv"><div class="sb-ph" style="background-image:url(' + IMG(cue.img) + ')"></div><div class="sb-lt"><u></u><b style="left:60%;top:83%;width:149px;height:149px;background:radial-gradient(circle,rgba(150,190,255,.55),rgba(150,190,255,0) 70%);animation-duration:6.3s;animation-delay:-5.1s"></b><b style="left:27%;top:59%;width:142px;height:142px;background:radial-gradient(circle,rgba(200,160,255,.55),rgba(200,160,255,0) 70%);animation-duration:6.4s;animation-delay:-3.7s"></b><b style="left:26%;top:54%;width:97px;height:97px;background:radial-gradient(circle,rgba(255,140,190,.55),rgba(255,140,190,0) 70%);animation-duration:4.7s;animation-delay:-3.2s"></b><b style="left:91%;top:88%;width:45px;height:45px;background:radial-gradient(circle,rgba(200,160,255,.55),rgba(200,160,255,0) 70%);animation-duration:8.9s;animation-delay:-5.8s"></b><b style="left:86%;top:87%;width:123px;height:123px;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,170,90,0) 70%);animation-duration:7.1s;animation-delay:-5.0s"></b><b style="left:11%;top:51%;width:44px;height:44px;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,170,90,0) 70%);animation-duration:8.4s;animation-delay:-3.6s"></b><b style="left:62%;top:68%;width:96px;height:96px;background:radial-gradient(circle,rgba(200,160,255,.55),rgba(200,160,255,0) 70%);animation-duration:8.2s;animation-delay:-3.1s"></b><b style="left:84%;top:66%;width:103px;height:103px;background:radial-gradient(circle,rgba(255,205,120,.55),rgba(255,205,120,0) 70%);animation-duration:7.3s;animation-delay:-2.7s"></b><b style="left:38%;top:74%;width:110px;height:110px;background:radial-gradient(circle,rgba(255,205,120,.55),rgba(255,205,120,0) 70%);animation-duration:7.5s;animation-delay:-1.9s"></b><b style="left:32%;top:80%;width:76px;height:76px;background:radial-gradient(circle,rgba(255,205,120,.55),rgba(255,205,120,0) 70%);animation-duration:4.4s;animation-delay:-4.6s"></b><b style="left:54%;top:54%;width:148px;height:148px;background:radial-gradient(circle,rgba(255,140,190,.55),rgba(255,140,190,0) 70%);animation-duration:5.9s;animation-delay:-5.7s"></b><b style="left:90%;top:48%;width:67px;height:67px;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,170,90,0) 70%);animation-duration:8.6s;animation-delay:-0.3s"></b><b style="left:51%;top:73%;width:93px;height:93px;background:radial-gradient(circle,rgba(255,205,120,.55),rgba(255,205,120,0) 70%);animation-duration:6.8s;animation-delay:-1.2s"></b><b style="left:89%;top:65%;width:83px;height:83px;background:radial-gradient(circle,rgba(255,205,120,.55),rgba(255,205,120,0) 70%);animation-duration:5.6s;animation-delay:-0.1s"></b><b style="left:55%;top:55%;width:57px;height:57px;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,170,90,0) 70%);animation-duration:7.5s;animation-delay:-0.1s"></b><b style="left:62%;top:79%;width:62px;height:62px;background:radial-gradient(circle,rgba(255,230,170,.55),rgba(255,230,170,0) 70%);animation-duration:6.8s;animation-delay:-2.7s"></b><i></i></div><div class="sb-sn"><i></i><i></i><i></i></div><i class="sb-gl"></i></div></div>';
       case 'qatitle': return T + '<div class="body qat"><div class="qbig"><span class="q1">Q</span><span class="amp">&amp;</span><span class="q2">A</span></div><div class="kick in" style="animation-delay:1.1s">' + esc(f.kick) + '</div><h2 class="in" style="animation-delay:1.25s;font-size:110px">' + esc(f.head) + '</h2><div class="rule in" style="animation-delay:1.5s;width:620px"></div><div class="sub in" style="animation-delay:1.7s">' + esc(f.sub) + '</div></div>';
       case 'qalist': {
         const qs = CUES.filter((c) => c.type === 'qa');
@@ -616,9 +629,14 @@
     return { set, fadeOut, el: vs[0] };
   }
 
+  const NAMES = [{ en: 'DIRECTOR', ico: 'D', role: '카운터-스트라이크 온라인 디렉터', name: '최진혁' }, { en: 'CHANNEL', ico: 'H', role: '카스온라인 채널지기', name: '해달' }];
   // 하단 LED용 쿠폰 (위쪽 290px 안에 배치)
   function htmlBottom(cue, f) {
     const no = (v) => esc((v || '').replace(/^\D*/, '#'));
+    if (cue.bottom === 'names') {
+      // 출연자 이름 카드: 하단 LED 왼쪽(960) = 디렉터 · 오른쪽(960) = 해달
+      return '<i class="nmgap"></i>' + NAMES.map((p, i) => '<div class="row name in d' + (i + 1) + '" style="left:' + (i ? 984 : 24) + 'px;right:auto;width:912px"><div class="l"><small>' + p.en + '</small><b>' + p.ico + '</b></div><div class="c"><div class="lab">' + esc(p.role) + '</div><div class="nmk">' + esc(p.name) + '</div></div><div class="shine"></div></div>').join('');
+    }
     if (cue.type === 'qa') {
       // 하단 LED 문구: qb ( | = 줄바꿈 ) · 가장 긴 줄에 맞춰 글자를 최대한 크게
       const lines = String(f.qb || f.q || '').split('|').map((x) => x.trim()).filter(Boolean);
@@ -639,7 +657,7 @@
     let curKey = null, cur = null;
     function show(state) {
       const cs = state && state.cue, cue = cs && cs.id ? find(cs.id) : null;
-      const ok = cue && (cue.type === 'coupon' || cue.type === 'coupon2' || cue.type === 'qa');   // 쿠폰 · Q&A 질문은 하단 LED에도
+      const ok = cue && (cue.type === 'coupon' || cue.type === 'coupon2' || cue.type === 'qa' || cue.bottom === 'names');   // 오프닝 대기 화면: 출연자 이름 카드   // 쿠폰 · Q&A 질문은 하단 LED에도
       if (!ok) { if (cur) { const old = cur; old.style.opacity = '0'; setTimeout(() => old.remove(), 700); cur = null; curKey = null; } return false; }
       const f = fieldsOf(cue, state.cueEdits), key = cue.id + '|' + cs.n + '|' + JSON.stringify(f);
       if (key === curKey) return true;

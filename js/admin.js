@@ -742,7 +742,7 @@
     // 하단 LED 미리보기: 쿠폰 큐가 나가는 중이면 커튼 위에 쿠폰을 같이 보여줌 (LED 화면과 동일)
     const cs = state.cue, cue = cs && window.BWCues && BWCues.find(cs.id);
     const pv = g.querySelector('.oc[data-out="bottom"] .oc-pv');
-    if (pv && cue && (cue.type === 'coupon' || cue.type === 'coupon2' || cue.type === 'qa') && O.bottom.on !== false) {
+    if (pv && cue && (cue.type === 'coupon' || cue.type === 'coupon2' || cue.type === 'qa' || cue.bottom === 'names') && O.bottom.on !== false) {
       const host = document.createElement('div');
       host.className = 'noanim';
       host.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:540px;transform-origin:0 0;pointer-events:none;transform:scale(' + ((pv.clientWidth || 360) / 1920) + ')';
